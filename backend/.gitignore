@@ -1,0 +1,28 @@
+# Backend Dependencies
+node_modules/
+
+# Environment Variables & Secrets
+.env
+.env.*
+.env.local
+!.env.example
+
+# User Uploads & Citizen KYC
+uploads/*
+!uploads/.gitkeep
+
+# Build and Data Directories
+dist/
+data/
+
+# Logs and Debugging
+logs/
+*.log
+nimbus_debug.log
+
+# Scratch, Testing Dumps & Sensitive Credentials
+scratch/
+STATIC_ADMIN.md
+
+# OS Files
+.DS_Store

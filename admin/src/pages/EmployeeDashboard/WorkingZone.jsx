@@ -69,7 +69,7 @@ const AwaitingAllocationScreen = () => {
           <div className="flex items-center gap-2">
             <ShieldCheck size={14} className="text-[#159447]" />
             <span className="text-[9px] font-black text-gray-600 uppercase tracking-widest">
-              JAA SECURITY INFO / जे.एस.एस.ए सुरक्षा जानकारी
+              JAP SECURITY INFO / जे.एस.एस.ए सुरक्षा जानकारी
             </span>
           </div>
           <p className="text-[9px] font-black text-gray-500 uppercase tracking-wide">
@@ -338,7 +338,7 @@ const WorkingZone = () => {
                   {!["DM", "BS", "PE", "PM", "RM", "ZC"].includes(role) && (
                     <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl">
                       <p className="text-xs font-bold text-gray-500 leading-normal uppercase">
-                        Your duty area details are managed by JAA Administration Office. / आपके कार्य क्षेत्र (ड्यूटी एरिया) की जानकारी JAA प्रबंधन कार्यालय द्वारा तय की जाती है।
+                        Your duty area details are managed by JAP Administration Office. / आपके कार्य क्षेत्र (ड्यूटी एरिया) की जानकारी JAP प्रबंधन कार्यालय द्वारा तय की जाती है।
                       </p>
                     </div>
                   )}
@@ -364,7 +364,7 @@ const WorkingZone = () => {
                     <div>
                       <p className="text-xs font-black text-gray-800 uppercase tracking-tight">DIRECT HEAD OFFICE REPORTING / सीधे मुख्य कार्यालय (हेड ऑफिस)</p>
                       <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wide mt-1.5 leading-relaxed">
-                        Currently, no supervisor/manager is assigned to your area. You report directly to JAA Head Office. / वर्तमान में आपके क्षेत्र में कोई मैनेजर या अधिकारी नियुक्त नहीं है। आप अपने काम की रिपोर्ट सीधे JAA मुख्य कार्यालय (हेड ऑफिस) को भेजेंगे।
+                        Currently, no supervisor/manager is assigned to your area. You report directly to JAP Head Office. / वर्तमान में आपके क्षेत्र में कोई मैनेजर या अधिकारी नियुक्त नहीं है। आप अपने काम की रिपोर्ट सीधे JAP मुख्य कार्यालय (हेड ऑफिस) को भेजेंगे।
                       </p>
                     </div>
                   </div>

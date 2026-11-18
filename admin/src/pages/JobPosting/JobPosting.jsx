@@ -9,9 +9,9 @@ import { useAuth } from "../../auth/AuthProvider";
 export const INITIAL_POSTINGS = [
   {
     id: "POST001",
-    advtNo: "JAA/REQ/01/2025/P-III",
+    advtNo: "JAP/REQ/01/2025/P-III",
     postTitle:
-      "Recruitment for the Post of District Manager Advt. No. JAA/REQ/01/2025/P-III",
+      "Recruitment for the Post of District Manager Advt. No. JAP/REQ/01/2025/P-III",
     post: "District Manager",
     date: "19/12/2025",
     income: "₹25,500 – ₹35,500",
@@ -32,9 +32,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST002",
-    advtNo: "JAA/REQ/02/2025/P-II",
+    advtNo: "JAP/REQ/02/2025/P-II",
     postTitle:
-      "Recruitment for the Post of Block Supervisor cum Panchayat Executive Advt. No. JAA/REQ/02/2025/P-II",
+      "Recruitment for the Post of Block Supervisor cum Panchayat Executive Advt. No. JAP/REQ/02/2025/P-II",
     post: "Block Supervisor cum Panchayat Executive",
     date: "05/01/2026",
     income: "₹18,000 – ₹24,000",
@@ -55,9 +55,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST003",
-    advtNo: "JAA/REQ/03/2025/P-I",
+    advtNo: "JAP/REQ/03/2025/P-I",
     postTitle:
-      "Recruitment for the Post of Panchayat Executive Advt. No. JAA/REQ/03/2025/P-I",
+      "Recruitment for the Post of Panchayat Executive Advt. No. JAP/REQ/03/2025/P-I",
     post: "Panchayat Executive",
     date: "10/01/2026",
     income: "₹15,000 – ₹20,000",
@@ -78,9 +78,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST004",
-    advtNo: "JAA/REQ/04/2025/P-IV",
+    advtNo: "JAP/REQ/04/2025/P-IV",
     postTitle:
-      "Recruitment for the Post of Data Entry Operator Advt. No. JAA/REQ/04/2025/P-IV",
+      "Recruitment for the Post of Data Entry Operator Advt. No. JAP/REQ/04/2025/P-IV",
     post: "Data Entry Operator",
     date: "12/01/2026",
     income: "₹12,000 – ₹18,000",
@@ -101,9 +101,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST005",
-    advtNo: "JAA/REQ/05/2025/P-V",
+    advtNo: "JAP/REQ/05/2025/P-V",
     postTitle:
-      "Recruitment for the Post of Cluster Manager Advt. No. JAA/REQ/05/2025/P-V",
+      "Recruitment for the Post of Cluster Manager Advt. No. JAP/REQ/05/2025/P-V",
     post: "Cluster Manager",
     date: "15/01/2026",
     income: "₹30,000 – ₹45,000",
@@ -124,9 +124,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST006",
-    advtNo: "JAA/REQ/06/2025/P-VI",
+    advtNo: "JAP/REQ/06/2025/P-VI",
     postTitle:
-      "Recruitment for the Post of Accountant Advt. No. JAA/REQ/06/2025/P-VI",
+      "Recruitment for the Post of Accountant Advt. No. JAP/REQ/06/2025/P-VI",
     post: "Accountant",
     date: "20/01/2026",
     income: "₹22,000 – ₹32,000",
@@ -147,9 +147,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST007",
-    advtNo: "JAA/REQ/07/2025/P-VII",
+    advtNo: "JAP/REQ/07/2025/P-VII",
     postTitle:
-      "Recruitment for the Post of IT Support Officer Advt. No. JAA/REQ/07/2025/P-VII",
+      "Recruitment for the Post of IT Support Officer Advt. No. JAP/REQ/07/2025/P-VII",
     post: "IT Support Officer",
     date: "22/01/2026",
     income: "₹20,000 – ₹28,000",
@@ -170,9 +170,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST008",
-    advtNo: "JAA/REQ/08/2025/P-VIII",
+    advtNo: "JAP/REQ/08/2025/P-VIII",
     postTitle:
-      "Recruitment for the Post of Community Mobilizer Advt. No. JAA/REQ/08/2025/P-VIII",
+      "Recruitment for the Post of Community Mobilizer Advt. No. JAP/REQ/08/2025/P-VIII",
     post: "Community Mobilizer",
     date: "25/01/2026",
     income: "₹10,000 – ₹15,000",
@@ -193,9 +193,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST009",
-    advtNo: "JAA/REQ/09/2025/P-IX",
+    advtNo: "JAP/REQ/09/2025/P-IX",
     postTitle:
-      "Recruitment for the Post of Program Officer Advt. No. JAA/REQ/09/2025/P-IX",
+      "Recruitment for the Post of Program Officer Advt. No. JAP/REQ/09/2025/P-IX",
     post: "Program Officer",
     date: "28/01/2026",
     income: "₹35,000 – ₹50,000",
@@ -216,9 +216,9 @@ export const INITIAL_POSTINGS = [
   },
   {
     id: "POST010",
-    advtNo: "JAA/REQ/10/2025/P-X",
+    advtNo: "JAP/REQ/10/2025/P-X",
     postTitle:
-      "Recruitment for the Post of MIS Executive Advt. No. JAA/REQ/10/2025/P-X",
+      "Recruitment for the Post of MIS Executive Advt. No. JAP/REQ/10/2025/P-X",
     post: "MIS Executive",
     date: "01/02/2026",
     income: "₹18,000 – ₹25,000",
@@ -482,8 +482,8 @@ const JobPostingList = () => {
                     setCurrentPage(1);
                   }}
                   className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 text-xs sm:text-sm font-medium border-r border-gray-300 last:border-r-0 transition-colors whitespace-nowrap ${activeTab === tab
-                      ? "bg-[#3AB000] text-white"
-                      : "bg-white text-gray-600 hover:bg-gray-50"
+                    ? "bg-[#3AB000] text-white"
+                    : "bg-white text-gray-600 hover:bg-gray-50"
                     }`}
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -780,8 +780,8 @@ const JobPostingList = () => {
                         key={page}
                         onClick={() => setCurrentPage(page)}
                         className={`w-7 h-7 flex items-center justify-center rounded text-sm transition-colors ${currentPage === page
-                            ? "text-[#3AB000] font-bold"
-                            : "text-gray-600 hover:text-[#3AB000]"
+                          ? "text-[#3AB000] font-bold"
+                          : "text-gray-600 hover:text-[#3AB000]"
                           }`}
                       >
                         {page}

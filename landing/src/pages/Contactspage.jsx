@@ -101,7 +101,7 @@ export default function ContactsPage() {
 
   const emails = landingConfig?.contactUs?.emails && landingConfig.contactUs.emails.length > 0
     ? landingConfig.contactUs.emails
-    : ["support@jaaabhiyan.com"];
+    : ["support@janarogyapariyojana.com"];
 
   const phones = landingConfig?.contactUs?.phones && landingConfig.contactUs.phones.length > 0
     ? landingConfig.contactUs.phones
@@ -1078,7 +1078,7 @@ export default function ContactsPage() {
               </div>
 
               <p className="brand-info-desc">
-                A Project of Healthcare Research & Development Board (HRDB) and Nirmanbharat Assistance Council (NAC). Dedicated to delivering accessible preventive health services and awareness nationwide.
+                A Project of Healthcare Research & Development Board (HRDB) and Nirmanbharat Assistance Council . Dedicated to delivering accessible preventive health services and awareness nationwide.
               </p>
 
               <div className="brand-highlights-list">

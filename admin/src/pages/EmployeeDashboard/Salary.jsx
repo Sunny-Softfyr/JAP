@@ -234,7 +234,7 @@ const Salary = () => {
     doc.text("This is a computer-generated official receipt. No signature is required.", 105, 275, null, null, "center");
     doc.text("For any queries, please contact JSS Abhiyan administration.", 105, 280, null, null, "center");
 
-    doc.save(`JAA_Receipt_${req._id.slice(-8)}.pdf`);
+    doc.save(`JAP_Receipt_${req._id.slice(-8)}.pdf`);
   };
 
   useEffect(() => {

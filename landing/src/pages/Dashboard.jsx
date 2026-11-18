@@ -787,7 +787,7 @@
 //     <>
 //       <div style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="tel:9471987611"
+//           href="tel:9801060798"
 //           style={{
 //             display: "flex",
 //             alignItems: "center",
@@ -818,7 +818,7 @@
 //       </div>
 //       <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="https://wa.me/919471987611"
+//           href="https://wa.me/919801060798"
 //           target="_blank"
 //           rel="noopener noreferrer"
 //           style={{
@@ -1275,7 +1275,7 @@
 //             style={{ color: "#333", lineHeight: 1.9, margin: 0 }}
 //           >
 //             This project is organized Under social welfare orgenization 'NAC"
-//             Registration No. : 053083 incorporated under [Pursuant to
+//             Registration No. : 088619 incorporated under [Pursuant to
 //             sub-section (2) of section 7 and sub-section (1) of section 8 of the
 //             Companies Act, 2013 (18 of 2013) and rule 18 of the Companies
 //             (Incorporation) Rules, 2014].
@@ -1484,7 +1484,7 @@
 //               <p className="body-text">
 //                 <strong>Purpose :</strong> To provide better treatment by
 //                 special doctors, medicines and medical tests to the poor and
-//                 needy people of the country through Jan Swasthya Sahayata
+//                 needy people of the country through Jan Arogya Pariyojana
 //                 Abhiyan...
 //                 <button
 //                   onClick={() => onNavigate("about")}
@@ -1876,7 +1876,7 @@
 //             >
 //               <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
 //             </svg>
-//             9471987611
+//             9801060798
 //           </span>
 //           <span
 //             className="tb-email"
@@ -1901,7 +1901,7 @@
 //               <rect x="2" y="4" width="20" height="16" rx="2" />
 //               <path d="M2 7l10 7 10-7" />
 //             </svg>
-//             support@jssabhiyan.com
+//             support@janarogyapariyojana.com
 //           </span>
 //         </div>
 
@@ -2473,10 +2473,10 @@
 //               }}
 //             >
 //               <div className="ft-contact-item">
-//                 Helpline No. : +91-9471987611
+//                 Helpline No. : +91-9801060798
 //               </div>
 //               <div className="ft-contact-item">
-//                 Email : support@jssabhiyan.com
+//                 Email : support@janarogyapariyojana.com
 //               </div>
 //               <button
 //                 onClick={() => navigate("contacts")}
@@ -3220,6 +3220,28 @@ function VacanciesBand({ items = [] }) {
         .vacancies-band-desk { display: flex !important; }
         .vacancies-band-mob  { display: none !important; }
 
+        /* Subtle professional blinking effect ONLY on vacancy announcement title text */
+        @keyframes vacTextBlink {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.45;
+          }
+        }
+
+        .vac-title-blink {
+          animation: vacTextBlink 2.2s ease-in-out infinite;
+          will-change: opacity;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .vac-title-blink {
+            animation: none !important;
+            opacity: 1 !important;
+          }
+        }
+
         .vac-item-link {
           display: inline-flex;
           align-items: center;
@@ -3294,12 +3316,76 @@ function VacanciesBand({ items = [] }) {
           background: "linear-gradient(180deg, #f7faf7 0%, #edf5ed 100%)",
           borderTop: "1px solid #dce8dc",
           borderBottom: "1px solid #dce8dc",
-          minHeight: rowHeightD * ROWS,
           width: "100%",
-          padding: "20px 0",
+          padding: "24px 0 20px 0",
           boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
         }}
       >
+        {/* Centered Heading */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            marginBottom: 16,
+          }}
+        >
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "4px 14px",
+              background: "#ffffff",
+              border: "1px solid rgba(7, 112, 0, 0.22)",
+              borderRadius: 20,
+              boxShadow: "0 1px 3px rgba(0, 0, 0, 0.04)",
+              marginBottom: 6,
+            }}
+          >
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: "#077000",
+                display: "inline-block",
+                boxShadow: "0 0 0 2px rgba(7, 112, 0, 0.2)",
+              }}
+            />
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 800,
+                color: "#077000",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+              }}
+            >
+              Careers & Jobs
+            </span>
+          </div>
+          <h2
+            style={{
+              fontSize: 22,
+              fontWeight: 800,
+              color: "#077000",
+              lineHeight: 1.2,
+              letterSpacing: "0.03em",
+              textTransform: "uppercase",
+              fontFamily: "'Inter', system-ui, sans-serif",
+              margin: 0,
+            }}
+          >
+            Latest Vacancies
+          </h2>
+        </div>
+
+        {/* Full-Width Horizontal Scrolling Announcements Container */}
         <div
           className="vacancies-inner-desk"
           style={{
@@ -3307,195 +3393,111 @@ function VacanciesBand({ items = [] }) {
             maxWidth: 1400,
             margin: "0 auto",
             padding: "0 28px",
-            display: "flex",
-            alignItems: "center",
-            height: "100%",
             boxSizing: "border-box",
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: 8,
+            WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)",
+            maskImage: "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)",
           }}
         >
-          {/* Section Heading Card */}
-          <div
-            style={{
-              width: 195,
-              flexShrink: 0,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-              justifyContent: "center",
-              padding: "14px 18px",
-              background: "#ffffff",
-              border: "1px solid rgba(7, 112, 0, 0.2)",
-              borderLeft: "4px solid #077000",
-              borderRadius: 8,
-              boxShadow: "0 2px 6px rgba(0, 0, 0, 0.04)",
-              marginRight: 24,
-            }}
-          >
+          {rows.map((item, i) => (
             <div
+              key={i}
               style={{
+                height: rowHeightD - 8,
+                overflow: "hidden",
                 display: "flex",
                 alignItems: "center",
-                gap: 6,
-                marginBottom: 3,
               }}
             >
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: "50%",
-                  background: "#077000",
-                  display: "inline-block",
-                  boxShadow: "0 0 0 2px rgba(7, 112, 0, 0.2)",
-                }}
-              />
-              <span
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  color: "#077000",
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                }}
-              >
-                Careers & Jobs
-              </span>
-            </div>
-            <div
-              style={{
-                fontSize: 19,
-                fontWeight: 800,
-                color: "#077000",
-                lineHeight: 1.15,
-                letterSpacing: "0.02em",
-                textTransform: "uppercase",
-                fontFamily: "'Inter', system-ui, sans-serif",
-              }}
-            >
-              Latest<br />Vacancies
-            </div>
-          </div>
-
-          {/* Subtle Vertical Divider */}
-          <div
-            style={{
-              width: 1,
-              height: 90,
-              background: "#d6e5d6",
-              marginRight: 20,
-              flexShrink: 0,
-            }}
-          />
-
-          {/* Scrolling Announcements Container */}
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              gap: 8,
-              WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)",
-              maskImage: "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)",
-            }}
-          >
-            {rows.map((item, i) => (
-              <div
-                key={i}
-                style={{
-                  height: rowHeightD - 8,
-                  overflow: "hidden",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                {item ? (
-                  <div
-                    className={`mq-${animId}-${i}`}
-                    style={{
-                      whiteSpace: "nowrap",
-                      display: "inline-block",
-                    }}
-                  >
-                    {[0, 1].map((copy) => (
-                      <a
-                        key={copy}
-                        href={getLink(item)}
-                        className="vac-item-link"
+              {item ? (
+                <div
+                  className={`mq-${animId}-${i}`}
+                  style={{
+                    whiteSpace: "nowrap",
+                    display: "inline-block",
+                  }}
+                >
+                  {[0, 1].map((copy) => (
+                    <a
+                      key={copy}
+                      href={getLink(item)}
+                      className="vac-item-link"
+                    >
+                      <span
+                        className="vac-bullet"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: 18,
+                          height: 18,
+                          borderRadius: "50%",
+                          background: "rgba(7, 112, 0, 0.1)",
+                          color: "#077000",
+                          fontSize: 10,
+                          fontWeight: 800,
+                          flexShrink: 0,
+                          transition: "all 0.2s ease",
+                        }}
                       >
+                        ›
+                      </span>
+                      <span
+                        className="vac-title-blink"
+                        style={{
+                          color: "#1e293b",
+                          fontSize: 13.5,
+                          fontWeight: 600,
+                          lineHeight: 1.3,
+                        }}
+                      >
+                        {getText(item)}
+                      </span>
+                      {getIsNew(item) && (
                         <span
-                          className="vac-bullet"
                           style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            width: 18,
-                            height: 18,
-                            borderRadius: "50%",
-                            background: "rgba(7, 112, 0, 0.1)",
-                            color: "#077000",
-                            fontSize: 10,
+                            marginLeft: 4,
+                            background: "#e53e3e",
+                            color: "#ffffff",
+                            fontSize: 9.5,
                             fontWeight: 800,
-                            flexShrink: 0,
-                            transition: "all 0.2s ease",
+                            padding: "2px 6px",
+                            borderRadius: 4,
+                            verticalAlign: "middle",
+                            letterSpacing: "0.04em",
                           }}
                         >
-                          ›
+                          NEW
                         </span>
-                        <span
-                          style={{
-                            color: "#1e293b",
-                            fontSize: 13.5,
-                            fontWeight: 600,
-                            lineHeight: 1.3,
-                          }}
-                        >
-                          {getText(item)}
-                        </span>
-                        {getIsNew(item) && (
-                          <span
-                            style={{
-                              marginLeft: 4,
-                              background: "#e53e3e",
-                              color: "#ffffff",
-                              fontSize: 9.5,
-                              fontWeight: 800,
-                              padding: "2px 6px",
-                              borderRadius: 4,
-                              verticalAlign: "middle",
-                              letterSpacing: "0.04em",
-                            }}
-                          >
-                            NEW
-                          </span>
-                        )}
-                        <span
-                          className="vac-action-text"
-                          style={{
-                            marginLeft: 6,
-                            color: "#077000",
-                            fontSize: 12,
-                            fontWeight: 700,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            transition: "color 0.2s ease",
-                          }}
-                        >
-                          View Details →
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                ) : (
-                  <span style={{ paddingLeft: 20, color: "#cbd5e1", fontSize: 13 }}>
-                    —
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
+                      )}
+                      <span
+                        className="vac-action-text"
+                        style={{
+                          marginLeft: 6,
+                          color: "#077000",
+                          fontSize: 12,
+                          fontWeight: 700,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          transition: "color 0.2s ease",
+                        }}
+                      >
+                        View Details →
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <span style={{ paddingLeft: 20, color: "#cbd5e1", fontSize: 13 }}>
+                  —
+                </span>
+              )}
+            </div>
+          ))}
         </div>
       </div>
 
@@ -3506,146 +3508,158 @@ function VacanciesBand({ items = [] }) {
           background: "linear-gradient(180deg, #f7faf7 0%, #edf5ed 100%)",
           borderTop: "1px solid #dce8dc",
           borderBottom: "1px solid #dce8dc",
-          padding: "10px 0",
+          padding: "16px 0 12px 0",
           width: "100%",
           boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
         }}
       >
+        {/* Mobile Centered Heading */}
         <div
           style={{
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
-            width: "100%",
+            textAlign: "center",
+            marginBottom: 10,
             padding: "0 10px",
-            boxSizing: "border-box",
-            gap: 8,
           }}
         >
-          {/* Mobile Heading Badge */}
           <div
             style={{
-              flexShrink: 0,
-              padding: "6px 8px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+              padding: "2px 10px",
               background: "#ffffff",
-              border: "1px solid rgba(7, 112, 0, 0.2)",
-              borderLeft: "3px solid #077000",
-              borderRadius: 6,
-              boxShadow: "0 1px 3px rgba(0, 0, 0, 0.04)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-              justifyContent: "center",
+              border: "1px solid rgba(7, 112, 0, 0.22)",
+              borderRadius: 12,
+              marginBottom: 4,
             }}
           >
             <span
               style={{
+                width: 5,
+                height: 5,
+                borderRadius: "50%",
+                background: "#077000",
+                display: "inline-block",
+              }}
+            />
+            <span
+              style={{
+                fontSize: 9.5,
                 fontWeight: 800,
-                fontSize: 8.5,
                 color: "#077000",
-                lineHeight: 1.15,
+                letterSpacing: "0.06em",
                 textTransform: "uppercase",
-                fontFamily: "'Inter', system-ui, sans-serif",
-                whiteSpace: "nowrap",
               }}
             >
-              Latest<br />Vacancies
+              Careers & Jobs
             </span>
           </div>
-
-          {/* Divider */}
-          <div
+          <h2
             style={{
-              width: 1,
-              height: 38,
-              background: "#d6e5d6",
-              flexShrink: 0,
-            }}
-          />
-
-          {/* Mobile Ticker */}
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              gap: 4,
-              WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)",
-              maskImage: "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+              fontSize: 16,
+              fontWeight: 800,
+              color: "#077000",
+              lineHeight: 1.2,
+              letterSpacing: "0.02em",
+              textTransform: "uppercase",
+              fontFamily: "'Inter', system-ui, sans-serif",
+              margin: 0,
             }}
           >
-            {rows.map((item, i) => (
-              <div
-                key={i}
-                style={{
-                  height: rowHeightM - 4,
-                  overflow: "hidden",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                {item ? (
-                  <div
-                    className={`mq-${animId}-mob-${i}`}
-                    style={{
-                      whiteSpace: "nowrap",
-                      display: "inline-block",
-                    }}
-                  >
-                    {[0, 1].map((copy) => (
-                      <a
-                        key={copy}
-                        href={getLink(item)}
-                        className="vac-item-link-mob"
+            Latest Vacancies
+          </h2>
+        </div>
+
+        {/* Mobile Horizontal Ticker */}
+        <div
+          style={{
+            width: "100%",
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: 4,
+            padding: "0 10px",
+            boxSizing: "border-box",
+            WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+            maskImage: "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+          }}
+        >
+          {rows.map((item, i) => (
+            <div
+              key={i}
+              style={{
+                height: rowHeightM - 4,
+                overflow: "hidden",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              {item ? (
+                <div
+                  className={`mq-${animId}-mob-${i}`}
+                  style={{
+                    whiteSpace: "nowrap",
+                    display: "inline-block",
+                  }}
+                >
+                  {[0, 1].map((copy) => (
+                    <a
+                      key={copy}
+                      href={getLink(item)}
+                      className="vac-item-link-mob"
+                    >
+                      <span
+                        style={{
+                          color: "#077000",
+                          fontSize: 8,
+                          fontWeight: 800,
+                        }}
                       >
+                        ›
+                      </span>
+                      <span className="vac-title-blink">{getText(item)}</span>
+                      {getIsNew(item) && (
                         <span
                           style={{
-                            color: "#077000",
-                            fontSize: 8,
+                            marginLeft: 2,
+                            background: "#e53e3e",
+                            color: "#ffffff",
+                            fontSize: 7,
                             fontWeight: 800,
+                            padding: "1px 3px",
+                            borderRadius: 2,
                           }}
                         >
-                          ›
+                          NEW
                         </span>
-                        <span>{getText(item)}</span>
-                        {getIsNew(item) && (
-                          <span
-                            style={{
-                              marginLeft: 2,
-                              background: "#e53e3e",
-                              color: "#ffffff",
-                              fontSize: 7,
-                              fontWeight: 800,
-                              padding: "1px 3px",
-                              borderRadius: 2,
-                            }}
-                          >
-                            NEW
-                          </span>
-                        )}
-                        <span
-                          style={{
-                            marginLeft: 3,
-                            color: "#077000",
-                            fontSize: 8.5,
-                            fontWeight: 700,
-                          }}
-                        >
-                          View →
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                ) : (
-                  <span style={{ paddingLeft: 6, color: "#cbd5e1", fontSize: 9 }}>
-                    —
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
+                      )}
+                      <span
+                        style={{
+                          marginLeft: 3,
+                          color: "#077000",
+                          fontSize: 8.5,
+                          fontWeight: 700,
+                        }}
+                      >
+                        View →
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <span style={{ paddingLeft: 6, color: "#cbd5e1", fontSize: 9 }}>
+                  —
+                </span>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </>
@@ -3966,18 +3980,21 @@ function dedupeNotifications(items) {
 /* ─── Cert Slider ─── */
 function CertSlider() {
   const [current, setCurrent] = useState(0);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const [windowWidth, setWindowWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : 1200
+  );
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const onResize = () => {
-      setIsMobile(window.innerWidth <= 768);
-      setCurrent(0);
+      setWindowWidth(window.innerWidth);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const certImages = [
+  // Preserved original certificate data source (all assets kept safe for future use)
+  const allCertImages = [
     { src: cert1, alt: "Certificate 1" },
     { src: cert2, alt: "Certificate 2" },
     { src: cert3, alt: "Certificate 3" },
@@ -3995,119 +4012,290 @@ function CertSlider() {
     { src: cert15, alt: "Certificate 15" },
   ];
 
-  const visibleCount = 4;
-  const cardHeight = isMobile ? 90 : 220;
-  const maxSlide = certImages.length - visibleCount;
+  // Temporary display toggle: set to false to hide old certificates from UI
+  const SHOW_OLD_CERTIFICATES = false;
+  const certImages = SHOW_OLD_CERTIFICATES ? allCertImages : [];
 
+  // Dynamic responsive count: 1 on mobile, 2 on tablet, 4 on desktop
+  const getVisibleCount = (width) => {
+    if (width <= 640) return 1;
+    if (width <= 1024) return 2;
+    return 4;
+  };
+
+  const visibleCount = getVisibleCount(windowWidth);
+  const isMobile = windowWidth <= 640;
+  const isTablet = windowWidth > 640 && windowWidth <= 1024;
+  const cardHeight = isMobile ? 220 : (isTablet ? 230 : 240);
+  const maxSlide = Math.max(0, certImages.length - visibleCount);
+
+  // Keep original autoplay behavior & 2500ms timing
   useEffect(() => {
+    if (isPaused || maxSlide <= 0) return;
     const t = setInterval(() => {
       setCurrent((c) => (c >= maxSlide ? 0 : c + 1));
     }, 2500);
     return () => clearInterval(t);
-  }, [maxSlide]);
+  }, [maxSlide, isPaused]);
 
   return (
     <div
+      className="cert-showcase-container"
       style={{
-        margin: "0 auto 24px",
+        margin: certImages.length > 0 ? "0 auto 28px" : "0 auto 16px",
         position: "relative",
-        padding: isMobile ? "0 44px" : "0 36px",
       }}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
-      <div style={{ overflow: "hidden" }}>
+      <style>{`
+        .cert-nav-btn {
+          position: absolute;
+          top: calc(50% + 20px);
+          transform: translateY(-50%);
+          background: #ffffff;
+          border-radius: 50%;
+          border: 2px solid #15803D;
+          width: 42px;
+          height: 42px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          color: #15803D;
+          box-shadow: 0 4px 14px rgba(21, 128, 61, 0.16);
+          transition: all 0.25s ease;
+          z-index: 5;
+          padding: 0;
+        }
+        .cert-nav-btn:hover {
+          background: #15803D;
+          color: #ffffff;
+          box-shadow: 0 6px 18px rgba(21, 128, 61, 0.3);
+          transform: translateY(-50%) scale(1.06);
+        }
+        .cert-nav-btn:active {
+          transform: translateY(-50%) scale(0.96);
+        }
+        .cert-card-wrap {
+          transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .cert-card-wrap:hover {
+          box-shadow: 0 8px 24px rgba(21, 128, 61, 0.18) !important;
+          border-color: #15803D !important;
+          transform: translateY(-2px);
+        }
+        @media (max-width: 640px) {
+          .cert-nav-btn {
+            width: 34px !important;
+            height: 34px !important;
+            top: calc(50% + 15px) !important;
+          }
+        }
+      `}</style>
+
+      {/* ── 1. Centered Section Heading ── */}
+      <div
+        className="cert-header-center"
+        style={{
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          marginBottom: certImages.length > 0 ? (isMobile ? 18 : 28) : (isMobile ? 16 : 24),
+        }}
+      >
+        <h2
+          style={{
+            fontSize: isMobile ? 20 : 28,
+            fontWeight: 900,
+            color: "#14532D",
+            letterSpacing: "0.03em",
+            textTransform: "uppercase",
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            margin: 0,
+            lineHeight: 1.25,
+          }}
+        >
+          OUR CERTIFICATES &amp; ACHIEVEMENTS
+        </h2>
+
+        <div
+          style={{
+            fontSize: isMobile ? 14 : 17,
+            fontWeight: 700,
+            color: "#15803D",
+            marginTop: 4,
+            fontFamily: "'Inter', system-ui, sans-serif",
+          }}
+        >
+          हमारे प्रमाण पत्र एवं उपलब्धियाँ
+        </div>
+
+        <p
+          style={{
+            fontSize: isMobile ? 12 : 14,
+            color: "#4b5563",
+            margin: "6px 0 12px",
+            maxWidth: 620,
+            lineHeight: 1.5,
+            fontWeight: 500,
+          }}
+        >
+          Recognitions, certifications and achievements that reflect our journey.
+        </p>
+
+        {/* Subtle Green Accent Line */}
+        <div
+          style={{
+            width: 72,
+            height: 3,
+            background: "linear-gradient(90deg, transparent, #15803D, transparent)",
+            borderRadius: 2,
+          }}
+        />
+      </div>
+
+      {/* ── 2. Carousel Wrapper with Side Padding for Controls ── */}
+      {certImages.length > 0 && (
+        <div
+          style={{
+            position: "relative",
+            padding: isMobile ? "0 40px" : "0 48px",
+          }}
+        >
+          <div style={{ overflow: "hidden", borderRadius: isMobile ? 8 : 12 }}>
+            <div
+              style={{
+                display: "flex",
+                gap: isMobile ? 0 : (isTablet ? 12 : 16),
+                transform: `translateX(-${current * (100 / visibleCount)}%)`,
+                transition: "transform 0.45s ease",
+              }}
+            >
+              {certImages.map((img, i) => {
+                const isActive = i >= current && i < current + visibleCount;
+                return (
+                  <div
+                    key={i}
+                    className="cert-card-wrap"
+                    style={{
+                      flexShrink: 0,
+                      width: isMobile
+                        ? "100%"
+                        : `calc(${100 / visibleCount}% - ${((visibleCount - 1) * (isTablet ? 12 : 16)) / visibleCount}px)`,
+                      height: cardHeight,
+                      background: "#ffffff",
+                      borderRadius: isMobile ? 8 : 12,
+                      border: isActive ? "1.5px solid #15803D" : "1.5px solid #e5e7eb",
+                      boxShadow: isActive
+                        ? "0 6px 20px rgba(21, 128, 61, 0.12)"
+                        : "0 2px 8px rgba(0, 0, 0, 0.04)",
+                      padding: isMobile ? 8 : 12,
+                      boxSizing: "border-box",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      overflow: "hidden",
+                      opacity: isActive ? 1 : 0.85,
+                    }}
+                  >
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "contain",
+                        display: "block",
+                        borderRadius: isMobile ? 4 : 6,
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ── 3. Navigation Controls (Modern Circular Arrows) ── */}
+          <button
+            onClick={() => setCurrent((c) => (c <= 0 ? maxSlide : c - 1))}
+            className="cert-nav-btn"
+            style={{ left: 0 }}
+            aria-label="Previous Certificate"
+            title="Previous"
+          >
+            <svg
+              width={isMobile ? "18" : "22"}
+              height={isMobile ? "18" : "22"}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+
+          <button
+            onClick={() => setCurrent((c) => (c >= maxSlide ? 0 : c + 1))}
+            className="cert-nav-btn"
+            style={{ right: 0 }}
+            aria-label="Next Certificate"
+            title="Next"
+          >
+            <svg
+              width={isMobile ? "18" : "22"}
+              height={isMobile ? "18" : "22"}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {/* ── 4. Pagination Dots ── */}
+      {certImages.length > visibleCount && (
         <div
           style={{
             display: "flex",
-            gap: isMobile ? 4 : 12,
-            transform: `translateX(-${current * (100 / visibleCount)}%)`,
-            transition: "transform 0.4s ease",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: isMobile ? 5 : 8,
+            marginTop: isMobile ? 12 : 20,
           }}
         >
-          {certImages.map((img, i) => (
-            <img
-              key={i}
-              src={img.src}
-              alt={img.alt}
-              style={{
-                flexShrink: 0,
-                width: `calc(${100 / visibleCount}% - 9px)`,
-                height: cardHeight,
-                objectFit: "contain",
-                display: "block",
-              }}
-            />
-          ))}
+          {Array.from({ length: maxSlide + 1 }, (_, i) => {
+            const isActive = i === current;
+            return (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                style={{
+                  width: isActive ? (isMobile ? 18 : 26) : (isMobile ? 6 : 8),
+                  height: isMobile ? 6 : 8,
+                  borderRadius: isActive ? 4 : "50%",
+                  border: "none",
+                  cursor: "pointer",
+                  background: isActive ? "#15803D" : "#d1d5db",
+                  boxShadow: isActive ? "0 2px 6px rgba(21, 128, 61, 0.3)" : "none",
+                  padding: 0,
+                  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                }}
+              />
+            );
+          })}
         </div>
-      </div>
-      {current > 0 && (
-        <button
-          onClick={() => setCurrent((c) => Math.max(0, c - 1))}
-          style={{
-            position: "absolute",
-            left: 0,
-            top: "50%",
-            transform: "translateY(-50%)",
-            background: "#fff",
-            borderRadius: "50%",
-            border: "2px solid #3AB000",
-            width: isMobile ? 36 : 30,
-            height: isMobile ? 36 : 30,
-            fontSize: isMobile ? 22 : 18,
-            cursor: "pointer",
-            color: "#3AB000",
-            fontWeight: 900,
-          }}
-        >
-          ‹
-        </button>
       )}
-      {current < maxSlide && (
-        <button
-          onClick={() => setCurrent((c) => Math.min(maxSlide, c + 1))}
-          style={{
-            position: "absolute",
-            right: 0,
-            top: "50%",
-            transform: "translateY(-50%)",
-            background: "#fff",
-            borderRadius: "50%",
-            border: "2px solid #3AB000",
-            width: isMobile ? 36 : 30,
-            height: isMobile ? 36 : 30,
-            fontSize: isMobile ? 22 : 18,
-            cursor: "pointer",
-            color: "#3AB000",
-            fontWeight: 900,
-          }}
-        >
-          ›
-        </button>
-      )}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          gap: isMobile ? 4 : 6,
-          marginTop: isMobile ? 8 : 14,
-        }}
-      >
-        {Array.from({ length: maxSlide + 1 }, (_, i) => (
-          <button
-            key={i}
-            onClick={() => setCurrent(i)}
-            style={{
-              width: isMobile ? 6 : 10,
-              height: isMobile ? 6 : 10,
-              borderRadius: "50%",
-              border: "none",
-              cursor: "pointer",
-              background: i === current ? "#3AB000" : "#ccc",
-              padding: 0,
-              transition: "background 0.2s",
-            }}
-          />
-        ))}
-      </div>
     </div>
   );
 }
@@ -4152,8 +4340,8 @@ const YogaIcon = ({ size = 36, color = "#f97316" }) => (
 /* ─── Floating Buttons ─── */
 function FloatingButtons() {
   const { landingConfig } = useLandingConfig();
-  const phoneNumber = landingConfig?.floatingIcon?.phone || "9471987611";
-  const whatsappNumber = landingConfig?.floatingIcon?.whatsapp || "919471987611";
+  const phoneNumber = landingConfig?.floatingIcon?.phone || "9801060798";
+  const whatsappNumber = landingConfig?.floatingIcon?.whatsapp || "919801060798";
 
   return (
     <>
@@ -7753,7 +7941,7 @@ export default function JSSAbhiyan() {
     {
       name: "Instagram",
       bg: "linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)",
-      url: landingConfig?.socialMedia?.instagram || "https://www.instagram.com/jssabhiyan8/?hl=en",
+      url: landingConfig?.socialMedia?.instagram || "https://www.instagram.com/",
       content: (
         <svg
           viewBox="0 0 24 24"
@@ -7774,7 +7962,7 @@ export default function JSSAbhiyan() {
     {
       name: "YouTube",
       bg: "#FF0000",
-      url: landingConfig?.socialMedia?.youtube || "https://www.youtube.com/@janswasthyasahayataabhiyan8183",
+      url: landingConfig?.socialMedia?.youtube || "https://www.youtube.com/",
       content: (
         <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
           <path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3-5.2 3z" />
@@ -7784,7 +7972,7 @@ export default function JSSAbhiyan() {
     {
       name: "LinkedIn",
       bg: "#0A66C2",
-      url: landingConfig?.socialMedia?.linkedin || "https://www.linkedin.com/in/jss-abhiyan-3872b13b7/",
+      url: landingConfig?.socialMedia?.linkedin || "https://www.linkedin.com/",
       content: (
         <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
           <path d="M19 0h-14c-2.76 0-5 2.24-5 5v14c0 2.76 2.24 5 5 5h14c2.76 0 5-2.24 5-5v-14c0-2.76-2.24-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.27c-.97 0-1.75-.79-1.75-1.76s.78-1.76 1.75-1.76 1.75.79 1.75 1.76-.78 1.76-1.75 1.76zm13.5 12.27h-3v-5.6c0-1.34-.03-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.96v5.7h-3v-11h2.88v1.5h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.6v6.46z" />
@@ -7883,7 +8071,7 @@ export default function JSSAbhiyan() {
               {landingConfig?.contactUs?.phones?.[0] || "+91-9801060798"}
             </a>
             <a
-              href={`mailto:${landingConfig?.contactUs?.emails?.[0] || "support@jaaabhiyan.com"}`}
+              href={`mailto:${landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}`}
               className="tb-email"
               style={{
                 display: "inline-flex",
@@ -7909,7 +8097,7 @@ export default function JSSAbhiyan() {
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="M2 7l10 7 10-7" />
               </svg>
-              {landingConfig?.contactUs?.emails?.[0] || "support@jaaabhiyan.com"}
+              {landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}
             </a>
           </div>
         </div>
@@ -8090,7 +8278,7 @@ export default function JSSAbhiyan() {
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
-              <span>JOIN US</span>
+              <span>Profile</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
@@ -8255,7 +8443,7 @@ export default function JSSAbhiyan() {
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
               <circle cx="9" cy="7" r="4"></circle>
             </svg>
-            <span>JOIN US</span>
+            <span>Profile</span>
           </a>
         </div>
 
@@ -8778,7 +8966,7 @@ export default function JSSAbhiyan() {
                   {/* Emails */}
                   {(landingConfig?.contactUs?.emails && landingConfig.contactUs.emails.length > 0
                     ? landingConfig.contactUs.emails
-                    : ["support@jaaabhiyan.com"]
+                    : ["support@janarogyapariyojana.com"]
                   ).map((email, idx) => (
                     <div className="ft-contact-item" key={`email-${idx}`} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <div
@@ -8878,6 +9066,89 @@ export default function JSSAbhiyan() {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* PROPOSED BY — HIGHLIGHTED ORGANISATION IDENTITY SECTION */}
+        <div
+          className="ft-proposed-section-wrap"
+          style={{
+            maxWidth: 1400,
+            margin: "0 auto",
+            padding: "0 32px 32px",
+            boxSizing: "border-box",
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            className="ft-proposed-card"
+            style={{
+              width: "100%",
+              maxWidth: 920,
+              background: "linear-gradient(135deg, #ffffff 0%, #F4FAF5 100%)",
+              border: "1.5px solid #bbf7d0",
+              borderRadius: 14,
+              boxShadow: "0 4px 16px rgba(20, 83, 45, 0.06)",
+              padding: "20px 28px",
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              boxSizing: "border-box",
+              position: "relative",
+            }}
+          >
+            {/* Small uppercase label */}
+            <div
+              className="ft-proposed-label"
+              style={{
+                fontSize: 11,
+                fontWeight: 800,
+                color: "#15803D",
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                marginBottom: 6,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                background: "#E8F5E9",
+                padding: "3px 14px",
+                borderRadius: 20,
+                border: "1px solid #c8e6c9",
+              }}
+            >
+              PROPOSED BY
+            </div>
+
+            {/* Main organisation name heading */}
+            <div
+              className="ft-proposed-heading"
+              style={{
+                fontSize: 24,
+                fontWeight: 900,
+                color: "#14532D",
+                letterSpacing: "0.02em",
+                lineHeight: 1.3,
+                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                textTransform: "uppercase",
+                margin: "4px 0 10px",
+              }}
+            >
+              JAN KALYAN EDUCATION AND HEALTH COUNCIL
+            </div>
+
+            {/* Thin decorative green accent line below organisation name */}
+            <div
+              className="ft-proposed-accent"
+              style={{
+                width: 72,
+                height: 2.5,
+                background: "linear-gradient(90deg, transparent, #15803D, transparent)",
+                borderRadius: 2,
+              }}
+            />
           </div>
         </div>
 
@@ -9451,6 +9722,8 @@ export default function JSSAbhiyan() {
           .ft-heading { font-size: 15.5px !important; margin-bottom: 14px !important; }
           .ft-link { font-size: 13.5px !important; }
           .ft-contact-item { font-size: 13px !important; }
+          .ft-proposed-section-wrap { padding: 0 20px 28px !important; }
+          .ft-proposed-heading { font-size: 21px !important; }
         }
 
         /* ── Mobile Layout (< 768px) ── */
@@ -9637,6 +9910,11 @@ export default function JSSAbhiyan() {
           .ft-contact-item { font-size: 13px !important; word-break: break-word !important; }
           .ft-contact-link { font-size: 13px !important; margin-top: 4px !important; }
           .ft-social-row { justify-content: flex-start !important; }
+          .ft-proposed-section-wrap { padding: 0 16px 24px !important; }
+          .ft-proposed-card { padding: 16px 14px !important; border-radius: 10px !important; }
+          .ft-proposed-label { font-size: 9.5px !important; letter-spacing: 0.12em !important; padding: 2.5px 10px !important; }
+          .ft-proposed-heading { font-size: 16.5px !important; line-height: 1.35 !important; margin: 4px 0 8px !important; }
+          .ft-proposed-accent { width: 50px !important; height: 2px !important; }
           .ft-copyright { font-size: 11.5px !important; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important; line-height: 1.5 !important; }
 
           .floating-phone-wrap {

@@ -508,7 +508,7 @@ const WritePrescription = () => {
               <div className="mt-16 pt-8 border-t-2 border-dashed border-gray-200 flex flex-col md:flex-row justify-between items-end gap-6">
                 <div className="text-left w-full md:w-1/3 flex flex-col justify-end">
                   <p className="text-[12px] font-black uppercase tracking-widest text-gray-400">
-                    Powered By <span className="text-gray-800">JAA</span>
+                    Powered By <span className="text-gray-800">JAP</span>
                   </p>
                 </div>
 

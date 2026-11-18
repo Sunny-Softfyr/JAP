@@ -54,16 +54,16 @@ const diseases = [
 const introItems = [
   {
     bold: "parichay :",
-    text: " Jan Arogya Pariyojana ka gathan healthcare research end development board (Division Of Social Welfare Organization NAC.) dwara sasti, nihshulk evam behtar ilaj tatha garib evam jarooratmand logon ko swasthya sambandhit sahayata muhaiya karavane ke liye kiya gaya hai.",
+    text: " Jan Arogya Pariyojana ka gathan healthcare research end development board (Division Of Social Welfare Organization.) dwara sasti, nihshulk evam behtar ilaj tatha garib evam jarooratmand logon ko swasthya sambandhit sahayata muhaiya karavane ke liye kiya gaya hai.",
     isHindi: true,
     boldText: "परिचय :",
     fullText:
-      " जन आरोग्य परियोजना का गठन हेल्थकेयर रिसर्च एंड डेवलपमेंट बोर्ड (Division Of Social Welfare Organization NAC.) द्वारा सस्ती, निःशुल्क एवं बेहतर इलाज तथा गरीब एवं जरूरतमंद लोगों को स्वास्थ्य संबंधित सहायता मुहैया करवाने के लिए किया गया है।",
+      " जन आरोग्य परियोजना का गठन हेल्थकेयर रिसर्च एंड डेवलपमेंट बोर्ड (Division Of Social Welfare Organization .) द्वारा सस्ती, निःशुल्क एवं बेहतर इलाज तथा गरीब एवं जरूरतमंद लोगों को स्वास्थ्य संबंधित सहायता मुहैया करवाने के लिए किया गया है।",
   },
   {
     boldText: "Introduction :",
     fullText:
-      " Jan Arogya Pariyojana has been formed by the Healthcare Research and Development Board (Division of Social Welfare Organization NAC.) to provide affordable, free & better treatment with health related assistance to poor and needy people.",
+      " Jan Arogya Pariyojana has been formed by the Healthcare Research and Development Board (Division of Social Welfare Organization .) to provide affordable, free & better treatment with health related assistance to poor and needy people.",
   },
   {
     boldText: "उद्देश्य :",
@@ -91,7 +91,7 @@ const membershipItems = [
   {
     boldText: "Benefits :",
     fullText:
-      " Jan Swasthya Sahayata card is provided by the organization to each member associated under the Jan Arogya Pariyojana. And through this card, you will get better treatment by special doctor, medicines and medical examination in the health camp organized by the organization and as per the need, financial assistance and health related assistance will be provided up to Rs. 6500.",
+      " Jan Arogya Pariyojana card is provided by the organization to each member associated under the Jan Arogya Pariyojana. And through this card, you will get better treatment by special doctor, medicines and medical examination in the health camp organized by the organization and as per the need, financial assistance and health related assistance will be provided up to Rs. 6500.",
   },
   {
     boldText: "सुविधा :",
@@ -150,10 +150,10 @@ export default function AboutPage() {
             A Project Of Healthcare Research &amp; Development Board
           </p>
           <p style={{ fontSize: 14, color: NAVY, margin: "4px 0" }}>
-            (HRDB is Division Of Social Welfare Organisation "NAC")
+            (HRDB is Division Of Social Welfare Organisation )
           </p>
           <p style={{ fontSize: 14, color: NAVY, margin: "4px 0" }}>
-            Registration No. : 053083
+            Registration No. : 088619
           </p>
         </div>
 
@@ -170,11 +170,10 @@ export default function AboutPage() {
             marginBottom: 36,
           }}
         >
-          This project is organized Under social welfare organization "NAC"
-          Registration No. : 053083 incorporated under [Pursuant to sub-section
-          (2) of section 7 and sub-section (1) of section 8 of the Companies
-          Act, 2013 (18 of 2013) and rule 18 of the Companies (Incorporation)
-          Rules, 2014].
+          This project is organized Under social welfare organization
+          Registration No. : 088619 incorporated under [Pursuant to sub-section-(25)
+          of section 8 of the Indian Companies
+          Act, 1956].
         </div>
 
         {/* INTRO PARAGRAPHS */}

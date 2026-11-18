@@ -2603,7 +2603,7 @@ router.post("/test/whatsapp", authenticate, async (req, res) => {
     const result = await sendMOUProcessWhatsApp(
       mobile,
       name || "Test User",
-      appId || "JAA-TEST-001",
+      appId || "JAP-TEST-001",
       startDate || "10/04/2026",
       endDate || "20/04/2026",
       templateName

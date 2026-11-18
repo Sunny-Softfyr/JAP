@@ -140,8 +140,8 @@ export const sendMeetingSMS = async (phone, name) => {
   const templateId = process.env.NIMBUS_MEETING_TEMPLATE_ID || '1107177867478269851';
   console.log(`[SMS] Preparing to send meeting invitation SMS to ${phone}`);
 
-  // TEMPLATE: Dear {#var#}, Your meeting has started. Please log in to your dashboard on the Jan Swasthya Sahayatha Abhiyan portal using your details and join the meeting. Thank You.
-  const message = `Dear ${name}, Your meeting has started. Please log in to your dashboard on the Jan Swasthya Sahayatha Abhiyan portal using your details and join the meeting. Thank You.`;
+  // TEMPLATE: Dear {#var#}, Your meeting has started. Please log in to your dashboard on the Jan Arogya Pariyoja portal using your details and join the meeting. Thank You.
+  const message = `Dear ${name}, Your meeting has started. Please log in to your dashboard on the Jan Arogya Pariyoja portal using your details and join the meeting. Thank You.`;
 
   const result = await sendSMS(phone, message, templateId);
   console.log(`[SMS] Meeting SMS result for ${phone}:`, result.success ? "SUCCESS" : "FAILED", result.error || "");

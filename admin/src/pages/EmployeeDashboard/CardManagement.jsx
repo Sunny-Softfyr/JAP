@@ -140,7 +140,7 @@ const CardManagement = () => {
         key: keyId,
         amount: amount,
         currency: currency,
-        name: "JAA Wallet",
+        name: "JAP Wallet",
         description: `Wallet Recharge - ₹${selectedAmount}`,
         order_id: orderId,
         handler: async function (response) {
@@ -426,8 +426,8 @@ const CardManagement = () => {
                               key={amt}
                               onClick={() => setSelectedAmount(amt)}
                               className={`py-4 px-2 font-black text-base border-2 transition-all rounded-none ${selectedAmount === amt
-                                  ? "bg-[#159447] border-[#159447] text-white shadow-lg shadow-green-100"
-                                  : "bg-white border-gray-100 text-gray-500 hover:border-[#159447]/30"
+                                ? "bg-[#159447] border-[#159447] text-white shadow-lg shadow-green-100"
+                                : "bg-white border-gray-100 text-gray-500 hover:border-[#159447]/30"
                                 }`}
                             >
                               ₹{amt}
@@ -560,8 +560,8 @@ const CardManagement = () => {
                                 </td>
                                 <td className="px-8 py-6 text-center border-r border-gray-50">
                                   <span className={`text-[10px] font-black px-4 py-2 border-2 ${log.status === 'SUCCESS' ? 'bg-[#159447]/10 text-[#159447] border-[#159447]/20' :
-                                      log.status === 'FAILED' ? 'bg-red-50 text-red-700 border-red-100' :
-                                        'bg-yellow-50 text-yellow-700 border-yellow-100'
+                                    log.status === 'FAILED' ? 'bg-red-50 text-red-700 border-red-100' :
+                                      'bg-yellow-50 text-yellow-700 border-yellow-100'
                                     }`}>
                                     {log.status}
                                   </span>

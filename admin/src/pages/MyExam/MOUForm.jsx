@@ -558,7 +558,7 @@ const MOUForm = () => {
 
     // Generate a temporary Employee ID for display in docs
     const randomNum = Math.floor(1000 + Math.random() * 9000);
-    setTempEmpId(`JAA/BR/DM/${randomNum}`);
+    setTempEmpId(`JAP/BR/DM/${randomNum}`);
   }, [id]);
 
   // Fetch Countries on Mount
@@ -1749,7 +1749,7 @@ const AuthorizationTemplate = ({ application, formData, empId, logo, detectedPos
     const fetchConfigs = async () => {
       try {
         const token = getToken();
-        const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.jssabhiyan.com/api')}/goal-config/employee-configs`, {
+        const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.janarogyapariyojana.com/health')}/goal-config/employee-configs`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
         const data = await res.json();
@@ -1909,7 +1909,7 @@ const AuthorizationTemplate = ({ application, formData, empId, logo, detectedPos
         <div className="text-2xl font-black text-green-700 font-hindi mb-1 leading-tight">जन आरोग्य परियोजना</div>
         <div className="text-[11px] font-black text-green-800 uppercase tracking-wide">Jan Arogya Pariyojana</div>
         <div className="text-[9px] text-gray-600 font-bold uppercase">A Project of Healthcare Research & Development Board</div>
-        <div className="text-[8px] text-gray-500 font-medium">Organised Under “NAC”, Registration. No. 053083</div>
+        <div className="text-[8px] text-gray-500 font-medium">Organised Under Jan Kalyan Health Board, Registration. No. 088619</div>
         <div className="w-full h-[3px] bg-gradient-to-r from-green-200 via-green-600 to-green-200 mt-2"></div>
       </div>
 
@@ -1935,7 +1935,7 @@ const AuthorizationTemplate = ({ application, formData, empId, logo, detectedPos
         </div>
         <div className="flex gap-2">
           <span>Employee ID:</span>
-          <span className="text-red-600 font-bold border-b border-red-200 tracking-tighter uppercase font-black">JAA/{details.refPrefix}/{empId.split('/').pop()}</span>
+          <span className="text-red-600 font-bold border-b border-red-200 tracking-tighter uppercase font-black">JAP/{details.refPrefix}/{empId.split('/').pop()}</span>
         </div>
       </div>
 
@@ -2015,7 +2015,7 @@ const AuthorizationTemplate = ({ application, formData, empId, logo, detectedPos
               </div>
               <div className="text-[9px] font-medium text-gray-500 mt-2 space-y-0.5 flex flex-col">
                 <span>A project of Healthcare Research and Development</span>
-                <span>(Organized under NAC RegNo:053083)</span>
+                <span>(Organized under Jan Kalyan Health Board RegNo:088619)</span>
                 <span>Registered under Companies Act 2013 under the provision of section 8</span>
               </div>
             </div>
@@ -2089,7 +2089,7 @@ const ConsentTemplate = ({ application, formData, empId, logo, detectedPost, det
   const config = postConfigs[post] || postConfigs["District Manager"];
 
   const points = [
-    `Selection is being done by the social service organization NAC (which is registered under the Companies Act 2013 (section 8)) under Jan Arogya Pariyojana against the post of ${config.pointPost}`,
+    `Selection is being done by the social service organization  (which is registered under the Companies Act 2013 (section 8)) under Jan Arogya Pariyojana against the post of ${config.pointPost}`,
     `Facilities given to permanent employees will not be admissible as ${config.pointPost}`,
     "Selection will be purely on contract basis and neither the permanent employee of the organization nor the organization will be entitled for regularization in the service.",
     "This selection will be for a probationary period of 3 months from the date of appointment. On expiry of the probationary period it is open for the management either to confirm your services or extend your probationary period. Such an extension can be granted for a maximum of 11 months more, The Management, however, reserves the right to terminate your services without assigning any reason during the probationary period, or the extended probationary period. However during the probation period, services can be discontinued without any notice.",
@@ -2114,7 +2114,7 @@ const ConsentTemplate = ({ application, formData, empId, logo, detectedPost, det
   return (
     <div className="text-[12px] leading-relaxed text-gray-800 font-sans">
       <div className="mb-0 text-left">
-        <div className="text-[11px] font-bold uppercase">Ref. No. <span className="text-red-600 font-black">JAA/LC/{empId.split('/').pop()}</span></div>
+        <div className="text-[11px] font-bold uppercase">Ref. No. <span className="text-red-600 font-black">JAP/LC/{empId.split('/').pop()}</span></div>
       </div>
 
       {/* Centered Header */}
@@ -2123,7 +2123,7 @@ const ConsentTemplate = ({ application, formData, empId, logo, detectedPost, det
         <div className="text-2xl font-black text-green-700 font-hindi mb-1 leading-tight text-center">जन आरोग्य परियोजना</div>
         <div className="text-[11px] font-black text-green-800 uppercase tracking-wide">Jan Arogya Pariyojana</div>
         <div className="text-[9px] text-gray-600 font-bold uppercase">A Project of Healthcare Research & Development Board</div>
-        <div className="text-[8px] text-gray-500 font-medium tracking-tighter text-center">Organised Under “NAC”, Registration. No. 053083</div>
+        <div className="text-[8px] text-gray-500 font-medium tracking-tighter text-center">Organised Under Jan Kalyan Health Board, Registration. No. 088619</div>
         <div className="w-full h-[3px] bg-gradient-to-r from-green-200 via-green-600 to-green-200 mt-2"></div>
       </div>
 
@@ -2131,7 +2131,7 @@ const ConsentTemplate = ({ application, formData, empId, logo, detectedPost, det
 
       <div className="flex gap-6 mb-8 items-start">
         <div className="flex-1 text-justify scale-y-105">
-          This consent letter is being done on <span className="text-red-600 font-bold underline underline-offset-4">{currentDate}</span> between <span className="font-bold uppercase tracking-tighter underline">Jan Arogya Pariyojana</span> (A project of Healthcare Research and Development Board organized under NAC which is registered under companies act 2013 (section 8) Reg.No:053083) and selected <span className="font-black text-gray-900 uppercase underline decoration-red-500">{config.consentPost}</span> <span className="text-red-600 font-black underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="text-red-600 font-black underline uppercase">{application?.fatherName}</span> Under <span className="font-bold underline">Jan Arogya Pariyojana</span> with the following conditions.
+          This consent letter is being done on <span className="text-red-600 font-bold underline underline-offset-4">{currentDate}</span> between <span className="font-bold uppercase tracking-tighter underline">Jan Arogya Pariyojana</span> (A project of Healthcare Research and Development Board organized under Jan Kalyan Health Board which is registered under companies act 2013 (section 8) Reg.No:088619) and selected <span className="font-black text-gray-900 uppercase underline decoration-red-500">{config.consentPost}</span> <span className="text-red-600 font-black underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="text-red-600 font-black underline uppercase">{application?.fatherName}</span> Under <span className="font-bold underline">Jan Arogya Pariyojana</span> with the following conditions.
         </div>
         <div className="flex flex-col gap-2 shrink-0">
           <div className="w-32 h-36 border-[3px] border-black p-0.5 bg-white shadow-xl rounded-sm overflow-hidden">
@@ -2169,7 +2169,7 @@ const ConsentTemplate = ({ application, formData, empId, logo, detectedPost, det
             <div className="uppercase tracking-tighter">Jan Arogya Pariyojana</div>
             <div className="text-[8px] font-medium text-gray-500 uppercase mt-4 space-y-0.5 flex flex-col pt-2 border-t border-gray-50">
               <span>A project of Healthcare Research and Development</span>
-              <span>(Organized under NAC RegNo:053083)</span>
+              <span>(Organized under Jan Kalyan Health Board RegNo:088619)</span>
               <span>Registered under Companies Act 2013 under the provision of section 8</span>
             </div>
           </div>
@@ -2188,7 +2188,7 @@ const ConsentTemplate = ({ application, formData, empId, logo, detectedPost, det
       </div>
 
       <div className="mt-12 text-center text-[9px] text-gray-300 font-black tracking-[0.5em] uppercase">
-        Verfied Document JAA/NAC/OFFICIAL
+        Verfied Document JAP/OFFICIAL
       </div>
     </div>
   );
@@ -2201,7 +2201,7 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
     const fetchGoalConfigs = async () => {
       try {
         const token = getToken();
-        const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.jssabhiyan.com/api')}/goal-config/employee-configs`, {
+        const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.janarogyapariyojana.com')}/goal-config/employee-configs`, {
           headers: token ? {
             'Authorization': `Bearer ${token}`
           } : {}
@@ -2279,7 +2279,7 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
       {/* ─── PAGE 1 ─── */}
       <div className="mb-20">
         <div className="mb-0 text-left">
-          <div className="text-[11px] font-bold">Ref. No. <span className="text-red-600">JAA/ML/{empId.split('/').pop()}</span></div>
+          <div className="text-[11px] font-bold">Ref. No. <span className="text-red-600">JAP/ML/{empId.split('/').pop()}</span></div>
         </div>
 
         {/* Centered Header */}
@@ -2288,14 +2288,14 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
           <div className="text-2xl font-black text-green-700 font-hindi mb-1 leading-tight">जन आरोग्य परियोजना</div>
           <div className="text-[11px] font-black text-green-800 uppercase tracking-wide">Jan Arogya Pariyojana</div>
           <div className="text-[9px] text-gray-600 font-bold uppercase">A Project of Healthcare Research & Development Board</div>
-          <div className="text-[8px] text-gray-500 font-medium tracking-tighter">Organised Under “NAC”, Registration. No. 053083</div>
+          <div className="text-[8px] text-gray-500 font-medium tracking-tighter">Organised Under Jan Kalyan Health Board, Registration. No. 088619</div>
           <div className="w-full h-[3px] bg-gradient-to-r from-green-200 via-green-600 to-green-200 mt-2"></div>
         </div>
 
         <h2 className="text-center text-lg font-black underline mb-8 uppercase tracking-widest">Memorandum Of Understanding Cum Agreement</h2>
 
         <p className="mb-6 text-justify">
-          This MOU cum agreement is being done on <span className="text-red-600 underline font-bold">{currentDate}</span> between <span className="font-bold uppercase tracking-tight">Jan Arogya Pariyojana</span> (A project of Healthcare Research and Development Board organized under NAC which is registered under companies act 2013 (section 8) Reg.No:053083) and selected <span className="font-black underline uppercase">{config.mouPost}</span> <span className="text-red-600 font-black underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="text-red-600 font-black underline uppercase">{application?.fatherName}</span> under <span className="font-bold uppercase tracking-tight">Jan Arogya Pariyojana</span> with The following conditions
+          This MOU cum agreement is being done on <span className="text-red-600 underline font-bold">{currentDate}</span> between <span className="font-bold uppercase tracking-tight">Jan Arogya Pariyojana</span> (A project of Healthcare Research and Development Board organized under Jan Kalyan Health Board which is registered under companies act 2013 (section 8) Reg.No:088619) and selected <span className="font-black underline uppercase">{config.mouPost}</span> <span className="text-red-600 font-black underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="text-red-600 font-black underline uppercase">{application?.fatherName}</span> under <span className="font-bold uppercase tracking-tight">Jan Arogya Pariyojana</span> with The following conditions
         </p>
 
         <div className="space-y-1 mb-8 border-l-4 border-red-500 pl-4 bg-red-50/30 py-2">
@@ -2311,7 +2311,7 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
         <div className="space-y-4">
           <div>
             <span className="font-black underline mr-2">1.0 Designation/Department:</span>
-            Your designation shall be <span className="font-black uppercase underline">{config.execPost}</span>. You shall report to our HR department & email: (joining.jaaabhiyan@gmail.com). These may change in the interest of the company, if required within the framework of your designation.
+            Your designation shall be <span className="font-black uppercase underline">{config.execPost}</span>. You shall report to our HR department & email: (joining.JAPabhiyan@gmail.com). These may change in the interest of the company, if required within the framework of your designation.
           </div>
           <div>
             <span className="font-black underline mr-2">2.0 Commencement:</span>
@@ -2390,7 +2390,7 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
             <div className="text-[10px] space-y-1 pt-4">
               <div className="font-black">Jan Arogya Pariyojana</div>
               <div className="text-[8px] font-medium text-gray-500 leading-tight">
-                A project of Healthcare Research and Development (Organized under NAC RegNo:053083) Registered under Companies Act 2013 under the provision of section 8
+                A project of Healthcare Research and Development (Organized under Jan Kalyan Health Board RegNo:088619) Registered under Companies Act 2013 under the provision of section 8
               </div>
             </div>
           </div>
@@ -2419,7 +2419,7 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
         <h2 className="text-center text-lg font-black underline mb-8 uppercase">Non-Disclosure Agreement</h2>
 
         <p className="mb-6 text-justify">
-          This Non-Disclosure Agreement (this "Agreement") is entered into this <span className="font-bold underline">{currentDate}</span> by and between <span className="font-black">Jan Arogya Pariyojana</span> (project of Healthcare Research & development Board, organized under NAC which is registered under Companies Act 2013 having its registration number 053083 under the provision of section 8) and <span className="font-black text-red-600 underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="font-black text-red-600 underline uppercase">{application?.fatherName}</span> (Recipient" or "Employee").
+          This Non-Disclosure Agreement (this "Agreement") is entered into this <span className="font-bold underline">{currentDate}</span> by and between <span className="font-black">Jan Arogya Pariyojana</span> (project of Healthcare Research & development Board, organized under Jan Kalyan Health Board which is registered under Companies Act 2013 having its registration number 088619 under the provision of section 8) and <span className="font-black text-red-600 underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="font-black text-red-600 underline uppercase">{application?.fatherName}</span> (Recipient" or "Employee").
         </p>
 
         <div className="font-black mb-4">WITNESSETH</div>
@@ -2541,7 +2541,7 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
               <div>Jan Arogya Pariyojana</div>
               <div className="text-[8px] font-medium text-gray-400 mt-2">
                 <div>A project of Healthcare Research and Development</div>
-                <div>(Organized under NAC RegNo:053083)</div>
+                <div>(Organized under Jan Kalyan Health Board RegNo:088619)</div>
                 <div>Registered under Companies Act 2013 under the provision of section 8</div>
               </div>
             </div>
@@ -2578,7 +2578,7 @@ const IDCardTemplate = ({ application, formData, empId, logo, detectedPost, dete
           <div className="flex-1">
             <div className="text-[13px] font-black text-[#1B5E20] leading-tight tracking-tighter">Jan Arogya Pariyojana</div>
             <div className="text-[7px] font-bold text-black leading-tight">A Project of Healthcare Research & Development Board</div>
-            <div className="text-[6.5px] font-medium text-black">Organisation “NAC”, Registration. No. : 053083</div>
+            <div className="text-[6.5px] font-medium text-black">Organisation Jan Kalyan Health Board, Registration. No. : 088619</div>
           </div>
         </div>
 
@@ -2629,9 +2629,9 @@ const IDCardTemplate = ({ application, formData, empId, logo, detectedPost, dete
             <div className="space-y-0.5">
               <div className="text-blue-700 text-[9px] font-black underline italic mb-1">For Any Enquiry :</div>
               <div className="text-[7.5px] font-bold text-gray-600 leading-tight">
-                support@jssabhiyan-nac.in<br />
-                www.jssabhiyan-nac.in<br />
-                +91 - 9471987611
+                support@janarogyapariyojana.com<br />
+                https://janarogyapariyojana.com/<br />
+                +91 - 9801060798
               </div>
             </div>
             <div className="w-16 h-16 bg-white p-1 border border-gray-300 rounded shadow-sm">

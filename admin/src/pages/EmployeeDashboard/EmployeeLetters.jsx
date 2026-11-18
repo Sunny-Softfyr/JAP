@@ -276,7 +276,7 @@ export const AuthorizationTemplate = ({ application, formData, empId, logo, temp
 
       <p className="mb-6 leading-relaxed">
         In addition to the national holiday, you will be granted 18 casual leave in a year for which you will have to inform your senior officer of organization. If you are absent for 11 consecutive days in a month without notice, your service will be terminated by giving you a notice.
-        You will report directly to our HR department on email: <span className="font-black text-blue-700 underline">joining.HR@JAAABHIYAN.COM</span> Working hours are from <span className="font-bold">10:00 AM</span> to <span className="font-bold">06:00PM</span> (Everyday of week)
+        You will report directly to our HR department on email: <span className="font-black text-blue-700 underline">joining.HR@JAPABHIYAN.COM</span> Working hours are from <span className="font-bold">10:00 AM</span> to <span className="font-bold">06:00PM</span> (Everyday of week)
       </p>
 
       <div className="my-10 p-4 border bg-gray-50 rounded italic text-center font-bold text-gray-600">
@@ -316,7 +316,7 @@ export const AuthorizationTemplate = ({ application, formData, empId, logo, temp
               </div>
               <div className="text-[9px] font-medium text-gray-500 mt-2 space-y-0.5 flex flex-col">
                 <span>A project of Healthcare Research and Development</span>
-                <span>(Organized under NAC RegNo:053083)</span>
+                <span>(Organized under Jan Kalyan Health Board RegNo:088619)</span>
                 <span>Registered under Companies Act 2013 under the provision of section 8</span>
               </div>
             </div>
@@ -392,7 +392,7 @@ export const ConsentTemplate = ({ application, formData, empId, logo, templateRe
   const config = postConfigs[post?.toLowerCase()] || postConfigs["district manager"];
 
   const points = [
-    `Selection is being done by the social service organization NAC (which is registered under the Companies Act 2013 (section 8)) under Jan Arogya Pariyojana against the post of ${config.pointPost}`,
+    `Selection is being done by the social service organization (which is registered under the Companies Act 2013 (section 8)) under Jan Arogya Pariyojana against the post of ${config.pointPost}`,
     `Facilities given to permanent employees will not be admissible as ${config.pointPost}`,
     "Selection will be purely on contract basis and neither the permanent employee of the organization nor the organization will be entitled for regularization in the service.",
     "This selection will be for a probationary period of 3 months from the date of appointment. On expiry of the probationary period it is open for the management either to confirm your services or extend your probationary period. Such an extension can be granted for a maximum of 11 months more, The Management, however, reserves the right to terminate your services without assigning any reason during the probationary period, or the extended probationary period. However during the probation period, services can be discontinued without any notice.",
@@ -417,7 +417,7 @@ export const ConsentTemplate = ({ application, formData, empId, logo, templateRe
   return (
     <div className="text-[12px] leading-relaxed text-gray-800 font-sans p-12 bg-white border" ref={templateRef}>
       <div className="mb-0 text-left">
-        <div className="text-[11px] font-bold uppercase">Ref. No. <span className="text-gray-900 font-black">JAA/LC/{empId.split('/').pop()}</span></div>
+        <div className="text-[11px] font-bold uppercase">Ref. No. <span className="text-gray-900 font-black">JAP/LC/{empId.split('/').pop()}</span></div>
       </div>
 
       <div className="text-center mb-8  mt-3">
@@ -429,7 +429,7 @@ export const ConsentTemplate = ({ application, formData, empId, logo, templateRe
 
       <div className="flex gap-6 mb-8 items-start">
         <div className="flex-1 text-justify scale-y-105">
-          This consent letter is being done on <span className="text-gray-900 font-bold underline underline-offset-4">{currentDate}</span> between <span className="font-bold uppercase tracking-tighter underline">Jan Arogya Pariyojana</span> (A project of Healthcare Research and Development Board organized under NAC which is registered under companies act 2013 (section 8) Reg.No:053083) and selected <span className="font-black text-gray-900 uppercase underline decoration-gray-200">{config.consentPost}</span> <span className="text-gray-900 font-black underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="text-gray-900 font-black underline uppercase">{application?.fatherName}</span> Under <span className="font-bold underline">Jan Arogya Pariyojana</span> with the following conditions.
+          This consent letter is being done on <span className="text-gray-900 font-bold underline underline-offset-4">{currentDate}</span> between <span className="font-bold uppercase tracking-tighter underline">Jan Arogya Pariyojana</span> (A project of Healthcare Research and Development Board organized under Jan Kalyan Health Board which is registered under companies act 2013 (section 8) Reg.No:088619) and selected <span className="font-black text-gray-900 uppercase underline decoration-gray-200">{config.consentPost}</span> <span className="text-gray-900 font-black underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="text-gray-900 font-black underline uppercase">{application?.fatherName}</span> Under <span className="font-bold underline">Jan Arogya Pariyojana</span> with the following conditions.
         </div>
         <div className="flex flex-col gap-2 shrink-0">
           <div className="w-32 h-36 border-[3px] border-black p-0.5 bg-white shadow-xl rounded-sm overflow-hidden">
@@ -467,7 +467,7 @@ export const ConsentTemplate = ({ application, formData, empId, logo, templateRe
             <div className="uppercase tracking-tighter">Jan Arogya Pariyojana</div>
             <div className="text-[8px] font-medium text-gray-500 uppercase mt-4 space-y-0.5 flex flex-col pt-2 border-t border-gray-50">
               <span>A project of Healthcare Research and Development</span>
-              <span>(Organized under NAC RegNo:053083)</span>
+              <span>(Organized under Jan Kalyan Health Board RegNo:088619)</span>
               <span>Registered under Companies Act 2013 under the provision of section 8</span>
             </div>
           </div>
@@ -486,7 +486,7 @@ export const ConsentTemplate = ({ application, formData, empId, logo, templateRe
       </div>
 
       <div className="mt-12 text-center text-[9px] text-gray-300 font-black tracking-[0.5em] uppercase">
-        Verfied Document JAA/NAC/OFFICIAL
+        Verfied Document JAP/OFFICIAL
       </div>
     </div>
   );
@@ -574,7 +574,7 @@ export const MOUTemplate = ({ application, formData, empId, logo, templateRef, d
       {/* ─── PAGE 1 ─── */}
       <div className="mb-20 p-12 bg-white border shadow-sm">
         <div className="mb-0 text-left ">
-          <div className="text-[11px] font-bold">Ref. No. <span className="text-gray-900">JAA/ML/{empId?.split("/")?.pop()}</span></div>
+          <div className="text-[11px] font-bold">Ref. No. <span className="text-gray-900">JAP/ML/{empId?.split("/")?.pop()}</span></div>
         </div>
 
         {/* Centered Header */}
@@ -586,7 +586,7 @@ export const MOUTemplate = ({ application, formData, empId, logo, templateRef, d
         <h2 className="text-center text-lg font-black underline mb-8 uppercase tracking-widest">Memorandum Of Understanding Cum Agreement</h2>
 
         <p className="mb-6 text-justify">
-          This MOU cum agreement is being done on <span className="text-gray-900 underline font-bold">{currentDate}</span> between <span className="font-bold uppercase tracking-tight">Jan Arogya Pariyojana</span> (A project of Healthcare Research and Development Board organized under NAC which is registered under companies act 2013 (section 8) Reg.No:053083) and selected <span className="font-black underline uppercase">{config.mouPost}</span> <span className="text-gray-900 font-black underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="text-gray-900 font-black underline uppercase">{application?.fatherName}</span> under <span className="font-bold uppercase tracking-tight">Jan Arogya Pariyojana</span> with The following conditions
+          This MOU cum agreement is being done on <span className="text-gray-900 underline font-bold">{currentDate}</span> between <span className="font-bold uppercase tracking-tight">Jan Arogya Pariyojana</span> (A project of Healthcare Research and Development Board organized under Jan Kalyan Health Board which is registered under companies act 2013 (section 8) Reg.No:088619) and selected <span className="font-black underline uppercase">{config.mouPost}</span> <span className="text-gray-900 font-black underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="text-gray-900 font-black underline uppercase">{application?.fatherName}</span> under <span className="font-bold uppercase tracking-tight">Jan Arogya Pariyojana</span> with The following conditions
         </p>
 
         <div className="space-y-1 mb-8 border-l-4 border-gray-400 pl-4 bg-gray-50/20 py-2 text-left">
@@ -602,7 +602,7 @@ export const MOUTemplate = ({ application, formData, empId, logo, templateRef, d
         <div className="space-y-4 text-left">
           <div>
             <span className="font-black underline mr-2">1.0 Designation/Department:</span>
-            Your designation shall be <span className="font-black uppercase underline">{config.execPost}</span>. You shall report to our HR department & email: (joining.jaaabhiyan@gmail.com). These may change in the interest of the company, if required within the framework of your designation.
+            Your designation shall be <span className="font-black uppercase underline">{config.execPost}</span>. You shall report to our HR department & email: (joining.JAPabhiyan@gmail.com). These may change in the interest of the company, if required within the framework of your designation.
           </div>
           <div>
             <span className="font-black underline mr-2">2.0 Commencement:</span>
@@ -681,7 +681,7 @@ export const MOUTemplate = ({ application, formData, empId, logo, templateRef, d
             <div className="text-[10px] space-y-1 pt-4">
               <div className="font-black uppercase">Jan Arogya Pariyojana</div>
               <div className="text-[8px] font-medium text-gray-500 leading-tight">
-                A project of Healthcare Research and Development (Organized under NAC RegNo:053083) Registered under Companies Act 2013 under the provision of section 8
+                A project of Healthcare Research and Development (Organized under Jan Kalyan Health Board RegNo:088619) Registered under Companies Act 2013 under the provision of section 8
               </div>
             </div>
           </div>
@@ -710,7 +710,7 @@ export const MOUTemplate = ({ application, formData, empId, logo, templateRef, d
         <h2 className="text-center text-lg font-black underline mb-8 uppercase">Non-Disclosure Agreement</h2>
 
         <p className="mb-6 text-justify">
-          This Non-Disclosure Agreement (this "Agreement") is entered into this <span className="font-bold underline">{currentDate}</span> by and between <span className="font-black">Jan Arogya Pariyojana</span> (project of Healthcare Research & development Board, organized under NAC which is registered under Companies Act 2013 having its registration number 053083 under the provision of section 8) and <span className="font-black text-gray-900 underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="font-black text-gray-900 underline uppercase">{application?.fatherName}</span> (Recipient" or "Employee").
+          This Non-Disclosure Agreement (this "Agreement") is entered into this <span className="font-bold underline">{currentDate}</span> by and between <span className="font-black">Jan Arogya Pariyojana</span> (project of Healthcare Research & development Board, organized under  which is registered under Companies Act 2013 having its registration number 088619 under the provision of section 8) and <span className="font-black text-gray-900 underline uppercase">{application?.candidateName}</span> S/O(D/O) <span className="font-black text-gray-900 underline uppercase">{application?.fatherName}</span> (Recipient" or "Employee").
         </p>
 
         <div className="font-black mb-4">WITNESSETH</div>
@@ -832,7 +832,7 @@ export const MOUTemplate = ({ application, formData, empId, logo, templateRef, d
               <div>Jan Arogya Pariyojana</div>
               <div className="text-[8px] font-medium text-gray-400 mt-2">
                 <div>A project of Healthcare Research and Development</div>
-                <div>(Organized under NAC RegNo:053083)</div>
+                <div>(Organized under Jan Kalyan Health Board RegNo:088619)</div>
                 <div>Registered under Companies Act 2013 under the provision of section 8</div>
               </div>
             </div>
@@ -963,7 +963,7 @@ export const IDCardTemplate = ({ application, formData, empId, logo, templateRef
             <div className="text-[10.5px] font-medium space-y-1">
               <div className="flex items-center gap-1.5">
                 <Mail className="w-[11px] h-[11px] text-[#a8e5b6]" />
-                <span className="tracking-wide">support@jaabhiyan.com</span>
+                <span className="tracking-wide">support@janarogyapariyojana.com</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Phone className="w-[11px] h-[11px] text-[#a8e5b6]" />
@@ -1231,7 +1231,7 @@ const EmployeeLetters = () => {
                     <p className="text-[11px] text-gray-400 font-bold max-w-xs">
                       {activeTab === "team"
                         ? `No letters uploaded by ${teamRoleFilter} in your jurisdiction yet.`
-                        : "Official letters from JAA Administration will appear here once issued."}
+                        : "Official letters from JAP Administration will appear here once issued."}
                     </p>
                   </div>
                 </div>

@@ -508,7 +508,7 @@ const JobPostingForm = ({
                   name="advtNo"
                   value={form.advtNo}
                   onChange={handleChange}
-                  placeholder="Enter advertisement number (e.g. JAA/REQ/01/2025/P-III)"
+                  placeholder="Enter advertisement number (e.g. JAP/REQ/01/2025/P-III)"
                   className={inputCls(errors.advtNo)}
                 />
               </FormField>

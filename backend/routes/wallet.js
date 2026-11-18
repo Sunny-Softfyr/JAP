@@ -1538,8 +1538,8 @@ router.post('/global-recharge',
       }
 
       const adminRemarks = remarks
-        ? `JAA Administration has provided monthly credit of ₹${creditAmount} to all ${post}s — Note: ${remarks}`
-        : `JAA Administration has provided monthly credit of ₹${creditAmount} to all ${post}s`;
+        ? `JAP Administration has provided monthly credit of ₹${creditAmount} to all ${post}s — Note: ${remarks}`
+        : `JAP Administration has provided monthly credit of ₹${creditAmount} to all ${post}s`;
 
 
       // Bulk update wallet balances

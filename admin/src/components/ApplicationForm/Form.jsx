@@ -345,7 +345,7 @@ const AddApplicationModal = ({
         key: keyId,
         amount: amount,
         currency: "INR",
-        name: "JAA Application Fee",
+        name: "JAP Application Fee",
         description: `Application Fee - ₹${amountInRupees}`,
         order_id: orderId,
         notes: {
@@ -505,7 +505,7 @@ const AddApplicationModal = ({
                 {isEdit ? "Edit Application" : "Add New Application"}
               </h2>
               <p className="text-[11px] text-green-100 mt-0.5">
-                Recruitment for District Manager · JAA/REQ/01/2025/P-III
+                Recruitment for District Manager · JAP/REQ/01/2025/P-III
               </p>
             </div>
             <button

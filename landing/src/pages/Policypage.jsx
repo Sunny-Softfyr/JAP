@@ -1,57 +1,107 @@
+
 import React from "react";
 
 const sections = [
   {
-    title: "Who we are",
+    title: "1. About Jan Arogya Pariyojana",
     content: [
-      'Our website address is <a href="https://jssabhiyan.com/" style="color:#111827;text-decoration:none;">https://jssabhiyan.com/</a>.',
+      "Jan Arogya Pariyojana is a public-welfare health awareness and assistance initiative. Our objective is to help citizens access health-related information, basic health awareness, guidance and available healthcare facilities.",
+      "This Privacy Policy explains how information may be collected, used, stored and protected when you visit or use our website and its services."
     ],
   },
   {
-    title: "Comments",
+    title: "2. Information We May Collect",
     content: [
-      'When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor\'s IP address and browser user agent string to help spam detection. An anonymized string created from your email address (also called a hash) may be provided to the Gravatar service to see if you are using it. The Gravatar service privacy policy is available here: <a href="https://jssabhiyan.com/privacy-policy" style="color:#111827;text-decoration:none;">https://jssabhiyan.com/privacy-policy</a>. After approval of your comment, your profile picture is visible to the public in the context of your comment.',
+      "Depending on the services you use, we may collect personal information such as your name, email address, mobile number, date of birth, gender and address.",
+      "When you apply for membership, employment opportunities, assessments or other services, we may collect the information and supporting documents that you submit through the relevant forms.",
+      "We may also collect basic technical information such as your IP address, browser type, device information and website usage data for security and operational purposes."
     ],
   },
   {
-    title: "Media",
+    title: "3. How We Use Your Information",
     content: [
-      "If you upload images to the website, you should avoid uploading images with embedded location data (EXIF GPS) included. Visitors to the website can download and extract any location data from images on the website.",
+      "The information provided by users may be used for:",
+      "• Processing membership and registration requests.",
+      "• Managing applications, recruitment and assessment-related activities.",
+      "• Communicating important updates and service-related information.",
+      "• Providing information about health awareness programmes and available services.",
+      "• Verifying submitted information and maintaining website security.",
+      "• Improving our website, services and user experience."
     ],
   },
   {
-    title: "Cookies",
+    title: "4. Documents and Uploaded Information",
     content: [
-      "If you leave a comment on our site you may opt-in to saving your name, email address and website in cookies. These are for your convenience so that you do not have to fill in your details again when you leave another comment. These cookies will last for one year.",
-      "If you visit our login page, we will set a temporary cookie to determine if your browser accepts cookies. This cookie contains no personal data and is discarded when you close your browser.",
-      'When you log in, we will also set up several cookies to save your login information and your screen display choices. Login cookies last for two days, and screen options cookies last for a year. If you select "Remember Me", your login will persist for two weeks. If you log out of your account, the login cookies will be removed.',
-      "If you edit or publish an article, an additional cookie will be saved in your browser. This cookie includes no personal data and simply indicates the post ID of the article you just edited. It expires after 1 day.",
+      "If you submit identity documents, photographs, certificates or other supporting files through our website, those files may be processed for the specific registration, verification or service purpose for which they were requested.",
+      "Users should submit only the documents and information required by the relevant form. Please avoid uploading unnecessary sensitive personal information."
     ],
   },
   {
-    title: "Embedded content from other websites",
+    title: "5. Cookies and Login Information",
     content: [
-      "Articles on this site may include embedded content (e.g. videos, images, articles, etc.). Embedded content from other websites behaves in the exact same way as if the visitor has visited the other website.",
-      "These websites may collect data about you, use cookies, embed additional third-party tracking, and monitor your interaction with that embedded content, including tracking your interaction with the embedded content if you have an account and are logged in to that website.",
+      "Our website may use cookies and similar technologies to support essential website functionality, maintain login sessions, improve security and remember user preferences.",
+      "Authentication cookies may be used when users access their accounts or portals. These cookies help maintain secure sessions and may expire after a defined period.",
+      "You can manage or disable cookies through your browser settings. However, some website features may not function properly if essential cookies are disabled."
     ],
   },
   {
-    title: "Who we share your data with",
+    title: "6. Sharing of Information",
     content: [
-      "If you request a password reset, your IP address will be included in the reset email.",
+      "We do not intend to sell users' personal information.",
+      "Information may be shared with authorised personnel or service providers only when reasonably necessary for operating the website, processing requests, providing services, maintaining security or complying with applicable legal requirements.",
+      "We may disclose information when required by law or by a lawful request from an appropriate authority."
     ],
   },
   {
-    title: "How long we retain your data",
+    title: "7. Data Storage and Retention",
     content: [
-      "If you leave a comment, the comment and its metadata are retained indefinitely. This is so we can recognize and approve any follow-up comments automatically instead of holding them in a moderation queue.",
-      "For users that register on our website (if any), we also store the personal information they provide in their user profile. All users can see, edit, or delete their personal information at any time (except they cannot change their username). Website administrators can also see and edit that information.",
+      "Personal information may be retained for as long as necessary to fulfil the purpose for which it was collected, manage membership or service records, maintain operational records and meet applicable legal requirements.",
+      "The retention period may vary depending on the type of information and the purpose for which it is processed."
     ],
   },
   {
-    title: "What rights you have over your data",
+    title: "8. Data Security",
     content: [
-      "If you have an account on this site, or have left comments, you can request to receive an exported file of the personal data we hold about you, including any data you have provided to us. You can also request that we erase any personal data we hold about you. This does not include any data we are obliged to keep for administrative, legal, or security purposes.",
+      "We aim to use appropriate technical and organisational measures to protect information against unauthorised access, alteration, disclosure or loss.",
+      "However, no method of internet transmission or electronic storage can be guaranteed to be completely secure. Users should protect their login credentials and avoid sharing passwords or OTPs with anyone."
+    ],
+  },
+  {
+    title: "9. Your Privacy Rights",
+    content: [
+      "Subject to applicable laws, users may request access to their personal information, correction of inaccurate information or deletion of information where deletion is legally and operationally permitted.",
+      "Certain information may need to be retained for legal, administrative, security or legitimate operational purposes.",
+      "For privacy-related requests, users may contact us using the email address provided below."
+    ],
+  },
+  {
+    title: "10. Third-Party Websites and Services",
+    content: [
+      "Our website may contain links to external websites or services. These third-party websites operate under their own privacy policies and practices.",
+      "We are not responsible for the privacy practices or content of external websites. Users are encouraged to review the privacy policies of those websites before sharing personal information."
+    ],
+  },
+  {
+    title: "11. Children's Privacy",
+    content: [
+      "Our website is not intended to knowingly collect personal information directly from children without appropriate authorisation or consent where required by applicable law.",
+      "If you believe that a child has submitted personal information without appropriate permission, please contact us so that the matter can be reviewed."
+    ],
+  },
+  {
+    title: "12. Changes to This Privacy Policy",
+    content: [
+      "We may update this Privacy Policy from time to time to reflect changes in our website, services or applicable legal requirements.",
+      "Any updated version will be published on this page. Users are encouraged to review this page periodically."
+    ],
+  },
+  {
+    title: "13. Contact Us",
+    content: [
+      "If you have questions, concerns or requests regarding this Privacy Policy or the handling of your personal information, you may contact us:",
+      "Organisation: Jan Arogya Pariyojana",
+      "Email: support@janarogyapariyojana.com",
+      "Website: https://janarogyapariyojana.com/"
     ],
   },
 ];
@@ -67,58 +117,138 @@ export default function PrivacyPolicy() {
     >
       <style>{`
         .policy-wrap {
-          max-width: 1400px;
+          max-width: 1200px;
           margin: 0 auto;
-          padding: 40px 48px 60px 48px;
+          padding: 45px 48px 70px;
         }
-        .policy-section {
-          margin-bottom: 36px;
-        }
-        .policy-heading {
-          font-size: 22px;
+
+        .policy-title {
+          color: #14532d;
+          font-size: 34px;
           font-weight: 800;
-          color: #111827;
-          margin: 0 0 10px 0;
+          margin: 0 0 12px;
           line-height: 1.3;
         }
+
+        .policy-intro {
+          color: #64748b;
+          font-size: 16px;
+          line-height: 1.8;
+          margin-bottom: 35px;
+        }
+
+        .policy-section {
+          margin-bottom: 30px;
+        }
+
+        .policy-heading {
+          font-size: 21px;
+          font-weight: 750;
+          color: #14532d;
+          margin: 0 0 12px;
+          line-height: 1.4;
+        }
+
         .policy-para {
-          color: #111827;
+          color: #263445;
           font-size: 16px;
           line-height: 1.85;
-          padding: 0;
+          margin: 0 0 12px;
+          overflow-wrap: anywhere;
         }
+
+        .policy-contact {
+          background: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          border-left: 4px solid #15803d;
+          border-radius: 10px;
+          padding: 18px 22px;
+        }
+
+        .policy-contact a {
+          color: #166534;
+          text-decoration: none;
+          font-weight: 600;
+        }
+
+        .policy-contact a:hover {
+          text-decoration: underline;
+        }
+
         @media (max-width: 768px) {
           .policy-wrap {
-            padding: 20px 14px 40px 14px;
+            padding: 28px 18px 45px;
           }
+
+          .policy-title {
+            font-size: 27px;
+          }
+
+          .policy-intro {
+            font-size: 15px;
+          }
+
           .policy-heading {
-            font-size: 14px;
-            margin: 0 0 6px 0;
+            font-size: 18px;
           }
+
           .policy-para {
-            font-size: 10px;
-            line-height: 1.7;
+            font-size: 14px;
+            line-height: 1.8;
           }
+
           .policy-section {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
           }
         }
       `}</style>
 
       <div className="policy-wrap">
+        <h1 className="policy-title">Privacy Policy</h1>
+
+        <p className="policy-intro">
+          Your privacy matters to us. Please read this policy to understand
+          how Jan Arogya Pariyojana may collect, use and protect your
+          information when you use our website and services.
+        </p>
+
         {sections.map((section, index) => (
           <div key={index} className="policy-section">
             <h2 className="policy-heading">{section.title}</h2>
-            {section.content.map((para, i) => (
-              <p
-                key={i}
-                className="policy-para"
-                style={{
-                  margin: i === section.content.length - 1 ? "0" : "0 0 14px 0",
-                }}
-                dangerouslySetInnerHTML={{ __html: para }}
-              />
-            ))}
+
+            {section.content.map((para, i) => {
+              const isContact = section.title === "13. Contact Us";
+
+              return (
+                <p
+                  key={i}
+                  className={`policy-para ${isContact ? "policy-contact" : ""
+                    }`}
+                >
+                  {para.startsWith("Email: ") ? (
+                    <>
+                      Email:{" "}
+                      <a href="mailto:support@janarogyapariyojana.com">
+                        support@janarogyapariyojana.com
+                      </a>
+                    </>
+                  ) : para.startsWith("Website: ") ? (
+                    <>
+                      Website:{" "}
+                      <a
+                        href="https://janarogyapariyojana.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        https://janarogyapariyojana.com/
+                      </a>
+                    </>
+                  ) : (
+                    para
+                  )}
+                </p>
+              );
+            })}
           </div>
         ))}
       </div>

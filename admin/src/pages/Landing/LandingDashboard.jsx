@@ -633,7 +633,7 @@
 //             marginTop: 1,
 //           }}
 //         >
-//           (HRDB is Division of social welfare organization "NAC India")
+//           (HRDB is Division of social welfare organization )
 //         </div>
 //         {!isId && (
 //           <div
@@ -759,7 +759,7 @@
 //               margin: "0 0 10px",
 //             }}
 //           >
-//             <strong>Benefits:</strong> Jan Swasthya sahayata card is provided by
+//             <strong>Benefits:</strong> Jan Arogya Pariyojana card is provided by
 //             the organization to each member. Through this card, you will get
 //             better treatment by special doctor, medicines and medical
 //             examination in health camps.
@@ -822,8 +822,8 @@
 //               textAlign: "center",
 //             }}
 //           >
-//             website: www.jssabhiyan-nac.in &nbsp;|&nbsp; Email:
-//             support@jssabhiyan.com
+//             website: https://janarogyapariyojana.com/ &nbsp;|&nbsp; Email:
+//             support@janarogyapariyojana.com
 //           </span>
 //         </div>
 //       </div>
@@ -934,7 +934,7 @@
 //         </div>
 //       ) : (
 //         <p style={{ fontSize: 9, color: "#555", lineHeight: 1.6, margin: 0 }}>
-//           Benefits: Jan Swasthya sahayata card is provided to each member.
+//           Benefits: Jan Arogya Pariyojana card is provided to each member.
 //           Through this card, you will get better treatment by special doctor,
 //           medicines and medical examination in health camps.
 //         </p>
@@ -950,7 +950,7 @@
 //           borderRadius: 3,
 //         }}
 //       >
-//         website: www.jssabhiyan-nac.in | Email: support@jssabhiyan.com
+//         website: https://janarogyapariyojana.com/ | Email: support@janaryogyapariyojana.com
 //       </div>
 //     </div>
 //   );
@@ -1159,7 +1159,7 @@
 //     <>
 //       <div style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="tel:9471987611"
+//           href="tel:9801060798"
 //           style={{
 //             display: "flex",
 //             alignItems: "center",
@@ -1190,7 +1190,7 @@
 //       </div>
 //       <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="https://wa.me/919471987611"
+//           href="https://wa.me/919801060798"
 //           target="_blank"
 //           rel="noopener noreferrer"
 //           style={{
@@ -1624,7 +1624,7 @@
 //             style={{ color: "#333", lineHeight: 1.9, margin: 0 }}
 //           >
 //             This project is organized Under social welfare orgenization 'NAC"
-//             Registration No. : 053083 incorporated under [Pursuant to
+//             Registration No. : 088619 incorporated under [Pursuant to
 //             sub-section (2) of section 7 and sub-section (1) of section 8 of the
 //             Companies Act, 2013 (18 of 2013) and rule 18 of the Companies
 //             (Incorporation) Rules, 2014].
@@ -1797,7 +1797,7 @@
 //               >
 //                 <strong>Purpose :</strong> To provide better treatment by
 //                 special doctors, medicines and medical tests to the poor and
-//                 needy people of the country through Jan Swasthya Sahayata
+//                 needy people of the country through Jan Arogya Pariyojana
 //                 Abhiyan. Also motivating people to follow the guidelines given
 //                 by the government to stay safe from COVID 19 by organizing
 //                 awareness programs &amp; providing health related ...{" "}
@@ -2109,7 +2109,7 @@
 //             >
 //               <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
 //             </svg>
-//             9471987611
+//             9801060798
 //           </span>
 //           <span
 //             className="tb-email"
@@ -2134,7 +2134,7 @@
 //               <rect x="2" y="4" width="20" height="16" rx="2" />
 //               <path d="M2 7l10 7 10-7" />
 //             </svg>
-//             support@jssabhiyan.com
+//             support@janarogyapariyojana.com
 //           </span>
 //         </div>
 //         <div
@@ -2593,10 +2593,10 @@
 //               }}
 //             >
 //               <div className="ft-contact-item">
-//                 Helpline No. : +91-9471987611
+//                 Helpline No. : +91-9801060798
 //               </div>
 //               <div className="ft-contact-item">
-//                 Email : support@jssabhiyan.com
+//                 Email : support@janarogyapariyojana.com
 //               </div>
 //               <button
 //                 onClick={() => navigate("contacts")}
@@ -3562,7 +3562,7 @@
 //     <>
 //       <div style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="tel:9471987611"
+//           href="tel:9801060798"
 //           style={{
 //             display: "flex",
 //             alignItems: "center",
@@ -3593,7 +3593,7 @@
 //       </div>
 //       <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="https://wa.me/919471987611"
+//           href="https://wa.me/919801060798"
 //           target="_blank"
 //           rel="noopener noreferrer"
 //           style={{
@@ -4050,7 +4050,7 @@
 //             style={{ color: "#333", lineHeight: 1.9, margin: 0 }}
 //           >
 //             This project is organized Under social welfare orgenization 'NAC"
-//             Registration No. : 053083 incorporated under [Pursuant to
+//             Registration No. : 088619 incorporated under [Pursuant to
 //             sub-section (2) of section 7 and sub-section (1) of section 8 of the
 //             Companies Act, 2013 (18 of 2013) and rule 18 of the Companies
 //             (Incorporation) Rules, 2014].
@@ -4223,7 +4223,7 @@
 //               >
 //                 <strong>Purpose :</strong> To provide better treatment by
 //                 special doctors, medicines and medical tests to the poor and
-//                 needy people of the country through Jan Swasthya Sahayata
+//                 needy people of the country through Jan Arogya Pariyojana
 //                 Abhiyan. Also motivating people to follow the guidelines given
 //                 by the government to stay safe from COVID 19 by organizing
 //                 awareness programs &amp; providing health related ...{" "}
@@ -4544,7 +4544,7 @@
 //             >
 //               <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
 //             </svg>
-//             9471987611
+//             9801060798
 //           </span>
 //           <span
 //             className="tb-email"
@@ -4569,7 +4569,7 @@
 //               <rect x="2" y="4" width="20" height="16" rx="2" />
 //               <path d="M2 7l10 7 10-7" />
 //             </svg>
-//             support@jssabhiyan.com
+//             support@janarogyapariyojana.com
 //           </span>
 //         </div>
 
@@ -5058,10 +5058,10 @@
 //               }}
 //             >
 //               <div className="ft-contact-item">
-//                 Helpline No. : +91-9471987611
+//                 Helpline No. : +91-9801060798
 //               </div>
 //               <div className="ft-contact-item">
-//                 Email : support@jssabhiyan.com
+//                 Email : support@janarogyapariyojana.com
 //               </div>
 //               <button
 //                 onClick={() => navigate("contacts")}
@@ -6036,7 +6036,7 @@
 //     <>
 //       <div style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="tel:9471987611"
+//           href="tel:9801060798"
 //           style={{
 //             display: "flex",
 //             alignItems: "center",
@@ -6067,7 +6067,7 @@
 //       </div>
 //       <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="https://wa.me/919471987611"
+//           href="https://wa.me/919801060798"
 //           target="_blank"
 //           rel="noopener noreferrer"
 //           style={{
@@ -6521,7 +6521,7 @@
 //             style={{ color: "#333", lineHeight: 1.9, margin: 0 }}
 //           >
 //             This project is organized Under social welfare orgenization 'NAC"
-//             Registration No. : 053083 incorporated under [Pursuant to
+//             Registration No. : 088619 incorporated under [Pursuant to
 //             sub-section (2) of section 7 and sub-section (1) of section 8 of the
 //             Companies Act, 2013 (18 of 2013) and rule 18 of the Companies
 //             (Incorporation) Rules, 2014].
@@ -6695,7 +6695,7 @@
 //               >
 //                 <strong>Purpose :</strong> To provide better treatment by
 //                 special doctors, medicines and medical tests to the poor and
-//                 needy people of the country through Jan Swasthya Sahayata
+//                 needy people of the country through Jan Arogya Pariyojana
 //                 Abhiyan. Also motivating people to follow the guidelines given
 //                 by the government to stay safe from COVID 19 by organizing
 //                 awareness programs &amp; providing health related ...{" "}
@@ -7025,7 +7025,7 @@
 //             >
 //               <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
 //             </svg>
-//             9471987611
+//             9801060798
 //           </span>
 //           <span
 //             className="tb-email"
@@ -7050,7 +7050,7 @@
 //               <rect x="2" y="4" width="20" height="16" rx="2" />
 //               <path d="M2 7l10 7 10-7" />
 //             </svg>
-//             support@jssabhiyan.com
+//             support@janarogyapariyojana.com
 //           </span>
 //         </div>
 
@@ -7539,10 +7539,10 @@
 //               }}
 //             >
 //               <div className="ft-contact-item">
-//                 Helpline No. : +91-9471987611
+//                 Helpline No. : +91-9801060798
 //               </div>
 //               <div className="ft-contact-item">
-//                 Email : support@jssabhiyan.com
+//                 Email : support@janarogyapariyojana.com
 //               </div>
 //               <button
 //                 onClick={() => navigate("contacts")}
@@ -8322,18 +8322,21 @@ function NotificationTicker({
 /* ─── Cert Slider ─── */
 function CertSlider() {
   const [current, setCurrent] = useState(0);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const [windowWidth, setWindowWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : 1200
+  );
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const onResize = () => {
-      setIsMobile(window.innerWidth <= 768);
-      setCurrent(0);
+      setWindowWidth(window.innerWidth);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const certImages = [
+  // Preserved original certificate data source (all assets kept safe for future use)
+  const allCertImages = [
     { src: cert1, alt: "Certificate 1" },
     { src: cert2, alt: "Certificate 2" },
     { src: cert3, alt: "Certificate 3" },
@@ -8351,119 +8354,290 @@ function CertSlider() {
     { src: cert15, alt: "Certificate 15" },
   ];
 
-  const visibleCount = 4;
-  const cardHeight = isMobile ? 90 : 220;
-  const maxSlide = certImages.length - visibleCount;
+  // Temporary display toggle: set to false to hide old certificates from UI
+  const SHOW_OLD_CERTIFICATES = false;
+  const certImages = SHOW_OLD_CERTIFICATES ? allCertImages : [];
 
+  // Dynamic responsive count: 1 on mobile, 2 on tablet, 4 on desktop
+  const getVisibleCount = (width) => {
+    if (width <= 640) return 1;
+    if (width <= 1024) return 2;
+    return 4;
+  };
+
+  const visibleCount = getVisibleCount(windowWidth);
+  const isMobile = windowWidth <= 640;
+  const isTablet = windowWidth > 640 && windowWidth <= 1024;
+  const cardHeight = isMobile ? 220 : (isTablet ? 230 : 240);
+  const maxSlide = Math.max(0, certImages.length - visibleCount);
+
+  // Keep original autoplay behavior & 2500ms timing
   useEffect(() => {
+    if (isPaused || maxSlide <= 0) return;
     const t = setInterval(() => {
       setCurrent((c) => (c >= maxSlide ? 0 : c + 1));
     }, 2500);
     return () => clearInterval(t);
-  }, [maxSlide]);
+  }, [maxSlide, isPaused]);
 
   return (
     <div
+      className="cert-showcase-container"
       style={{
-        margin: "0 auto 24px",
+        margin: certImages.length > 0 ? "0 auto 28px" : "0 auto 16px",
         position: "relative",
-        padding: isMobile ? "0 44px" : "0 36px",
       }}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
-      <div style={{ overflow: "hidden" }}>
+      <style>{`
+        .cert-nav-btn {
+          position: absolute;
+          top: calc(50% + 20px);
+          transform: translateY(-50%);
+          background: #ffffff;
+          border-radius: 50%;
+          border: 2px solid #15803D;
+          width: 42px;
+          height: 42px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          color: #15803D;
+          box-shadow: 0 4px 14px rgba(21, 128, 61, 0.16);
+          transition: all 0.25s ease;
+          z-index: 5;
+          padding: 0;
+        }
+        .cert-nav-btn:hover {
+          background: #15803D;
+          color: #ffffff;
+          box-shadow: 0 6px 18px rgba(21, 128, 61, 0.3);
+          transform: translateY(-50%) scale(1.06);
+        }
+        .cert-nav-btn:active {
+          transform: translateY(-50%) scale(0.96);
+        }
+        .cert-card-wrap {
+          transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .cert-card-wrap:hover {
+          box-shadow: 0 8px 24px rgba(21, 128, 61, 0.18) !important;
+          border-color: #15803D !important;
+          transform: translateY(-2px);
+        }
+        @media (max-width: 640px) {
+          .cert-nav-btn {
+            width: 34px !important;
+            height: 34px !important;
+            top: calc(50% + 15px) !important;
+          }
+        }
+      `}</style>
+
+      {/* ── 1. Centered Section Heading ── */}
+      <div
+        className="cert-header-center"
+        style={{
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          marginBottom: certImages.length > 0 ? (isMobile ? 18 : 28) : (isMobile ? 16 : 24),
+        }}
+      >
+        <h2
+          style={{
+            fontSize: isMobile ? 20 : 28,
+            fontWeight: 900,
+            color: "#14532D",
+            letterSpacing: "0.03em",
+            textTransform: "uppercase",
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            margin: 0,
+            lineHeight: 1.25,
+          }}
+        >
+          OUR CERTIFICATES &amp; ACHIEVEMENTS
+        </h2>
+
+        <div
+          style={{
+            fontSize: isMobile ? 14 : 17,
+            fontWeight: 700,
+            color: "#15803D",
+            marginTop: 4,
+            fontFamily: "'Inter', system-ui, sans-serif",
+          }}
+        >
+          हमारे प्रमाण पत्र एवं उपलब्धियाँ
+        </div>
+
+        <p
+          style={{
+            fontSize: isMobile ? 12 : 14,
+            color: "#4b5563",
+            margin: "6px 0 12px",
+            maxWidth: 620,
+            lineHeight: 1.5,
+            fontWeight: 500,
+          }}
+        >
+          Recognitions, certifications and achievements that reflect our journey.
+        </p>
+
+        {/* Subtle Green Accent Line */}
+        <div
+          style={{
+            width: 72,
+            height: 3,
+            background: "linear-gradient(90deg, transparent, #15803D, transparent)",
+            borderRadius: 2,
+          }}
+        />
+      </div>
+
+      {/* ── 2. Carousel Wrapper with Side Padding for Controls ── */}
+      {certImages.length > 0 && (
+        <div
+          style={{
+            position: "relative",
+            padding: isMobile ? "0 40px" : "0 48px",
+          }}
+        >
+          <div style={{ overflow: "hidden", borderRadius: isMobile ? 8 : 12 }}>
+            <div
+              style={{
+                display: "flex",
+                gap: isMobile ? 0 : (isTablet ? 12 : 16),
+                transform: `translateX(-${current * (100 / visibleCount)}%)`,
+                transition: "transform 0.45s ease",
+              }}
+            >
+              {certImages.map((img, i) => {
+                const isActive = i >= current && i < current + visibleCount;
+                return (
+                  <div
+                    key={i}
+                    className="cert-card-wrap"
+                    style={{
+                      flexShrink: 0,
+                      width: isMobile
+                        ? "100%"
+                        : `calc(${100 / visibleCount}% - ${((visibleCount - 1) * (isTablet ? 12 : 16)) / visibleCount}px)`,
+                      height: cardHeight,
+                      background: "#ffffff",
+                      borderRadius: isMobile ? 8 : 12,
+                      border: isActive ? "1.5px solid #15803D" : "1.5px solid #e5e7eb",
+                      boxShadow: isActive
+                        ? "0 6px 20px rgba(21, 128, 61, 0.12)"
+                        : "0 2px 8px rgba(0, 0, 0, 0.04)",
+                      padding: isMobile ? 8 : 12,
+                      boxSizing: "border-box",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      overflow: "hidden",
+                      opacity: isActive ? 1 : 0.85,
+                    }}
+                  >
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "contain",
+                        display: "block",
+                        borderRadius: isMobile ? 4 : 6,
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ── 3. Navigation Controls (Modern Circular Arrows) ── */}
+          <button
+            onClick={() => setCurrent((c) => (c <= 0 ? maxSlide : c - 1))}
+            className="cert-nav-btn"
+            style={{ left: 0 }}
+            aria-label="Previous Certificate"
+            title="Previous"
+          >
+            <svg
+              width={isMobile ? "18" : "22"}
+              height={isMobile ? "18" : "22"}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+
+          <button
+            onClick={() => setCurrent((c) => (c >= maxSlide ? 0 : c + 1))}
+            className="cert-nav-btn"
+            style={{ right: 0 }}
+            aria-label="Next Certificate"
+            title="Next"
+          >
+            <svg
+              width={isMobile ? "18" : "22"}
+              height={isMobile ? "18" : "22"}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {/* ── 4. Pagination Dots ── */}
+      {certImages.length > visibleCount && (
         <div
           style={{
             display: "flex",
-            gap: isMobile ? 4 : 12,
-            transform: `translateX(-${current * (100 / visibleCount)}%)`,
-            transition: "transform 0.4s ease",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: isMobile ? 5 : 8,
+            marginTop: isMobile ? 12 : 20,
           }}
         >
-          {certImages.map((img, i) => (
-            <img
-              key={i}
-              src={img.src}
-              alt={img.alt}
-              style={{
-                flexShrink: 0,
-                width: `calc(${100 / visibleCount}% - 9px)`,
-                height: cardHeight,
-                objectFit: "contain",
-                display: "block",
-              }}
-            />
-          ))}
+          {Array.from({ length: maxSlide + 1 }, (_, i) => {
+            const isActive = i === current;
+            return (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                style={{
+                  width: isActive ? (isMobile ? 18 : 26) : (isMobile ? 6 : 8),
+                  height: isMobile ? 6 : 8,
+                  borderRadius: isActive ? 4 : "50%",
+                  border: "none",
+                  cursor: "pointer",
+                  background: isActive ? "#15803D" : "#d1d5db",
+                  boxShadow: isActive ? "0 2px 6px rgba(21, 128, 61, 0.3)" : "none",
+                  padding: 0,
+                  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                }}
+              />
+            );
+          })}
         </div>
-      </div>
-      {current > 0 && (
-        <button
-          onClick={() => setCurrent((c) => Math.max(0, c - 1))}
-          style={{
-            position: "absolute",
-            left: 0,
-            top: "50%",
-            transform: "translateY(-50%)",
-            background: "#fff",
-            borderRadius: "50%",
-            border: "2px solid #3AB000",
-            width: isMobile ? 36 : 30,
-            height: isMobile ? 36 : 30,
-            fontSize: isMobile ? 22 : 18,
-            cursor: "pointer",
-            color: "#3AB000",
-            fontWeight: 900,
-          }}
-        >
-          ‹
-        </button>
       )}
-      {current < maxSlide && (
-        <button
-          onClick={() => setCurrent((c) => Math.min(maxSlide, c + 1))}
-          style={{
-            position: "absolute",
-            right: 0,
-            top: "50%",
-            transform: "translateY(-50%)",
-            background: "#fff",
-            borderRadius: "50%",
-            border: "2px solid #3AB000",
-            width: isMobile ? 36 : 30,
-            height: isMobile ? 36 : 30,
-            fontSize: isMobile ? 22 : 18,
-            cursor: "pointer",
-            color: "#3AB000",
-            fontWeight: 900,
-          }}
-        >
-          ›
-        </button>
-      )}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          gap: isMobile ? 4 : 6,
-          marginTop: isMobile ? 8 : 14,
-        }}
-      >
-        {Array.from({ length: maxSlide + 1 }, (_, i) => (
-          <button
-            key={i}
-            onClick={() => setCurrent(i)}
-            style={{
-              width: isMobile ? 6 : 10,
-              height: isMobile ? 6 : 10,
-              borderRadius: "50%",
-              border: "none",
-              cursor: "pointer",
-              background: i === current ? "#3AB000" : "#ccc",
-              padding: 0,
-              transition: "background 0.2s",
-            }}
-          />
-        ))}
-      </div>
     </div>
   );
 }
@@ -8523,7 +8697,7 @@ function FloatingButtons() {
     <>
       <div style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
         <a
-          href="tel:9471987611"
+          href="tel:9801060798"
           style={{
             display: "flex",
             alignItems: "center",
@@ -8554,7 +8728,7 @@ function FloatingButtons() {
       </div>
       <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
         <a
-          href="https://wa.me/919471987611"
+          href="https://wa.me/919801060798"
           target="_blank"
           rel="noopener noreferrer"
           style={{
@@ -8900,15 +9074,15 @@ function HomePage({ onNavigate }) {
             }}
           >
             <strong>NOTICE/सूचना:</strong> जिन अभ्यर्थियों का नाम जिला प्रबंधक
-            पद विज्ञापन सं: JAA/REQ/01/2025/P–III तथा ब्लॉक सुपरवाइजर सह पंचायत
-            कार्यपालक विज्ञापन सं: JAA/REQ/02/2025/P–III तथा पंचायत कार्यपालक
-            विज्ञापन सं: JAA/REQ/03/2026/P–III के अंतर्गत प्रथम मेधा सूची में
+            पद विज्ञापन सं: JAP/REQ/01/2025/P–III तथा ब्लॉक सुपरवाइजर सह पंचायत
+            कार्यपालक विज्ञापन सं: JAP/REQ/02/2025/P–III तथा पंचायत कार्यपालक
+            विज्ञापन सं: JAP/REQ/03/2026/P–III के अंतर्गत प्रथम मेधा सूची में
             जारी किया गया है वे अभ्यर्थी कृपया ऑनलाइन एमओयू और सहमति प्रपत्र
             अंतिम तिथि 02/03/2026 से पहले भर लें। Candidates whose name has been
             released in the first merit list under District Manager Advt. No:
-            JAA/REQ/01/2025/P–III &amp; Block Supervisor Cum Panchayat
-            Executive Advt. No: JAA/REQ/02/2025/P–III &amp; Panchayat Executive
-            Advt. No: JAA/REQ/03/2025/P–III those candidates please fill the
+            JAP/REQ/01/2025/P–III &amp; Block Supervisor Cum Panchayat
+            Executive Advt. No: JAP/REQ/02/2025/P–III &amp; Panchayat Executive
+            Advt. No: JAP/REQ/03/2025/P–III those candidates please fill the
             online MoU and consent form before the last date 02/03/2026. Failure
             to submit the required documents within the stipulated date may lead
             to cancellation of candidate.
@@ -9007,11 +9181,10 @@ function HomePage({ onNavigate }) {
             className="body-text org-text"
             style={{ color: "#333", lineHeight: 1.9, margin: 0 }}
           >
-            This project is organized Under social welfare orgenization 'NAC"
-            Registration No. : 053083 incorporated under [Pursuant to
-            sub-section (2) of section 7 and sub-section (1) of section 8 of the
-            Companies Act, 2013 (18 of 2013) and rule 18 of the Companies
-            (Incorporation) Rules, 2014].
+            This project is organized Under social welfare orgenization
+            Registration No. : 088619 incorporated under incorporated under [Pursuant to sub-section-(25)
+            of section 8 of the Indian Companies
+            Act, 1956].
           </p>
         </div>
       </div>
@@ -9199,7 +9372,7 @@ function HomePage({ onNavigate }) {
               <p className="body-text">
                 <strong>Introduction :</strong> Jan Arogya Pariyojana
                 has been formed by the Healthcare Research and Development Board
-                (Division of Social Welfare Organization "NAC".) to provide
+                (Division of Social Welfare Organization .) to provide
                 affordable, free & better treatment with health related
                 assistance to poor and needy people.
               </p>
@@ -9207,7 +9380,7 @@ function HomePage({ onNavigate }) {
               <p className="body-text">
                 <strong>Purpose :</strong> To provide better treatment by
                 special doctors, medicines and medical tests to the poor and
-                needy people of the country through Jan Swasthya Sahayata
+                needy people of the country through Jan Arogya Pariyojana
                 Abhiyan...
                 <button
                   onClick={() => onNavigate("about")}
@@ -9489,7 +9662,7 @@ export default function JSSAbhiyan() {
     },
     {
       bg: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%)",
-      url: "https://www.instagram.com/jssabhiyan8/?hl=en",
+      url: "https://www.instagram.com/",
       content: (
         <svg
           viewBox="0 0 24 24"
@@ -9507,7 +9680,7 @@ export default function JSSAbhiyan() {
     },
     {
       bg: "#ff0000",
-      url: "https://www.youtube.com/@janswasthyasahayataabhiyan8183",
+      url: "https://www.youtube.com/",
       content: (
         <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
           <polygon points="9.5,7 9.5,17 18,12" />
@@ -9516,7 +9689,7 @@ export default function JSSAbhiyan() {
     },
     {
       bg: "#0077b5",
-      url: "https://www.linkedin.com/in/jss-abhiyan-3872b13b7/",
+      url: "https://www.linkedin.com/",
       content: (
         <span style={{ fontWeight: 900, fontSize: 12, color: "#fff" }}>in</span>
       ),
@@ -9588,7 +9761,7 @@ export default function JSSAbhiyan() {
             >
               <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
             </svg>
-            9471987611
+            9801060798
           </span>
           <span
             className="tb-email"
@@ -9613,7 +9786,7 @@ export default function JSSAbhiyan() {
               <rect x="2" y="4" width="20" height="16" rx="2" />
               <path d="M2 7l10 7 10-7" />
             </svg>
-            support@jssabhiyan-nac.in
+            support@janarogyapariyojana.com
           </span>
         </div>
 
@@ -9816,7 +9989,7 @@ export default function JSSAbhiyan() {
             <img
               src={swachhBharat}
               alt="Swachh Bharat"
-              style={{ height: 68, width: "auto", objectFit: "contain" }}
+              style={{ height: 74, width: "auto", objectFit: "contain" }}
             />
             <div style={{ display: "flex", gap: 9 }}>
               {socialLinks.map((s, i) => (
@@ -10129,10 +10302,10 @@ export default function JSSAbhiyan() {
               }}
             >
               <div className="ft-contact-item">
-                Helpline No. : +91-9471987611
+                Helpline No. : +91-9801060798
               </div>
               <div className="ft-contact-item">
-                Email : support@jaaabhiyan.com
+                Email : support@janarogyapariyojana.com
               </div>
               <button
                 onClick={() => navigate("contacts")}
@@ -10154,6 +10327,90 @@ export default function JSSAbhiyan() {
             </div>
           </div>
         </div>
+
+        {/* PROPOSED BY — HIGHLIGHTED ORGANISATION IDENTITY SECTION */}
+        <div
+          className="ft-proposed-section-wrap"
+          style={{
+            maxWidth: 1400,
+            margin: "0 auto",
+            padding: "0 32px 32px",
+            boxSizing: "border-box",
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            className="ft-proposed-card"
+            style={{
+              width: "100%",
+              maxWidth: 920,
+              background: "linear-gradient(135deg, #ffffff 0%, #F4FAF5 100%)",
+              border: "1.5px solid #bbf7d0",
+              borderRadius: 14,
+              boxShadow: "0 4px 16px rgba(20, 83, 45, 0.06)",
+              padding: "20px 28px",
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              boxSizing: "border-box",
+              position: "relative",
+            }}
+          >
+            {/* Small uppercase label */}
+            <div
+              className="ft-proposed-label"
+              style={{
+                fontSize: 11,
+                fontWeight: 800,
+                color: "#15803D",
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                marginBottom: 6,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                background: "#E8F5E9",
+                padding: "3px 14px",
+                borderRadius: 20,
+                border: "1px solid #c8e6c9",
+              }}
+            >
+              PROPOSED BY
+            </div>
+
+            {/* Main organisation name heading */}
+            <div
+              className="ft-proposed-heading"
+              style={{
+                fontSize: 24,
+                fontWeight: 900,
+                color: "#14532D",
+                letterSpacing: "0.02em",
+                lineHeight: 1.3,
+                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                textTransform: "uppercase",
+                margin: "4px 0 10px",
+              }}
+            >
+              JAN KALYAN EDUCATION AND HEALTH COUNCIL
+            </div>
+
+            {/* Thin decorative green accent line below organisation name */}
+            <div
+              className="ft-proposed-accent"
+              style={{
+                width: 72,
+                height: 2.5,
+                background: "linear-gradient(90deg, transparent, #15803D, transparent)",
+                borderRadius: 2,
+              }}
+            />
+          </div>
+        </div>
+
         <div
           className="ft-copyright"
           style={{

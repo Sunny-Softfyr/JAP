@@ -151,7 +151,7 @@ const MyCard = ({ cardId = null }) => {
         {/* Header Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Jan Swasthya Sahayata Card</h1>
+            <h1 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Jan Arogya Pariyojana Card</h1>
             <p className="text-sm text-gray-500 font-bold uppercase tracking-widest">Digital Membership credentials</p>
           </div>
         </div>
@@ -238,9 +238,9 @@ const MyCard = ({ cardId = null }) => {
                           <img src={watermarkLogo} alt="Logo" className="w-full h-full object-contain" />
                         </div>
                         <div className="flex-1 text-center pr-12">
-                          <h2 className="text-[29px] font-black text-[#1B9E4B] leading-none uppercase tracking-tight">JAN SWASTHYA SAHAYATA CARD</h2>
+                          <h2 className="text-[29px] font-black text-[#1B9E4B] leading-none uppercase tracking-tight">JAN AROGYA PARIYOJANA CARD</h2>
                           <p className="text-[16px] font-black text-[#1B9E4B] mt-2.5 leading-tight">A Project Of Healthcare Research & Development Board</p>
-                          <p className="text-[12px] font-bold text-gray-700 leading-tight mt-1">(HRDB is Division of social welfare organization "NAC India")</p>
+                          <p className="text-[12px] font-bold text-gray-700 leading-tight mt-1">(HRDB is Division of social welfare organization )</p>
                         </div>
                       </div>
 
@@ -298,8 +298,8 @@ const MyCard = ({ cardId = null }) => {
                           style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0% 100%)', width: '50%' }}
                         >
                           <div className="flex flex-col items-end justify-center h-full pr-8 pb-3 text-white">
-                            <p className="text-[13px] font-bold leading-none tracking-tight">website: www.jssabhiyan.com</p>
-                            <p className="text-[13px] font-bold mt-2 leading-none tracking-tight">Email: support@jaabhiyan.com</p>
+                            <p className="text-[13px] font-bold leading-none tracking-tight">website: https://janarogyapariyojana.com/</p>
+                            <p className="text-[13px] font-bold mt-2 leading-none tracking-tight">Email: support@janarogyapariyojana.com</p>
                           </div>
                         </div>
                       </div>
@@ -313,9 +313,9 @@ const MyCard = ({ cardId = null }) => {
                           <img src={watermarkLogo} alt="Logo" className="w-full h-full object-contain" />
                         </div>
                         <div className="flex-1 text-center pr-12">
-                          <h2 className="text-[29px] font-black text-[#1B9E4B] leading-none uppercase tracking-tight">JAN SWASTHYA SAHAYATA CARD</h2>
+                          <h2 className="text-[29px] font-black text-[#1B9E4B] leading-none uppercase tracking-tight">JAN AROGYA PARIYOJANA</h2>
                           <p className="text-[16px] font-black text-[#1B9E4B] mt-2.5 leading-tight">A Project Of Healthcare Research & Development Board</p>
-                          <p className="text-[12px] font-bold text-gray-700 leading-tight mt-1">(HRDB is Division of social welfare organization "NAC India")</p>
+                          <p className="text-[12px] font-bold text-gray-700 leading-tight mt-1">(HRDB is Division of social welfare organization)</p>
                         </div>
                       </div>
 
@@ -405,7 +405,7 @@ const MyCard = ({ cardId = null }) => {
                   <div className="bg-gray-900 p-6 text-white border-b-4 border-[#1B9E4B] shadow-lg">
                     <h4 className="text-[11px] font-black uppercase tracking-[0.3em] mb-2 text-green-400">Security Notice</h4>
                     <p className="text-[12px] font-medium leading-relaxed opacity-80 italic">
-                      "This is an electronically generated document. No physical signature is required. Validity can be verified via the JAA portal using the Membership ID."
+                      "This is an electronically generated document. No physical signature is required. Validity can be verified via the JAP portal using the Membership ID."
                     </p>
                   </div>
                 </div>

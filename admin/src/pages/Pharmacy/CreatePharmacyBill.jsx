@@ -393,7 +393,7 @@ const CreatePharmacyBill = () => {
           <p className="text-gray-600 text-xs font-bold mt-1">Ph: {mobile || "Mobile Number"}</p>
           {isCardHolder && (
             <p className="text-green-700 font-black text-[10px] tracking-wider mt-2 uppercase flex items-center gap-1">
-              ✓ JAA Cardholder
+              ✓ JAP Cardholder
             </p>
           )}
         </div>
@@ -476,7 +476,7 @@ const CreatePharmacyBill = () => {
 
       {/* Footer */}
       <div className="mt-8 pt-4 pb-4 text-center border-t border-gray-300 bg-gray-50 -mx-8 -mb-8">
-        <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Powered by JAA Platform</p>
+        <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Powered by JAP Platform</p>
       </div>
     </div>
   );
@@ -540,7 +540,7 @@ const CreatePharmacyBill = () => {
                       className="w-full px-4 h-10 text-xs font-bold text-gray-900 bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#3AB000] outline-none rounded-none transition-all placeholder:text-gray-400 disabled:opacity-50"
                     />
                     {isCardHolder && (
-                      <p className="text-[9px] text-[#3AB000] font-black tracking-wider mt-1.5 uppercase">Name auto-filled from JAA Card.</p>
+                      <p className="text-[9px] text-[#3AB000] font-black tracking-wider mt-1.5 uppercase">Name auto-filled from JAP Card.</p>
                     )}
                   </div>
                 </div>

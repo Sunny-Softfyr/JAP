@@ -163,7 +163,7 @@ const JobPostingView = () => {
         key: keyId,
         amount: amount,
         currency: "INR",
-        name: "JAA Application Fee",
+        name: "JAP Application Fee",
         description: `Application Fee - ₹${amountInRupees}`,
         order_id: orderId,
         notes: {
@@ -350,8 +350,8 @@ const JobPostingView = () => {
       const date = posting.date || posting.lastDate || "";
       const titleEn = posting.title?.en || posting.postTitle?.en || posting.post?.en || "";
       const titleHi = posting.title?.hi || posting.postTitle?.hi || posting.post?.hi || "";
-      const invitationEn = posting.title?.en || `Invitation for all eligible candidates on vacant posts of ${titleEn} under Jan Arogya Pariyojana by Healthcare Research and Development Board (A Division of NAC India).`;
-      const invitationHi = posting.title?.hi || `हेल्थ केयर रिसर्च एंड डेवलपमेंट बोर्ड (A Division Of NAC INDIA) द्वारा जन आरोग्य परियोजना के तहत ${titleHi} के रिक्त पदों पर सभी पात्र उम्मीदवारों के लिए आमंत्रण।`;
+      const invitationEn = posting.title?.en || `Invitation for all eligible candidates on vacant posts of ${titleEn} under Jan Arogya Pariyojana by Healthcare Research and Development Board.`;
+      const invitationHi = posting.title?.hi || `हेल्थ केयर रिसर्च एंड डेवलपमेंट बोर्ड  द्वारा जन आरोग्य परियोजना के तहत ${titleHi} के रिक्त पदों पर सभी पात्र उम्मीदवारों के लिए आमंत्रण।`;
 
       const container = document.createElement("div");
       container.style.cssText = `
@@ -369,7 +369,7 @@ const JobPostingView = () => {
           <div>
             <div style="color:#fff;font-size:${isHi ? "20px" : "17px"};font-weight:900;line-height:1.2">${isHi ? "जन आरोग्य परियोजना" : "Jan Arogya Pariyojana"}</div>
             <div style="color:#fff;font-size:12px;font-weight:700;margin-top:3px">A Project of Healthcare Research & Development Board</div>
-            <div style="color:rgba(255,255,255,0.7);font-size:10px;margin-top:2px">(HRDB is Division Of Social Welfare Organization "NAC India")</div>
+            <div style="color:rgba(255,255,255,0.7);font-size:10px;margin-top:2px">(HRDB is Division Of Social Welfare Organization )</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:#f5f5f5;border-bottom:2px solid #ddd">
@@ -387,8 +387,8 @@ const JobPostingView = () => {
         <div style="background:#1e2840;color:#fff;padding:10px 18px;text-align:center">
           <div style="font-size:${isHi ? "14px" : "13px"};font-weight:900;margin-bottom:5px">${isHi ? "अधिक जानकारी के लिए :" : "FOR MORE INFORMATION :"}</div>
           <div style="font-size:11px;display:flex;justify-content:space-around;font-weight:700">
-            <span>Website : https://www.jaabhiyan-nac.in</span>
-            <span>Email : support@jaabhiyan.com</span>
+            <span>Website : https://janarogyapariyojana.com/</span>
+            <span>Email : support@janarogyapariyojana.com</span>
           </div>
         </div>
       `;
@@ -432,8 +432,8 @@ const JobPostingView = () => {
       const advtClean = advt.replace(/\//g, "-");
       pdf.save(
         isHi
-          ? `JAA_${advtClean}_Hindi.pdf`
-          : `JAA_${advtClean}_English.pdf`,
+          ? `JAP_${advtClean}_Hindi.pdf`
+          : `JAP_${advtClean}_English.pdf`,
       );
       document.body.removeChild(container);
     } catch (err) {

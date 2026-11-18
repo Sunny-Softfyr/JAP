@@ -34,8 +34,8 @@ const AccountStatusBadge = ({ status }) => {
   return (
     <span
       className={`text-[8px] px-1.5 py-0.5 font-black rounded-none uppercase tracking-widest shrink-0 ${isTerminated
-          ? "bg-red-100 text-red-700 border border-red-200"
-          : "bg-orange-100 text-orange-700 border border-orange-200"
+        ? "bg-red-100 text-red-700 border border-red-200"
+        : "bg-orange-100 text-orange-700 border border-orange-200"
         }`}
     >
       {isTerminated ? "Terminated" : "Inactive"}
@@ -84,7 +84,7 @@ const MyTeamEmptyState = () => {
             </div>
 
             <h2 className="text-xl font-black text-gray-900 uppercase tracking-tight leading-snug">
-              Team details are currently being updated by the JAA Administration.
+              Team details are currently being updated by the JAP Administration.
             </h2>
 
             <p className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-relaxed">
@@ -96,7 +96,7 @@ const MyTeamEmptyState = () => {
           <div className="mt-12 flex items-center gap-2 bg-gray-50 border border-gray-150 px-4 py-2 opacity-80">
             <ShieldCheck size={14} className="text-[#159447]" />
             <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">
-              JAA Secure Directory Protocol
+              JAP Secure Directory Protocol
             </span>
           </div>
 
@@ -652,10 +652,10 @@ const EmployeeCard = ({ employee, isFocused = false, onClick, isMe = false }) =>
         {onClick && (
           <div className="flex items-center justify-between pt-2">
             <span className={`text-[8px] font-black uppercase tracking-widest ${isVacant ? 'text-gray-300 group-hover:text-[#159447]' :
-                isTerminated ? 'text-red-600' :
-                  isResigned ? 'text-slate-600' :
-                    isInactive ? 'text-orange-600' :
-                      'text-gray-300 group-hover:text-[#159447]'
+              isTerminated ? 'text-red-600' :
+                isResigned ? 'text-slate-600' :
+                  isInactive ? 'text-orange-600' :
+                    'text-gray-300 group-hover:text-[#159447]'
               }`}>
               {isVacant ? 'View Field Team' : isTerminated ? 'Terminated — View Team' : isResigned ? 'Resigned — View Team' : isInactive ? 'Inactive — View Team' : 'Click to Explore'}
             </span>

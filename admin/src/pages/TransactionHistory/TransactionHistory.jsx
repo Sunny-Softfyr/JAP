@@ -625,20 +625,20 @@ const TransactionHistory = () => {
                           <h1 className="text-xl font-bold text-black leading-tight">
                             जन आरोग्य परियोजना/Jan Arogya Pariyojana
                           </h1>
-                          <p className="text-[13px] font-bold text-black">(This Project Is Organized Under Social Welfare Organization " NAC India")</p>
-                          <p className="text-[12px] font-bold text-black">Registration No. : 053083</p>
+                          <p className="text-[13px] font-bold text-black">(This Project Is Organized Under Social Welfare Organization)</p>
+                          <p className="text-[12px] font-bold text-black">Registration No. : 088619</p>
 
                           <div className="text-[12px] font-bold space-y-0.5 leading-tight mt-1 text-black">
-                            <p>Reg. Off.: Riding Road, Sheikhpura Patna, Bihar - 800014 India</p>
-                            <p>Cop. Off. : 15, Kg Marg, Janpath, Marakhamba, New Delhi, 110001, India.</p>
-                            <p>Helpline: +91-9471987611 | Email : Support@Jaaabhiyan.Com</p>
+                            <p>Reg. Off.: 1, Red Cross Road,New Delhi – 110001, India.</p>
+
+                            <p>Helpline: +91- 9801060798| Email : Support@janarogyapariyojana.Com</p>
                           </div>
                         </div>
                       </div>
 
                       {/* Invoice Meta Bar */}
                       <div className="flex justify-between items-center border-y-2 border-black py-0.5 px-2 font-bold text-[13px] mb-3">
-                        <span>Invoice No.: JAA/26/#{selectedTx.applicationNumber}</span>
+                        <span>Invoice No.: JAP/26/#{selectedTx.applicationNumber}</span>
                         <span>Date: {formatDate(selectedTx.date).split(',')[0]}</span>
                       </div>
 
@@ -814,20 +814,20 @@ const TransactionHistory = () => {
                       <h1 className="text-xl font-bold text-black leading-tight">
                         जन आरोग्य परियोजना/Jan Arogya Pariyojana
                       </h1>
-                      <p className="text-[13px] font-bold text-black">(This Project Is Organized Under Social Welfare Organization " NAC India")</p>
-                      <p className="text-[12px] font-bold text-black">Registration No. : 053083</p>
+                      <p className="text-[13px] font-bold text-black">(This Project Is Organized Under Jan Kalyan Health Board)</p>
+                      <p className="text-[12px] font-bold text-black">Registration No. : 088619</p>
 
                       <div className="text-[12px] font-bold space-y-0.5 leading-tight mt-1 text-black">
-                        <p>Reg. Off.: Riding Road, Sheikhpura Patna, Bihar - 800014 India</p>
-                        <p>Cop. Off. : 15, Kg Marg, Janpath, Marakhamba, New Delhi, 110001, India.</p>
-                        <p>Helpline: +91-9471987611 | Email : Support@Jaaabhiyan.Com</p>
+                        <p>Reg. Off.: 1, Red Cross Road,New Delhi – 110001, India.</p>
+                        <p></p>
+                        <p>Helpline: +91-9801060798 | Email : Support@janarogyapariyojana.Com</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Invoice Meta Bar */}
                   <div className="flex justify-between items-center border-y-2 border-black py-0.5 px-2 font-bold text-[13px] mb-3">
-                    <span>Invoice No.: JAA/26/#{tx.applicationNumber}</span>
+                    <span>Invoice No.: JAP/26/#{tx.applicationNumber}</span>
                     <span>Date: {formatDate(tx.date).split(',')[0]}</span>
                   </div>
 

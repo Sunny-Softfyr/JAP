@@ -298,7 +298,7 @@ const EmployeeOnboarding = () => {
       <div className="bg-[#0aca00] px-6 py-3 flex items-center justify-between shadow-md">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-            <span className="text-white font-black text-xs">JAA</span>
+            <span className="text-white font-black text-xs">JAP</span>
           </div>
           <span className="text-white font-black text-sm uppercase tracking-wide">Employee Activation Form</span>
         </div>

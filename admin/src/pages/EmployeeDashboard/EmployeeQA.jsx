@@ -253,8 +253,8 @@ const EmployeeQA = () => {
                           key={i}
                           onClick={() => fetchQuestions(i)}
                           className={`w-10 h-10 border-2 font-black text-xs transition-all ${pagination.page === i
-                              ? 'bg-[#159447] border-[#159447] text-white shadow-lg shadow-green-100'
-                              : 'bg-white border-gray-200 text-gray-400 hover:border-[#159447] hover:text-[#159447]'
+                            ? 'bg-[#159447] border-[#159447] text-white shadow-lg shadow-green-100'
+                            : 'bg-white border-gray-200 text-gray-400 hover:border-[#159447] hover:text-[#159447]'
                             }`}
                         >
                           {i}
@@ -388,7 +388,7 @@ const EmployeeQA = () => {
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 bg-[#159447] text-white flex items-center justify-center font-black text-[10px]">AD</div>
                           <div>
-                            <p className="text-[10px] font-black text-gray-900 uppercase">JAA Administration</p>
+                            <p className="text-[10px] font-black text-gray-900 uppercase">JAP Administration</p>
                             <p className="text-[8px] font-bold text-gray-400 uppercase">Official Verified Response</p>
                           </div>
                         </div>

@@ -76,7 +76,7 @@ const PharmacyDiscountConfig = () => {
 
               <div className="p-6 bg-white">
                 <p className="text-xs text-gray-500 font-bold mb-6 leading-relaxed max-w-2xl">
-                  Configure the global discount percentage that is applied automatically for verified JAA Card Holders across all registered pharmacies.
+                  Configure the global discount percentage that is applied automatically for verified JAP Card Holders across all registered pharmacies.
                 </p>
 
                 {loading ? (

@@ -229,7 +229,7 @@ function CampModal({ isOpen, onClose, onSuccess, initialData = null }) {
                     className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded text-sm focus:ring-2 focus:ring-[#3AB000] focus:border-[#3AB000] outline-none transition-all shadow-sm"
                     value={form.organizer}
                     onChange={(e) => setForm((f) => ({ ...f, organizer: e.target.value }))}
-                    placeholder="E.g., JAA Team"
+                    placeholder="E.g., JAP Team"
                   />
                 </div>
               </div>

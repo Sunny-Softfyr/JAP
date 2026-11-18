@@ -1679,7 +1679,7 @@ function MeetingView({ roomId, onLeave, initialMicOn: previewMic, setInitialMicO
             <div className="absolute bottom-12 flex items-center gap-3 bg-white px-6 py-3 border border-gray-100 shadow-sm rounded-none">
               <ShieldCheck size={16} className="text-[#159447]" />
               <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                End-to-End Encrypted Session • JAA SECURE v2.0
+                End-to-End Encrypted Session • JAP SECURE v2.0
               </span>
             </div>
           </div>
@@ -1994,7 +1994,7 @@ const MeetingRoom = ({ isGhost = false }) => {
           <h2 className="text-white text-2xl font-black uppercase tracking-[0.6em] mb-3 italic">Verifying Access</h2>
           <div className="flex items-center justify-center gap-4">
             <div className="h-px w-12 bg-white/20" />
-            <p className="text-[10px] font-black text-[#159447] uppercase tracking-[0.4em] animate-pulse">JAA Security Protocol Active</p>
+            <p className="text-[10px] font-black text-[#159447] uppercase tracking-[0.4em] animate-pulse">JAP Security Protocol Active</p>
             <div className="h-px w-12 bg-white/20" />
           </div>
         </div>

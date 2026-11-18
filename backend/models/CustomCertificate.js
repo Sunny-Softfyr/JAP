@@ -8,7 +8,7 @@ const customCertificateSchema = new mongoose.Schema(
     location: { type: String, required: true },
     issueDate: { type: Date, required: true },
     submittedBy: { type: String, required: true },
-    organizationName: { type: String, default: "जन स्वास्थ्य सहायता अभियान (JSSA)" },
+    organizationName: { type: String, default: "जन आरोग्य परियोजना (JAP)" },
     customContent: { type: String, default: "" },
     certNumber: { type: String, required: true, unique: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }

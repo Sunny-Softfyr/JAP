@@ -1,6 +1,6 @@
-# JSSA Backend API - MERN Stack
+# JAP Backend API - MERN Stack
 
-Backend API for JSSA (जन स्वास्थ्य सहायता अभियान) with MongoDB Atlas and Email/Phone Authentication.
+Backend API for JAP (जन आरोग्य परियोजना) with MongoDB Atlas and Email/Phone Authentication.
 
 ## Tech Stack
 
@@ -70,7 +70,7 @@ MONGODB_URI=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/jssa?retr
 # CORS Configuration - Add all allowed origins separated by commas
 # Supports both .com and .in domains
 # Example for production:
-CORS_ALLOWED_ORIGINS=https://jssabhiyan.in,https://www.jssabhiyan.in,https://jssabhiyan.com,https://www.jssabhiyan.com,https://api.jssabhiyan.in,https://frontend.jssabhiyan.in,http://jssabhiyan.in,http://www.jssabhiyan.in,http://api.jssabhiyan.in,http://frontend.jssabhiyan.in
+CORS_ALLOWED_ORIGINS=https://janarogyapariyojana.com/,https://janarogyapariyojana.com/,https://janarogyapariyojana.com/,https://janarogyapariyojana.com/,https://api.janarogyapariyojana.com/,https://profile.janarogyapariyojana.com/,http://jssabhiyan.in,//https://superadmin.janarogyapariyojana.com/,https://api.janarogyapariyojana.com/,https://api.janarogyapariyojana.com/
 
 # Legacy support (optional - use CORS_ALLOWED_ORIGINS instead)
 # FRONTEND_URL=https://frontend.jssabhiyan.in

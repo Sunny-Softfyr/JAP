@@ -378,7 +378,7 @@ const EmployeeLeads = () => {
           <div>
             <p className="text-[11px] font-black text-gray-700 uppercase tracking-widest mb-1.5">Official Compliance</p>
             <p className="text-[10px] text-gray-500 font-bold leading-relaxed max-w-2xl">
-              All prospect data submitted is the property of JAA. Unauthorized sharing of lead information is strictly prohibited.
+              All prospect data submitted is the property of JAP. Unauthorized sharing of lead information is strictly prohibited.
               Employees must follow the standard verification protocol for all submissions.
             </p>
           </div>

@@ -208,19 +208,19 @@ const CertificateTemplate = ({ exam, templateRef }) => {
                 <h1 className="text-2xl font-extrabold text-green-700" style={{ fontFamily: 'sans-serif' }}>
                   जन आरोग्य परियोजना/Jan AROGYA PARIYOJNA                </h1>
                 <p className="text-sm font-bold text-blue-900 mt-0.5">
-                  (This Project Is Organized Under Social Welfare Organization "NAC India")
+                  (This Project Is Organized Under Jan Kalyan Health Board)
                 </p>
                 <p className="text-sm font-bold text-gray-800">
                   Registration No. : {appNo}
                 </p>
                 <p className="text-[12px] font-semibold text-gray-700 mt-1">
-                  Reg. Off.: Riding Road, Sheikhpura, New Capital Patna, Bihar, India - 800014
+                  Reg. Off.: 1, Red Cross Road, New Delhi – 110001, India.
                 </p>
                 <p className="text-[12px] font-semibold text-gray-700">
-                  Corp. Off.: 98, Nehru Place New Delhi, India - 110001
+
                 </p>
                 <p className="text-[11px] font-bold text-gray-800 mt-0.5">
-                  Website: <span className="text-blue-700 underline">https://jssabhiyan.com/</span> | Email: <span className="text-blue-700 underline">Support@Jaaabhiyan.Com</span>
+                  Website: <span className="text-blue-700 underline">https://janarogyapariyojana.com/</span> | Email: <span className="text-blue-700 underline">Support@janarogyapariyojana.Com</span>
                 </p>
               </div>
             </div>
@@ -303,19 +303,19 @@ const MOUAgreementTemplate = ({ exam, templateRef }) => {
                   जन आरोग्य परियोजना/Jan AROGYA PARIYOJNA
                 </h1>
                 <p className="text-sm font-bold text-blue-900 mt-0.5">
-                  (This Project Is Organized Under Social Welfare Organization "NAC India")
+                  (This Project Is Organized Under Social Welfare Organization )
                 </p>
                 <p className="text-sm font-bold text-gray-800">
                   Registration No. : {appNo}
                 </p>
                 <p className="text-[12px] font-semibold text-gray-700 mt-1">
-                  Reg. Off.: Riding Road, Sheikhpura, New Capital Patna, Bihar, India - 800014
+                  Reg. Off.: 1, Red Cross Road, New Delhi – 110001, India.
                 </p>
                 <p className="text-[12px] font-semibold text-gray-700">
-                  Corp. Off.: 98, Nehru Place New Delhi, India - 110001
+
                 </p>
                 <p className="text-[11px] font-bold text-gray-800 mt-0.5">
-                  Website: <span className="text-blue-700 underline">https://jssabhiyan.com/</span> | Email: <span className="text-blue-700 underline">Support@Jaaabhiyan.Com</span>
+                  Website: <span className="text-blue-700 underline">https://janarogyapariyojana.com/</span> | Email: <span className="text-blue-700 underline">Support@janarogyapariyojana.Com</span>
                 </p>
               </div>
             </div>

@@ -440,7 +440,7 @@ const MyPrescriptions = () => {
               <div className="mt-16 pt-8 border-t-2 border-dashed border-gray-200 flex flex-col md:flex-row justify-between items-end gap-6">
                 <div className="text-left w-full md:w-1/3 flex flex-col justify-end">
                   <p className="text-[12px] font-black uppercase tracking-widest text-gray-400">
-                    Powered By <span className="text-gray-800">JAA</span>
+                    Powered By <span className="text-gray-800">JAP</span>
                   </p>
                 </div>
 
@@ -539,7 +539,7 @@ const MyPrescriptions = () => {
                     <p className="text-xs font-bold text-gray-600 mt-1">Ph: {selectedBill.customerMobile}</p>
                     {selectedBill.isCardHolder && (
                       <p className="text-[9px] font-black text-[#3AB000] uppercase tracking-wider mt-2 flex items-center gap-1">
-                        ✓ JAA Cardholder
+                        ✓ JAP Cardholder
                       </p>
                     )}
                   </div>

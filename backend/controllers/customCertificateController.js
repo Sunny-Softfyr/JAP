@@ -36,7 +36,7 @@ export const createCertificate = async (req, res) => {
       location,
       issueDate: new Date(issueDate),
       submittedBy,
-      organizationName: organizationName || "जन स्वास्थ्य सहायता अभियान (JSSA)",
+      organizationName: organizationName || "जन आरोग्य परियोजना (JAP)",
       customContent: customContent || "",
       certNumber,
       createdBy: req.admin ? req.admin._id : null

@@ -246,7 +246,7 @@ const GlobalCandidates = () => {
       navigate("/create-paper", {
         state: {
           reExamData: {
-            title: `JAA Official Examination Event`,
+            title: `JAP Official Examination Event`,
             assignedStudents: finalIds,
             status: "draft",
           },

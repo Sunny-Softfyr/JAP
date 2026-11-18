@@ -210,7 +210,7 @@ const EmployeeProfile = () => {
           photo: ep.photo,
           signature: ep.signature,
           post: ep.designation || ep.post || ep.jobPostingId?.title || ep.jobPostingId?.post?.en || "",
-          employeeId: ep.employeeId || `JAA/EMP/${ep._id?.slice(-6).toUpperCase()}`,
+          employeeId: ep.employeeId || `JAP/EMP/${ep._id?.slice(-6).toUpperCase()}`,
           status: ep.status || "Active",
           block: ep.blockKhand,
           panchayat: ep.gramPanchayat,
@@ -296,7 +296,7 @@ const EmployeeProfile = () => {
           finalEmpId = currentId;
         } else {
           const shortId = merged._id ? merged._id.slice(-6).toUpperCase() : "XXXXXX";
-          finalEmpId = `JAA/BR/${correctCode}/${shortId}`;
+          finalEmpId = `JAP/BR/${correctCode}/${shortId}`;
         }
         setEmpId(finalEmpId);
 
@@ -657,7 +657,7 @@ const EmployeeProfile = () => {
               <div className="flex flex-wrap justify-center md:justify-start gap-6 text-gray-600 font-bold text-sm">
                 <span className="flex items-center gap-1.5"><Briefcase size={16} className="text-green-600" /> {app?.post || "Not Assigned"}</span>
                 <span className="flex items-center gap-1.5"><MapPin size={16} className="text-red-500" /> {app?.district}, {app?.state}</span>
-                <span className="flex items-center gap-1.5 text-blue-600"><Globe size={16} /> ID: {app?.employeeId || `JAA/EMP/${app?._id?.slice(-6).toUpperCase()}`}</span>
+                <span className="flex items-center gap-1.5 text-blue-600"><Globe size={16} /> ID: {app?.employeeId || `JAP/EMP/${app?._id?.slice(-6).toUpperCase()}`}</span>
               </div>
             </div>
           </div>
@@ -818,7 +818,7 @@ const EmployeeProfile = () => {
                 type: "auth",
                 title: "Authorization Letter",
                 icon: <ShieldCheck className="w-8 h-8 text-green-600" />,
-                desc: "Official authorization to represent JAA in your district."
+                desc: "Official authorization to represent JAP in your district."
               },
               {
                 type: "consent",

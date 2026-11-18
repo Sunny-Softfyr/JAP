@@ -386,7 +386,7 @@ const StaffProfile = () => {
               <div className="flex flex-wrap justify-center md:justify-start gap-6 text-gray-600 font-bold text-sm">
                 <span className="flex items-center gap-1.5"><Briefcase size={16} className="text-green-600" /> {staff?.jobRoleId?.jobTitle || "Not Assigned"}</span>
                 <span className="flex items-center gap-1.5"><MapPin size={16} className="text-red-500" /> {staff?.district}, {staff?.state}</span>
-                <span className="flex items-center gap-1.5 text-blue-600"><Globe size={16} /> ID: JAA/STAFF/{staff?._id?.slice(-6).toUpperCase()}</span>
+                <span className="flex items-center gap-1.5 text-blue-600"><Globe size={16} /> ID: JAP/STAFF/{staff?._id?.slice(-6).toUpperCase()}</span>
               </div>
             </div>
           </div>
@@ -507,7 +507,7 @@ const StaffProfile = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-6">
             {[
               { type: "offer", title: "Offer Letter", icon: <FileText className="w-8 h-8 text-red-600" />, desc: "Official offer letter with compensation Annexure-II." },
-              { type: "auth", title: "Authorization Letter", icon: <ShieldCheck className="w-8 h-8 text-green-600" />, desc: "Official authorization to represent JAA." },
+              { type: "auth", title: "Authorization Letter", icon: <ShieldCheck className="w-8 h-8 text-green-600" />, desc: "Official authorization to represent JAP." },
               { type: "consent", title: "Letter of Consent", icon: <CheckCircle2 className="w-8 h-8 text-blue-600" />, desc: "Declarations and terms of service consent form." },
               { type: "mou", title: "MOU & Agreement", icon: <FileText className="w-8 h-8 text-orange-600" />, desc: "Full employment agreement with terms." },
               { type: "id", title: "Identity Card", icon: <CreditCard className="w-8 h-8 text-purple-600" />, desc: "Official digital identity card with your photo." }

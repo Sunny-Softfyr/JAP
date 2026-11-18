@@ -594,7 +594,7 @@ const FeedCard = ({ feed, onLike, onViewImage, currentUserId, isLocked }) => {
 
         <div className="ml-auto">
           <span className="text-[10px] font-black text-[#3AB000] uppercase tracking-[0.2em] opacity-80">
-            JAA COMMUNITY
+            JAP COMMUNITY
           </span>
         </div>
       </div>

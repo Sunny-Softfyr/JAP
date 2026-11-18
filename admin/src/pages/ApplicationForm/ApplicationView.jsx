@@ -315,7 +315,7 @@ const ApplicationView = () => {
         key: keyId,
         amount,
         currency: "INR",
-        name: "JAA Application Fee",
+        name: "JAP Application Fee",
         description: `Application Fee - Rs ${amountInRupees}`,
         order_id: orderId,
         handler: async (response) => {

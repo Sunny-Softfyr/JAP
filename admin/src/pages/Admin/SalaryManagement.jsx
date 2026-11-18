@@ -153,7 +153,7 @@ const SalaryManagement = () => {
           {/* Footer Info */}
           <div className="text-center">
             <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.4em]">
-              JAA Secure Infrastructure • Hierarchy Commission Protocol V4.2
+              JAP Secure Infrastructure • Hierarchy Commission Protocol V4.2
             </p>
           </div>
         </div>

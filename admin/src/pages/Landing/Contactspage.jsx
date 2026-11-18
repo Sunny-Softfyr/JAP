@@ -151,9 +151,9 @@ export default function ContactsPage() {
               title: "Corporate Office - Delhi:",
               addr: (
                 <>
-                  15, KG Marg, Atul Grove Road, Janpath,
+                  1, Red Cross Road,
                   <br />
-                  Barakhamba, New Delhi–110001, India.
+                  New Delhi – 110001, India.
                 </>
               ),
             },
@@ -161,9 +161,9 @@ export default function ContactsPage() {
               title: "Corporate Office - Bihar:",
               addr: (
                 <>
-                  Riding Road, Sheikhpura, New
+                  1, Red Cross Road,
                   <br />
-                  Capital, Patna–800014, Bihar.
+                  New Delhi – 110001, India.
                 </>
               ),
             },
@@ -171,11 +171,7 @@ export default function ContactsPage() {
               title: "Branch Office:",
               addr: (
                 <>
-                  Ranchi, Jharkhanad, Lucknow, Uttar Pradesh,
-                  <br />
-                  Bhopal, Madhya Pradesh, Mumbai,
-                  <br />
-                  Maharashtra
+                  Delhi
                 </>
               ),
             },
@@ -204,7 +200,7 @@ export default function ContactsPage() {
               </svg>
             </div>
             <div className="info-text">
-              support@jaabhiyan.com
+              support@janarogyapariyojana.com
             </div>
           </div>
           <div className="contact-info-item">
@@ -213,7 +209,7 @@ export default function ContactsPage() {
                 <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 6.18 2 2 0 012 4h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 11.91a16 16 0 006.18 6.18l1.27-.78a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
               </svg>
             </div>
-            <div className="info-text">+91-9471987611</div>
+            <div className="info-text">+91-9801060798</div>
           </div>
         </div>
       </div>

@@ -492,7 +492,7 @@ const AdministrativeStaffManagement = () => {
                             <div className="flex flex-col items-end leading-none">
                               <span className="text-[7px] font-black text-gray-400 uppercase tracking-wider">Account</span>
                               <span className={`text-[8px] font-black uppercase ${(staff.accountStatus || "Active") === "Terminated" ? "text-red-600"
-                                  : (staff.accountStatus || "Active") === "Active" ? "text-[#3AB000]" : "text-orange-600"
+                                : (staff.accountStatus || "Active") === "Active" ? "text-[#3AB000]" : "text-orange-600"
                                 }`}>
                                 {(staff.accountStatus || "Active") === "Terminated" ? "Locked" : (staff.accountStatus || "Active") === "Active" ? "Active" : "Inactive"}
                               </span>
@@ -707,7 +707,7 @@ const AdministrativeStaffManagement = () => {
                       <div className="relative group">
                         <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#3AB000] transition-colors" />
                         <input
-                          type="email" required placeholder="name@jaa.com"
+                          type="email" required placeholder="name@JAP.com"
                           className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-gray-300 focus:border-[#3AB000] focus:bg-white text-base font-bold text-gray-800 outline-none rounded-none transition-all"
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}

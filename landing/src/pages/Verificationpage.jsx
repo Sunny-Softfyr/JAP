@@ -170,7 +170,7 @@ export function CampSlider({ camps, isFullWidth = false }) {
                         <div style={{ fontSize: "0.65rem", color: "#777", fontWeight: 700, textTransform: "uppercase", marginBottom: 4 }}>Organizer</div>
                         <div style={{ fontSize: "0.85rem", color: "#2e7d32", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                          <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{camp.organizer || "JAA"}</span>
+                          <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{camp.organizer || "JAP"}</span>
                         </div>
                       </div>
                     </div>
@@ -348,7 +348,7 @@ export function CampSlider({ camps, isFullWidth = false }) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     <strong style={{ color: "#555", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: 0.5 }}>Organizer</strong>
                   </div>
-                  <div style={{ fontSize: "1.05rem", fontWeight: 700, color: "#333" }}>{selectedCamp.organizer || "JAA"}</div>
+                  <div style={{ fontSize: "1.05rem", fontWeight: 700, color: "#333" }}>{selectedCamp.organizer || "JAP"}</div>
                 </div>
               </div>
 

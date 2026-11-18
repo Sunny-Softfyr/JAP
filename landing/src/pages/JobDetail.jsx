@@ -318,6 +318,11 @@ const jobsCSS = `
     .ft-contact     { gap: 3px !important; align-items: flex-end !important; }
     .ft-contact-item { font-size: 7px !important; }
     .ft-contact-link { font-size: 7px !important; margin-top: 2px !important; }
+    .ft-proposed-section-wrap { padding: 0 16px 24px !important; }
+    .ft-proposed-card { padding: 16px 14px !important; border-radius: 10px !important; }
+    .ft-proposed-label { font-size: 9.5px !important; letter-spacing: 0.12em !important; padding: 2.5px 10px !important; }
+    .ft-proposed-heading { font-size: 16.5px !important; line-height: 1.35 !important; margin: 4px 0 8px !important; }
+    .ft-proposed-accent { width: 50px !important; height: 2px !important; }
     .ft-copyright   { font-size: 7px !important; padding: 8px 0 !important; margin-top: 10px !important; }
   }
 `;
@@ -367,7 +372,7 @@ const socialLinks = [
   },
   {
     bg: "#ff0000",
-    url: "https://www.youtube.com/@janswasthyasahayataabhiyan8183",
+    url: "https://www.youtube.com/",
     content: (
       <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
         <polygon points="9.5,7 9.5,17 18,12" />
@@ -376,7 +381,7 @@ const socialLinks = [
   },
   {
     bg: "#0077b5",
-    url: "https://www.linkedin.com/in/jss-abhiyan-3872b13b7/",
+    url: "https://www.linkedin.com/",
     content: (
       <span style={{ fontWeight: 900, fontSize: 12, color: "#fff" }}>in</span>
     ),
@@ -489,7 +494,7 @@ async function downloadJobPDF(job, lang) {
     .join("");
   const container = document.createElement("div");
   container.style.cssText = `position:fixed;left:-9999px;top:0;width:700px;background:#fff;font-family:'Noto Sans Devanagari','Noto Sans',Arial,sans-serif;font-size:13px;color:#000;border:2px solid #888;border-radius:8px;overflow:hidden;`;
-  container.innerHTML = `<div style="background:#1e2840;display:flex;align-items:center;gap:16px;padding:14px 20px"><div style="width:64px;height:64px;border-radius:50%;background:${GREEN};border:3px solid #fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px">JSS</div><div><div style="color:#fff;font-size:${isHi ? "22px" : "19px"};font-weight:900;line-height:1.2">${isHi ? "à¤œà¤¨ à¤¸à¥à¤µà¤¾à¤¸à¥à¤¥à¥à¤¯ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤…à¤­à¤¿à¤¯à¤¾à¤¨" : "Jan Arogya Pariyojana"}</div><div style="color:#fff;font-size:13px;font-weight:700;margin-top:4px">A Project of Healthcare Research &amp; Development Board</div><div style="color:rgba(255,255,255,0.7);font-size:11px;margin-top:2px">(HRDB is Division Of Social Welfare Organization "NAC India")</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#f5f5f5;border-bottom:2px solid #ddd"><span style="font-weight:700;font-size:13px;color:#1e2840">${isHi ? "à¤µà¤¿à¤œà¥à¤žà¤¾à¤ªà¤¨ à¤¸à¤‚0 :" : "Advt. No. :"} ${advt}</span><span style="background:#1e2840;color:#fff;font-weight:900;font-size:12px;padding:7px 18px;border-radius:2px;letter-spacing:0.05em">${isHi ? "à¤­à¤°à¥à¤¤à¥€ à¤†à¤®à¤‚à¤¤à¥à¤°à¤£" : "RECRUITMENT INVITATION"}</span><span style="font-weight:700;font-size:13px;color:#1e2840">${isHi ? "à¤¦à¤¿à¤¨à¤¾à¤‚à¤• :" : "DATE :"} ${date}</span></div><div style="background:#1e2840;color:#fff;padding:14px 20px;text-align:center;font-size:${isHi ? "15px" : "13px"};font-weight:700;line-height:1.6">${isHi ? invitationHi : invitationEn}</div><div style="padding:16px 20px"><table style="width:100%;border-collapse:collapse;font-size:${isHi ? "14px" : "13px"}"><tbody>${tableRowsHTML}</tbody></table></div><div style="background:#1e2840;color:#fff;padding:12px 20px;text-align:center"><div style="font-size:${isHi ? "16px" : "14px"};font-weight:900;margin-bottom:6px">${isHi ? "à¤…à¤§à¤¿à¤• à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤•à¥‡ à¤²à¤¿à¤ :" : "FOR MORE INFORMATION :"}</div><div style="font-size:12px;display:flex;justify-content:space-around"><span>Website : https://www.jssabhiyan-nac.in</span><span>Email : support@jaaabhiyan.com</span></div></div>`;
+  container.innerHTML = `<div style="background:#1e2840;display:flex;align-items:center;gap:16px;padding:14px 20px"><div style="width:64px;height:64px;border-radius:50%;background:${GREEN};border:3px solid #fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px">JSS</div><div><div style="color:#fff;font-size:${isHi ? "22px" : "19px"};font-weight:900;line-height:1.2">${isHi ? "à¤œà¤¨ à¤¸à¥à¤µà¤¾à¤¸à¥à¤¥à¥à¤¯ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤…à¤­à¤¿à¤¯à¤¾à¤¨" : "Jan Arogya Pariyojana"}</div><div style="color:#fff;font-size:13px;font-weight:700;margin-top:4px">A Project of Healthcare Research &amp; Development Board</div><div style="color:rgba(255,255,255,0.7);font-size:11px;margin-top:2px">(HRDB is Division Of Social Welfare Organization "NAC India")</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#f5f5f5;border-bottom:2px solid #ddd"><span style="font-weight:700;font-size:13px;color:#1e2840">${isHi ? "à¤µà¤¿à¤œà¥à¤žà¤¾à¤ªà¤¨ à¤¸à¤‚0 :" : "Advt. No. :"} ${advt}</span><span style="background:#1e2840;color:#fff;font-weight:900;font-size:12px;padding:7px 18px;border-radius:2px;letter-spacing:0.05em">${isHi ? "à¤­à¤°à¥à¤¤à¥€ à¤†à¤®à¤‚à¤¤à¥à¤°à¤£" : "RECRUITMENT INVITATION"}</span><span style="font-weight:700;font-size:13px;color:#1e2840">${isHi ? "à¤¦à¤¿à¤¨à¤¾à¤‚à¤• :" : "DATE :"} ${date}</span></div><div style="background:#1e2840;color:#fff;padding:14px 20px;text-align:center;font-size:${isHi ? "15px" : "13px"};font-weight:700;line-height:1.6">${isHi ? invitationHi : invitationEn}</div><div style="padding:16px 20px"><table style="width:100%;border-collapse:collapse;font-size:${isHi ? "14px" : "13px"}"><tbody>${tableRowsHTML}</tbody></table></div><div style="background:#1e2840;color:#fff;padding:12px 20px;text-align:center"><div style="font-size:${isHi ? "16px" : "14px"};font-weight:900;margin-bottom:6px">${isHi ? "à¤…à¤§à¤¿à¤• à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤•à¥‡ à¤²à¤¿à¤ :" : "FOR MORE INFORMATION :"}</div><div style="font-size:12px;display:flex;justify-content:space-around"><span>Website : https://janarogyapariyojana.com/</span><span>Email : support@janarogyapariyojana.com</span></div></div>`;
   document.body.appendChild(container);
   try {
     await new Promise((r) => setTimeout(r, 100));
@@ -538,8 +543,8 @@ async function downloadJobPDF(job, lang) {
     }
     pdf.save(
       isHi
-        ? `JAA_${advt.replace(/\//g, "-")}_Hindi.pdf`
-        : `JAA_${advt.replace(/\//g, "-")}_English.pdf`,
+        ? `JAP_${advt.replace(/\//g, "-")}_Hindi.pdf`
+        : `JAP_${advt.replace(/\//g, "-")}_English.pdf`,
     );
   } finally {
     document.body.removeChild(container);
@@ -645,7 +650,7 @@ function SharedLayout({ children, navigate }) {
             >
               <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
             </svg>
-            9471987611
+            9801060798
           </span>
           <span
             className="tb-email"
@@ -670,7 +675,7 @@ function SharedLayout({ children, navigate }) {
               <rect x="2" y="4" width="20" height="16" rx="2" />
               <path d="M2 7l10 7 10-7" />
             </svg>
-            support@jaaabhiyan.com
+            support@janarogyapariyojana.com
           </span>
         </div>
         <div
@@ -1264,7 +1269,7 @@ function SharedLayout({ children, navigate }) {
       {/* Floating buttons */}
       <div style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
         <a
-          href="tel:9471987611"
+          href="tel:9801060798"
           style={{
             display: "flex",
             alignItems: "center",
@@ -1295,7 +1300,7 @@ function SharedLayout({ children, navigate }) {
       </div>
       <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
         <a
-          href="https://wa.me/919471987611"
+          href="https://wa.me/919801060798"
           target="_blank"
           rel="noopener noreferrer"
           style={{
@@ -1580,7 +1585,7 @@ function SharedLayout({ children, navigate }) {
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                 </div>
                 <a
-                  href="mailto:support@jaaabhiyan.com"
+                  href="mailto:support@janarogyapariyojana.com"
                   style={{
                     color: "#263238",
                     textDecoration: "none",
@@ -1589,7 +1594,7 @@ function SharedLayout({ children, navigate }) {
                   }}
                   className="ft-contact-anchor"
                 >
-                  <strong style={{ color: "#14532D" }}>Email:</strong> support@jaaabhiyan.com
+                  <strong style={{ color: "#14532D" }}>Email:</strong> support@janarogyapariyojana.com
                 </a>
               </div>
 
@@ -1655,6 +1660,89 @@ function SharedLayout({ children, navigate }) {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* PROPOSED BY — HIGHLIGHTED ORGANISATION IDENTITY SECTION */}
+        <div
+          className="ft-proposed-section-wrap"
+          style={{
+            maxWidth: 1400,
+            margin: "0 auto",
+            padding: "0 32px 32px",
+            boxSizing: "border-box",
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            className="ft-proposed-card"
+            style={{
+              width: "100%",
+              maxWidth: 920,
+              background: "linear-gradient(135deg, #ffffff 0%, #F4FAF5 100%)",
+              border: "1.5px solid #bbf7d0",
+              borderRadius: 14,
+              boxShadow: "0 4px 16px rgba(20, 83, 45, 0.06)",
+              padding: "20px 28px",
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              boxSizing: "border-box",
+              position: "relative",
+            }}
+          >
+            {/* Small uppercase label */}
+            <div
+              className="ft-proposed-label"
+              style={{
+                fontSize: 11,
+                fontWeight: 800,
+                color: "#15803D",
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                marginBottom: 6,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                background: "#E8F5E9",
+                padding: "3px 14px",
+                borderRadius: 20,
+                border: "1px solid #c8e6c9",
+              }}
+            >
+              PROPOSED BY
+            </div>
+
+            {/* Main organisation name heading */}
+            <div
+              className="ft-proposed-heading"
+              style={{
+                fontSize: 24,
+                fontWeight: 900,
+                color: "#14532D",
+                letterSpacing: "0.02em",
+                lineHeight: 1.3,
+                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                textTransform: "uppercase",
+                margin: "4px 0 10px",
+              }}
+            >
+              JAN KALYAN EDUCATION AND HEALTH COUNCIL
+            </div>
+
+            {/* Thin decorative green accent line below organisation name */}
+            <div
+              className="ft-proposed-accent"
+              style={{
+                width: 72,
+                height: 2.5,
+                background: "linear-gradient(90deg, transparent, #15803D, transparent)",
+                borderRadius: 2,
+              }}
+            />
           </div>
         </div>
 
@@ -4806,10 +4894,10 @@ export default function JobDetail() {
                   A Project Of Healthcare Research & Development Board
                 </div>
                 <div style={{ fontSize: 11, color: "#fff", marginBottom: 6 }}>
-                  (HRDB is Division of social welfare organization "NAC India")
+                  (HRDB is Division of social welfare organization )
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>
-                  Registration No. : 053083
+                  Registration No. : 088619
                 </div>
               </div>
             </div>

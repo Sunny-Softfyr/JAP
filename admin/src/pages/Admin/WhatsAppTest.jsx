@@ -104,7 +104,7 @@ const WhatsAppTest = () => {
                 <input
                   type="text"
                   required
-                  placeholder="JAA-2026-001"
+                  placeholder="JAP-2026-001"
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-green-100 focus:border-green-500 transition-all font-bold text-gray-700 font-mono"
                   value={formData.appId}
                   onChange={(e) => setFormData({ ...formData, appId: e.target.value })}

@@ -302,7 +302,7 @@ const PharmacyBillList = () => {
                     <p className="text-gray-600 text-xs font-bold mt-1">Ph: {selectedBill.customerMobile}</p>
                     {selectedBill.isCardHolder && (
                       <p className="text-green-700 font-black text-[10px] tracking-wider mt-2 uppercase flex items-center gap-1">
-                        ✓ JAA Cardholder
+                        ✓ JAP Cardholder
                       </p>
                     )}
                   </div>
@@ -354,7 +354,7 @@ const PharmacyBillList = () => {
 
                 {/* Footer */}
                 <div className="mt-8 pt-4 pb-4 text-center border-t border-gray-300 bg-gray-50 -mx-8 -mb-8">
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Powered by JAA Platform</p>
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Powered by JAP Platform</p>
                 </div>
               </div>
             </div>

@@ -393,10 +393,10 @@ const EmployeeZoneSelection = () => {
                         </td>
                         <td className="p-4 text-center">
                           <span className={`text-[9px] font-black px-2.5 py-0.5 rounded-none uppercase tracking-widest ${emp.employeeType === 'New'
-                              ? 'bg-[#3AB000]/10 text-[#3AB000] border border-[#3AB000]/20'
-                              : emp.employeeType === 'Old'
-                                ? 'bg-gray-100 text-gray-500 border border-gray-200'
-                                : 'text-gray-400'
+                            ? 'bg-[#3AB000]/10 text-[#3AB000] border border-[#3AB000]/20'
+                            : emp.employeeType === 'Old'
+                              ? 'bg-gray-100 text-gray-500 border border-gray-200'
+                              : 'text-gray-400'
                             }`}>
                             {emp.employeeType || '-'}
                           </span>
@@ -423,10 +423,10 @@ const EmployeeZoneSelection = () => {
                                   disabled
                                   className="px-3 py-2 bg-gray-100/50 text-gray-400 border border-gray-200 text-[9px] font-black uppercase tracking-widest rounded-none flex items-center justify-center gap-1.5 cursor-not-allowed"
                                 >
-                                  <Lock size={11} className="text-gray-400" /> Locked by JAA
+                                  <Lock size={11} className="text-gray-400" /> Locked by JAP
                                 </button>
                                 <div className="absolute right-0 bottom-full mb-2 hidden group-hover:block w-52 p-2.5 bg-gray-900 text-white text-[10px] leading-relaxed font-bold text-center rounded-none shadow-xl z-50 animate-in fade-in slide-in-from-bottom-1 duration-200 pointer-events-none">
-                                  Your zone allocation is locked by the JAA Administration. You cannot modify your own zone.
+                                  Your zone allocation is locked by the JAP Administration. You cannot modify your own zone.
                                   <div className="absolute top-full right-8 -mt-1 border-4 border-transparent border-t-gray-900"></div>
                                 </div>
                               </div>

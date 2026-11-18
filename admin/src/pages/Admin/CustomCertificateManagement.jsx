@@ -23,7 +23,7 @@ const CustomCertificateManagement = () => {
     location: "",
     issueDate: new Date().toISOString().split("T")[0],
     submittedBy: "",
-    organizationName: "जन आरोग्य योजना (JAA)",
+    organizationName: "जन आरोग्य परियोजना (JAP)",
     customContent: "",
   });
   const [previewMode, setPreviewMode] = useState(false);
@@ -66,7 +66,7 @@ const CustomCertificateManagement = () => {
           location: "",
           issueDate: new Date().toISOString().split("T")[0],
           submittedBy: "",
-          organizationName: "जन आरोग्य योजना (JAA)",
+          organizationName: "जन आरोग्य परियोजना (JAP)",
           customContent: "",
         });
         setPreviewMode(false);
@@ -346,7 +346,7 @@ const CustomCertificateManagement = () => {
                               templateId="custom-dynamic"
                               mode="preview"
                               customData={formData}
-                              certId="JAA/CUSTOM/PREVIEW"
+                              certId="JAP/CUSTOM/PREVIEW"
                               issueDate={formData.issueDate}
                             />
                           </div>

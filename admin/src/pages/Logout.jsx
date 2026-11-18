@@ -15,7 +15,7 @@ function getLandingWebsiteUrl() {
   if (typeof window !== "undefined" && window.location.origin.includes("account.jssabhiyan.com")) {
     return window.location.origin.replace("account.jssabhiyan.com", "jssabhiyan.com") + "/";
   }
-  return "https://jssabhiyan.com/";
+  return "https://janarogyapariyojana.com/";
 }
 
 export default function Logout() {

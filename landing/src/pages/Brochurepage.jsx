@@ -113,13 +113,13 @@ export default function BrochurePage({ onClose }) {
                     letterSpacing: "0.03em",
                   }}
                 >
-                  JAN SWASTHYA SAHAYTA CARD
+                  JAN AROGYA PARIYOJANA CARD
                 </div>
                 <div style={{ fontSize: 13, color: "#333", fontWeight: 600 }}>
                   A Project Of Healthcare Research &amp; Development Board
                 </div>
                 <div style={{ fontSize: 11, color: "#666" }}>
-                  (HRDB is Division of social welfare organization "NAC India")
+                  (HRDB is Division of social welfare organization)
                 </div>
               </div>
             </div>
@@ -166,7 +166,7 @@ export default function BrochurePage({ onClose }) {
                   <strong>GENDER</strong>: &nbsp;MALE
                 </div>
                 <div>
-                  <strong>CARD NO.</strong>: &nbsp;JAA/43/01
+                  <strong>CARD NO.</strong>: &nbsp;JAP/43/01
                 </div>
               </div>
               <div style={{ marginLeft: "auto", flexShrink: 0 }}>
@@ -225,8 +225,8 @@ export default function BrochurePage({ onClose }) {
                 zIndex: 1,
               }}
             >
-              website: www.jssabhiyan-nac.in &nbsp;|&nbsp; Email:
-              support@jssabhiyan-nac.in
+              website: https://janarogyapariyojana.com/ &nbsp;|&nbsp; Email:
+              support@janarogyapariyojana.com
             </div>
           </div>
         </div>
@@ -303,13 +303,13 @@ export default function BrochurePage({ onClose }) {
               />
               <div>
                 <div style={{ color: TEAL, fontWeight: 900, fontSize: 20 }}>
-                  JAN SWASTHYA SAHAYTA CARD
+                  JAN AROGYA PARIYOJANA CARD
                 </div>
                 <div style={{ fontSize: 13, color: "#333", fontWeight: 600 }}>
                   A Project Of Healthcare Research &amp; Development Board
                 </div>
                 <div style={{ fontSize: 11, color: "#666" }}>
-                  (HRDB is Division of social welfare organization "NAC India")
+                  (HRDB is Division of social welfare organization )
                 </div>
                 <div
                   style={{
@@ -336,7 +336,7 @@ export default function BrochurePage({ onClose }) {
                 paddingBottom: 48,
               }}
             >
-              <strong>Benefits :</strong> Jan Swasthya sahayata card is provided
+              <strong>Benefits :</strong> Jan Arogya Pariyojana card is provided
               by the ogranization to each members associated under the jan
               Swasthya Sahayata Abhiyan. And through this card, you will get
               better treatment by special doctor, medicines and medical
@@ -428,7 +428,7 @@ export default function BrochurePage({ onClose }) {
                 A Project Of Healthcare Research &amp; Development Board
               </div>
               <div style={{ fontSize: 13, color: "#555" }}>
-                (HRDB is Division Of Social Welfare Organisation "NAC India")
+                (HRDB is Division Of Social Welfare Organisation )
               </div>
               <hr
                 style={{
@@ -445,7 +445,7 @@ export default function BrochurePage({ onClose }) {
                 <span className="teal-label">Introduction : </span>
                 Jan Arogya Pariyojana has been formed by the Healthcare
                 Research and Development Board (Division of Social Welfare
-                Organization "Nac India") to provide affordable, free &amp;
+                Organization ) to provide affordable, free &amp;
                 better treatment with health related assistance to poor and
                 needy people.
               </p>
@@ -636,7 +636,7 @@ export default function BrochurePage({ onClose }) {
               </p>
               <p className="body-text" style={{ marginBottom: 14 }}>
                 <span className="teal-label">Benefits : </span>
-                Jan Swasthya Sahayata card is provided by the organization to
+                Jan Arogya Pariyojana card is provided by the organization to
                 each member associated under the Jan Arogya Pariyojana.
                 And through this card, you will get better treatment by special
                 doctor, medicines and medical examination in the health camp
@@ -801,9 +801,9 @@ export default function BrochurePage({ onClose }) {
                     lineHeight: 1.8,
                   }}
                 >
-                  info@jssabhiyan-nac.in
+                  info@janarogyapariyojana.com
                   <br />
-                  support@jssabhiyan-nac.in
+                  support@janarogyapariyojana.com
                 </div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -833,7 +833,7 @@ export default function BrochurePage({ onClose }) {
                   </svg>
                 </div>
                 <div style={{ fontSize: 15, fontWeight: 600, color: "#222" }}>
-                  www.jssabhiyan-nac.in
+                  https://janarogyapariyojana.com/
                 </div>
               </div>
             </div>

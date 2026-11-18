@@ -776,7 +776,7 @@ export default function MembershipPage() {
             },
             {
               bold: "Benefits :",
-              text: " Jan Swasthya Sahayata card is provided by the organization to each member. Through this card, you will get better treatment by special doctor, medicines and medical examination in health camps organized by the organization and as per need, financial assistance and health related assistance will be provided.",
+              text: " Jan Arogya Pariyojana card is provided by the organization to each member. Through this card, you will get better treatment by special doctor, medicines and medical examination in health camps organized by the organization and as per need, financial assistance and health related assistance will be provided.",
             },
             {
               bold: "सुविधा :",

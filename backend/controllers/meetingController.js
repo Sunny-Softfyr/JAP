@@ -53,7 +53,7 @@ const runMeetingBroadcastJob = async (jobId, meeting, senderId) => {
     await job.save();
 
     // 1. Get Sender Name
-    let senderName = "JAA Host";
+    let senderName = "JAP Host";
     const staff = await AdministrativeStaff.findOne({ userId: senderId });
     if (staff) {
       senderName = staff.name;
@@ -1040,7 +1040,7 @@ const runMeetingReminderJob = async (jobId, meeting, senderId) => {
     if (!job) return;
 
     // Get Sender Name
-    let senderName = "JAA Host";
+    let senderName = "JAP Host";
     const staff = await AdministrativeStaff.findOne({ userId: senderId });
     if (staff) senderName = staff.name;
     else {

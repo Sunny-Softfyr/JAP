@@ -43,7 +43,7 @@ const EmployeeAnnouncements = () => {
               Official <span className="text-[#159447]">Announcements</span>
             </h1>
             <p className="text-[10px] font-black text-[#159447] uppercase tracking-[0.3em] mt-1">
-              JAA Internal Communications Hub
+              JAP Internal Communications Hub
             </p>
           </div>
           <div className="bg-emerald-50 px-4 py-2 border border-[#159447] rounded-none flex items-center gap-2">
@@ -124,7 +124,7 @@ const EmployeeAnnouncements = () => {
           <div>
             <p className="text-[11px] font-black text-gray-700 uppercase tracking-widest mb-1">Notice Policy</p>
             <p className="text-[10px] text-gray-500 font-bold leading-relaxed uppercase tracking-widest">
-              All announcements published here are legally binding internal communications from the JAA administration.
+              All announcements published here are legally binding internal communications from the JAP administration.
               Employees are required to read and acknowledge these updates as part of their training and operational compliance.
             </p>
           </div>

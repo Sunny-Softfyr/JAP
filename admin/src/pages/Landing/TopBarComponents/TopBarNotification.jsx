@@ -931,7 +931,7 @@ export default NotificationPage;
 //               margin: "0 0 10px",
 //             }}
 //           >
-//             <strong>Benefits:</strong> Jan Swasthya sahayata card is provided by
+//             <strong>Benefits:</strong> Jan Arogya Pariyojana card is provided by
 //             the organization to each member. Through this card, you will get
 //             better treatment by special doctor, medicines and medical
 //             examination in health camps.
@@ -994,8 +994,8 @@ export default NotificationPage;
 //               textAlign: "center",
 //             }}
 //           >
-//             website: www.jssabhiyan-nac.in &nbsp;|&nbsp; Email:
-//             support@jssabhiyan.com
+//             website: https://janarogyapariyojana.com/ &nbsp;|&nbsp; Email:
+//             support@janarogyapariyojana.com
 //           </span>
 //         </div>
 //       </div>
@@ -1106,7 +1106,7 @@ export default NotificationPage;
 //         </div>
 //       ) : (
 //         <p style={{ fontSize: 9, color: "#555", lineHeight: 1.6, margin: 0 }}>
-//           Benefits: Jan Swasthya sahayata card is provided to each member.
+//           Benefits: Jan Arogya Pariyojana card is provided to each member.
 //           Through this card, you will get better treatment by special doctor,
 //           medicines and medical examination in health camps.
 //         </p>
@@ -1122,7 +1122,7 @@ export default NotificationPage;
 //           borderRadius: 3,
 //         }}
 //       >
-//         website: www.jssabhiyan-nac.in | Email: support@jssabhiyan.com
+//         website: https://janarogyapariyojana.com/ | Email: support@janarogyapariyojana.com
 //       </div>
 //     </div>
 //   );
@@ -1331,7 +1331,7 @@ export default NotificationPage;
 //     <>
 //       <div style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="tel:9471987611"
+//           href="tel:9801060798"
 //           style={{
 //             display: "flex",
 //             alignItems: "center",
@@ -1362,7 +1362,7 @@ export default NotificationPage;
 //       </div>
 //       <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
 //         <a
-//           href="https://wa.me/919471987611"
+//           href="https://wa.me/919801060798"
 //           target="_blank"
 //           rel="noopener noreferrer"
 //           style={{
@@ -1797,7 +1797,7 @@ export default NotificationPage;
 //             style={{ color: "#333", lineHeight: 1.9, margin: 0 }}
 //           >
 //             This project is organized Under social welfare orgenization 'NAC"
-//             Registration No. : 053083 incorporated under [Pursuant to
+//             Registration No. : 088619 incorporated under [Pursuant to
 //             sub-section (2) of section 7 and sub-section (1) of section 8 of the
 //             Companies Act, 2013 (18 of 2013) and rule 18 of the Companies
 //             (Incorporation) Rules, 2014].
@@ -1956,7 +1956,7 @@ export default NotificationPage;
 //               >
 //                 <strong>Purpose :</strong> To provide better treatment by
 //                 special doctors, medicines and medical tests to the poor and
-//                 needy people of the country through Jan Swasthya Sahayata
+//                 needy people of the country through Jan Arogya Pariyojana
 //                 Abhiyan. Also motivating people to follow the guidelines given
 //                 by the government to stay safe from COVID 19 by organizing
 //                 awareness programs &amp; providing health related ...{" "}
@@ -2278,7 +2278,7 @@ export default NotificationPage;
 //             >
 //               <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
 //             </svg>
-//             9471987611
+//             9801060798
 //           </span>
 //           <span
 //             className="tb-email"
@@ -2303,7 +2303,7 @@ export default NotificationPage;
 //               <rect x="2" y="4" width="20" height="16" rx="2" />
 //               <path d="M2 7l10 7 10-7" />
 //             </svg>
-//             support@jssabhiyan.com
+//             support@janarogyapariyojana.com
 //           </span>
 //         </div>
 //         <div
@@ -2762,10 +2762,10 @@ export default NotificationPage;
 //               }}
 //             >
 //               <div className="ft-contact-item">
-//                 Helpline No. : +91-9471987611
+//                 Helpline No. : +91-9801060798
 //               </div>
 //               <div className="ft-contact-item">
-//                 Email : support@jssabhiyan.com
+//                 Email : support@janarogyapariyojana.com
 //               </div>
 
 //               <button

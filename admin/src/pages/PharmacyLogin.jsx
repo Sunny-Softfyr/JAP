@@ -144,7 +144,7 @@ export default function PharmacyLogin() {
 
           <div className="mt-8 pt-6 border-t border-gray-100 text-center">
             <p className="text-[10px] text-gray-400 leading-relaxed uppercase tracking-tighter">
-              By accessing this system, you agree to follow the JAA information security policies. All login attempts are logged with IP addresses.
+              By accessing this system, you agree to follow the JAP information security policies. All login attempts are logged with IP addresses.
             </p>
           </div>
         </div>

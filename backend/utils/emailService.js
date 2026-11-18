@@ -66,8 +66,8 @@ export const sendMOUEmail = async (options) => {
           <p style="font-size: 18px; color: #248000; font-weight: bold; margin-bottom: 0;">Congratulations! / बधाई हो!</p>
           
           <p style="margin-top: 10px;">
-            We are pleased to inform you that you have <strong>PASSED</strong> in JAN AROGYA AYOJNA (JAA).<br/>
-            हमें आपको सूचित करते हुए खुशी हो रही है कि आपने जन आरोग्य परियोजना (JAA) में <strong>उत्तीर्ण (PASS)</strong> प्राप्त किया है।
+            We are pleased to inform you that you have <strong>PASSED</strong> in JAN AROGYA AYOJNA (JAP).<br/>
+            हमें आपको सूचित करते हुए खुशी हो रही है कि आपने जन आरोग्य परियोजना (JAP) में <strong>उत्तीर्ण (PASS)</strong> प्राप्त किया है।
           </p>
           
           <div style="background-color: #f9f9f9; border-top: 4px solid #248000; padding: 20px; margin: 25px 0; border-radius: 4px;">
@@ -113,7 +113,7 @@ export const sendMOUEmail = async (options) => {
           </p>
           
           <div style="text-align: center; margin: 35px 0;">
-            <a href="https://jssabhiyan.com" style="background-color: #248000; color: #ffffff; padding: 14px 30px; text-decoration: none; border-radius: 2px; font-weight: bold; display: inline-block; text-transform: uppercase; letter-spacing: 1px; font-size: 14px;">Dashboard Login / लॉगिन करें</a>
+            <a href="https://janarogyapariyojana.com/" style="background-color: #248000; color: #ffffff; padding: 14px 30px; text-decoration: none; border-radius: 2px; font-weight: bold; display: inline-block; text-transform: uppercase; letter-spacing: 1px; font-size: 14px;">Dashboard Login / लॉगिन करें</a>
           </div>
           
           <p style="font-size: 12px; color: #888; font-style: italic; border-top: 1px solid #eee; pt-10px; margin-top: 30px;">
@@ -123,13 +123,13 @@ export const sendMOUEmail = async (options) => {
         </div>
         
         <div style="background-color: #333; padding: 20px; text-align: center; font-size: 11px; color: #bbb;">
-          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAA). All Rights Reserved.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAP). All Rights Reserved.</p>
         </div>
       </div>
     `;
 
     const mailOptions = {
-      from: `"JAA Support" <${process.env.SMTP_USER}>`,
+      from: `"JAP Support" <${process.env.SMTP_USER}>`,
       to: to,
       subject: 'Congratulations! You have PASSED in JAN AROGYA PARIYOJNA',
       html: htmlContent,
@@ -185,14 +185,14 @@ export const sendExamAssignmentEmail = async (options) => {
           </div>
           <p>Please login to your dashboard to appear in the exam and submit it within the given time.</p>
           <div style="text-align: center; margin-top: 30px;">
-            <a href="https://jaaabhiyan.com" style="background: #248000; color: white; padding: 12px 25px; text-decoration: none; border-radius: 4px;">Login to Dashboard</a>
+            <a href="https://janarogyapariyojana.com/" style="background: #248000; color: white; padding: 12px 25px; text-decoration: none; border-radius: 4px;">Login to Dashboard</a>
           </div>
         </div>
       </div>
     `;
 
     const mailOptions = {
-      from: `"JAA Support" <${process.env.SMTP_USER}>`,
+      from: `"JAP Support" <${process.env.SMTP_USER}>`,
       to: to,
       subject: 'Exam Scheduled: JAN AROGYA PARIYOJNA',
       html: htmlContent,
@@ -280,7 +280,7 @@ export const sendMeetingInvitationEmail = async (options) => {
           </p>
           
           <div style="text-align: center; margin: 35px 0;">
-            <a href="https://jssabhiyan.com" style="background-color: #248000; color: #ffffff; padding: 14px 30px; text-decoration: none; border-radius: 2px; font-weight: bold; display: inline-block; text-transform: uppercase; letter-spacing: 1px; font-size: 14px;">Login to Dashboard / लॉगिन करें</a>
+            <a href="https://janarogyapariyojana.com/" style="background-color: #248000; color: #ffffff; padding: 14px 30px; text-decoration: none; border-radius: 2px; font-weight: bold; display: inline-block; text-transform: uppercase; letter-spacing: 1px; font-size: 14px;">Login to Dashboard / लॉगिन करें</a>
           </div>
           
           <p style="font-size: 12px; color: #888; font-style: italic; border-top: 1px solid #eee; pt-10px; margin-top: 30px;">
@@ -290,13 +290,13 @@ export const sendMeetingInvitationEmail = async (options) => {
         </div>
         
         <div style="background-color: #333; padding: 20px; text-align: center; font-size: 11px; color: #bbb;">
-          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAA). All Rights Reserved.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAP). All Rights Reserved.</p>
         </div>
       </div>
     `;
 
     const mailOptions = {
-      from: `"JAA Support" <${process.env.SMTP_USER}>`,
+      from: `"JAP Support" <${process.env.SMTP_USER}>`,
       to: to,
       subject: `Meeting Invitation: ${title}`,
       html: htmlContent,
@@ -379,7 +379,7 @@ export const sendMeetingReminderEmail = async (options) => {
           </p>
           
           <div style="text-align: center; margin: 35px 0;">
-            <a href="https://jssabhiyan.com" style="background-color: #248000; color: #ffffff; padding: 14px 30px; text-decoration: none; border-radius: 2px; font-weight: bold; display: inline-block; text-transform: uppercase; letter-spacing: 1px; font-size: 14px;">Join Meeting Now / अभी शामिल हों</a>
+            <a href="https://janarogyapariyojana.com/" style="background-color: #248000; color: #ffffff; padding: 14px 30px; text-decoration: none; border-radius: 2px; font-weight: bold; display: inline-block; text-transform: uppercase; letter-spacing: 1px; font-size: 14px;">Join Meeting Now / अभी शामिल हों</a>
           </div>
           
           <p style="font-size: 12px; color: #888; font-style: italic; border-top: 1px solid #eee; pt-10px; margin-top: 30px;">
@@ -389,13 +389,13 @@ export const sendMeetingReminderEmail = async (options) => {
         </div>
         
         <div style="background-color: #333; padding: 20px; text-align: center; font-size: 11px; color: #bbb;">
-          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAA). All Rights Reserved.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAP). All Rights Reserved.</p>
         </div>
       </div>
     `;
 
     const mailOptions = {
-      from: `"JAA Support" <${process.env.SMTP_USER}>`,
+      from: `"JAP Support" <${process.env.SMTP_USER}>`,
       to: to,
       subject: `Urgent Reminder: Meeting Started - ${title}`,
       html: htmlContent,

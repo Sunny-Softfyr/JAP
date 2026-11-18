@@ -53,7 +53,7 @@ const ApplicationSlip = ({
 
   const formData = applicationData || {};
   const applicationNumber = formData.applicationNumber || "";
-  const advtNo = jobPosting?.advtNo || jobPosting?.advtNo || "JAA/REQ/01/2025/P-III";
+  const advtNo = jobPosting?.advtNo || jobPosting?.advtNo || "JAP/REQ/01/2025/P-III";
   const postTitle = jobPosting?.postTitle?.en || jobPosting?.post?.en || "District Manager";
   const currentDate = formatDate(new Date());
 
@@ -228,7 +228,7 @@ const ApplicationSlip = ({
       {/* ── Footer URL ────────────────────────────────────────────────── */}
       <div style={styles.footer}>
         <span>
-          https://jssabhiyan.com/fill_application_print?oid={formData._id || formData.id || applicationNumber}
+          https://janarogyapariyojana.com//fill_application_print?oid={formData._id || formData.id || applicationNumber}
         </span>
         <span>1/1</span>
       </div>

@@ -394,7 +394,7 @@ const quickLinks = [
   { label: "View Jobs & Career", page: "/jobs" },
   { label: "View Our Services", page: "/services" },
   { label: "Our Privacy Policy", page: "/privacy-policy" },
-  { label: "Refund & Cancellation", page: "/refund" },
+  // { label: "Refund & Cancellation", page: "/refund" },
   { label: "Terms & Conditions", page: "/terms" },
 ];
 

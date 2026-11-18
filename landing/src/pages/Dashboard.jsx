@@ -8854,7 +8854,7 @@ export default function JSSAbhiyan() {
                 { label: "View Jobs & Career", page: "jobs" },
                 { label: "View Our Services", page: "services" },
                 { label: "Our Privacy Policy", page: "privacy" },
-                { label: "Refund & Cancellation", page: "refund" },
+                // { label: "Refund & Cancellation", page: "refund" },
                 { label: "Terms & Conditions", page: "terms" },
               ].map((l, i) => (
                 <li key={i}>

@@ -10233,7 +10233,7 @@ export default function JSSAbhiyan() {
                 { label: "View Jobs & Carrier", page: "jobs" },
                 { label: "View Our Services", page: "services" },
                 { label: "Our Privacy Policy", page: "home" },
-                { label: "Refund & Cancellation", page: "home" },
+                // { label: "Refund & Cancellation", page: "home" },
                 { label: "Terms & Condition", page: "home" },
               ].map((l, i) => (
                 <li key={i}>

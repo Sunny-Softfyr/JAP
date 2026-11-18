@@ -278,7 +278,7 @@ const quickLinks = [
   { label: "View Jobs & Carrier", page: "/jobs" },
   { label: "View Our Services", page: "/services" },
   { label: "Our Privacy Policy", page: "/" },
-  { label: "Refund & Cancellation", page: "/" },
+  // { label: "Refund & Cancellation", page: "/" },
   { label: "Terms & Condition", page: "/" },
 ];
 

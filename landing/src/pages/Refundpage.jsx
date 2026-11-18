@@ -61,7 +61,7 @@ export default function RefundPage({ onNavigate }) {
         <p className="refund-para">
           1.If the volenteer/fee payer/donor feels that he/she has made any
           error in the fees/donation amount/purpose or any other parameter,
-          please inform NIRMANBHARAT ASSISTANCE COUNCIL about such error within
+          please about such error within
           24 hours by ernail &amp; call. We will improve any such parameters you
           request whenever possible
         </p>
@@ -98,7 +98,7 @@ export default function RefundPage({ onNavigate }) {
             Helpline No.{idx + 1} : {phone}
           </p>
         ))}
-       
+
         {landingConfig?.contactUs?.emails?.map((email, idx) => (
           <p className="refund-contact-item" key={`email-${idx}`}>
             Email : {email}

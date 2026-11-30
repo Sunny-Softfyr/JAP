@@ -11,7 +11,8 @@ import {
 } from "../utils/validation.js";
 import { generateToken, extractToken } from "../utils/jwt.js";
 import { authenticate, authorize } from "../middleware/auth.js";
-import { sendOTP } from "../utils/smsService.js";
+// TEMP: OTP-TEST-MODE
+import { sendOTP, isOtpTestMode } from "../utils/smsService.js";
 import { isDBConnected } from "../config/database.js";
 import { calculateDistance } from "../utils/geo.js";
 
@@ -392,6 +393,18 @@ router.post(
           phone,
           role: "applicant",
           password: await bcrypt.hash(Math.random().toString(36), 10), // Random password
+        });
+      }
+
+      // TEMP: OTP-TEST-MODE
+      const isApplicantOrEmployee = user.role === "applicant" || user.role === "employee";
+      if (isOtpTestMode() && isApplicantOrEmployee) {
+        user.generateOTP("123456");
+        await user.save();
+
+        return res.json({
+          success: true,
+          message: "OTP sent successfully via Nimbus IT",
         });
       }
 

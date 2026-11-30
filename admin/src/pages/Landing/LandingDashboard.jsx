@@ -7760,7 +7760,8 @@ import cert14 from "../../assets/cer1.jpeg";
 import cert15 from "../../assets/cer10.jpeg";
 import cardImg1 from "../../assets/jss.jpeg";
 import AboutPage from "./Aboutpage";
-import MembershipPage from "./Membershippage";
+// TEMP-DISABLED: membership
+// import MembershipPage from "./Membershippage";
 import ServicesPage from "./Servicespage";
 import JobsPage from "./Jobspage";
 import NotificationsPage from "./Notificationspage";
@@ -7783,7 +7784,8 @@ const fallbackSlides = [
 const PATH_TO_PAGE = {
   "/": "home",
   "/about": "about",
-  "/membership": "membership",
+  // TEMP-DISABLED: membership
+  // "/membership": "membership",
   "/services": "services",
   "/jobs": "jobs",
   "/notifications": "notifications",
@@ -7795,7 +7797,8 @@ const PATH_TO_PAGE = {
 const PAGE_TO_PATH = {
   home: "/",
   about: "/about",
-  membership: "/membership",
+  // TEMP-DISABLED: membership
+  // membership: "/membership",
   services: "/services",
   jobs: "/jobs",
   notifications: "/notifications",
@@ -7807,7 +7810,8 @@ const PAGE_TO_PATH = {
 const navLinks = [
   { label: "HOME", page: "home" },
   { label: "ABOUT US", page: "about" },
-  { label: "MEMBERSHIPS & BENIFITS", page: "membership" },
+  // TEMP-DISABLED: membership
+  // { label: "MEMBERSHIPS & BENIFITS", page: "membership" },
   { label: "SERVICES", page: "services" },
   { label: "JOBS & CARRIERS", page: "jobs" },
   { label: "NOTIFICATIONS", page: "notifications" },
@@ -9491,7 +9495,9 @@ function HomePage({ onNavigate }) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
+            // TEMP-DISABLED: membership
+            // gridTemplateColumns: "repeat(4, 1fr)",
+            gridTemplateColumns: "repeat(3, 1fr)",
             gap: 10,
           }}
           className="cert-btn-grid"
@@ -9499,7 +9505,8 @@ function HomePage({ onNavigate }) {
           {[
             { label: "Enquiry", page: null },
             { label: "Broucher", page: null, pdf: brochurePDF },
-            { label: "Membership", page: "membership" },
+            // TEMP-DISABLED: membership
+            // { label: "Membership", page: "membership" },
             { label: "Services", page: "services" },
           ].map((btn, i) => (
             <button
@@ -9624,8 +9631,9 @@ export default function JSSAbhiyan() {
     switch (activePage) {
       case "about":
         return <AboutPage onNavigate={navigate} />;
-      case "membership":
-        return <MembershipPage />;
+      // TEMP-DISABLED: membership
+      // case "membership":
+      //   return <MembershipPage />;
       case "services":
         return <ServicesPage />;
       case "jobs":
@@ -10229,7 +10237,8 @@ export default function JSSAbhiyan() {
             >
               {[
                 { label: "About Us", page: "about" },
-                { label: "MemberShip & Benifits", page: "membership" },
+                // TEMP-DISABLED: membership
+                // { label: "MemberShip & Benifits", page: "membership" },
                 { label: "View Jobs & Carrier", page: "jobs" },
                 { label: "View Our Services", page: "services" },
                 { label: "Our Privacy Policy", page: "home" },

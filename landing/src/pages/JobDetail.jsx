@@ -331,7 +331,8 @@ const navLinks = [
   { label: "HOME", page: "/" },
   { label: "ABOUT US", page: "/about" },
   { label: "COMMUNITY UPDATES", page: "/feeds" },
-  { label: "MEMBERSHIP & BENEFITS", page: "/membership" },
+  // TEMP-DISABLED: membership
+  // { label: "MEMBERSHIP & BENEFITS", page: "/membership" },
   { label: "OUR SERVICES", page: "/services" },
   { label: "CAREERS", page: "/jobs" },
   { label: "NEWS & NOTICES", page: "/notifications" },
@@ -354,7 +355,7 @@ const socialLinks = [
   },
   {
     bg: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%)",
-    url: "https://www.instagram.com/jssabhiyan8/?hl=en",
+    url: "https://www.instagram.com/",
     content: (
       <svg
         viewBox="0 0 24 24"
@@ -390,7 +391,8 @@ const socialLinks = [
 
 const quickLinks = [
   { label: "About Us", page: "/about" },
-  { label: "Membership & Benefits", page: "/membership" },
+  // TEMP-DISABLED: membership
+  // { label: "Membership & Benefits", page: "/membership" },
   { label: "View Jobs & Career", page: "/jobs" },
   { label: "View Our Services", page: "/services" },
   { label: "Our Privacy Policy", page: "/privacy-policy" },
@@ -905,7 +907,7 @@ function SharedLayout({ children, navigate }) {
             }}
           >
             <a
-              href={`${import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://account.jssabhiyan.com/login")}?role=applicant`}
+              href={`${import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
               className="corporate-login-btn"
               style={{
                 background: "#077000",
@@ -1074,7 +1076,7 @@ function SharedLayout({ children, navigate }) {
             }}
           >
             <a
-              href={`${import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://account.jssabhiyan.com/login")}?role=applicant`}
+              href={`${import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
               className="corporate-login-btn-mobile"
               style={{
                 background: "#077000",
@@ -1780,6 +1782,57 @@ function FormFields({
   signaturePreview,
   validationErrors,
 }) {
+  const [pincodePreview, setPincodePreview] = useState({
+    status: "idle", // "idle" | "loading" | "success" | "not_found"
+    district: "",
+    block: "",
+    panchayat: "",
+  });
+
+  useEffect(() => {
+    const cleanPin = String(formData.pincode || "").replace(/\D/g, "");
+    if (cleanPin.length !== 6) {
+      setPincodePreview({ status: "idle", district: "", block: "", panchayat: "" });
+      return;
+    }
+
+    const controller = new AbortController();
+    setPincodePreview({ status: "loading", district: "", block: "", panchayat: "" });
+
+    fetch(`https://api.postalpincode.in/pincode/${cleanPin}`, {
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("PIN lookup failed");
+        return res.json();
+      })
+      .then((data) => {
+        const entry = Array.isArray(data) ? data[0] : null;
+        if (
+          entry?.Status === "Success" &&
+          Array.isArray(entry.PostOffice) &&
+          entry.PostOffice.length > 0
+        ) {
+          const po = entry.PostOffice[0];
+          const district = po.District && po.District !== "NA" ? po.District : "";
+          const block = po.Block && po.Block !== "NA" ? po.Block : "";
+          const panchayat = po.Panchayat && po.Panchayat !== "NA" ? po.Panchayat : "";
+          if (!district && !block && !panchayat) {
+            setPincodePreview({ status: "not_found", district: "", block: "", panchayat: "" });
+          } else {
+            setPincodePreview({ status: "success", district, block, panchayat });
+          }
+        } else {
+          setPincodePreview({ status: "not_found", district: "", block: "", panchayat: "" });
+        }
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setPincodePreview({ status: "not_found", district: "", block: "", panchayat: "" });
+      });
+
+    return () => controller.abort();
+  }, [formData.pincode]);
   const iStyle = {
     width: "100%",
     height: 42,
@@ -1992,48 +2045,6 @@ function FormFields({
               )}
             </div>
           </div>
-
-          <div className="jobs-grid-2">
-            <div>
-              <label style={lStyle}>Aadhar Number / आधार संख्या :</label>
-              <input
-                name="aadhar"
-                value={formData.aadhar}
-                onChange={handleInputChange}
-                maxLength={12}
-                placeholder="12-digit Aadhaar number"
-                style={{
-                  ...iStyle,
-                  borderColor: validationErrors.aadhar ? "#dc2626" : "#d1d5db",
-                }}
-              />
-              {validationErrors.aadhar && (
-                <div style={{ color: "#dc2626", fontSize: 12, marginTop: 4 }}>
-                  {validationErrors.aadhar}
-                </div>
-              )}
-            </div>
-            <div>
-              <label style={lStyle}>PAN Number / पैन संख्या :</label>
-              <input
-                name="pan"
-                value={formData.pan}
-                onChange={handleInputChange}
-                maxLength={10}
-                placeholder="10-digit PAN (e.g. ABCDE1234F)"
-                style={{
-                  textTransform: "uppercase",
-                  ...iStyle,
-                  borderColor: validationErrors.pan ? "#dc2626" : "#d1d5db",
-                }}
-              />
-              {validationErrors.pan && (
-                <div style={{ color: "#dc2626", fontSize: 12, marginTop: 4 }}>
-                  {validationErrors.pan}
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       </div>
 
@@ -2083,6 +2094,40 @@ function FormFields({
               </div>
             )}
           </div>
+        </div>
+        <div
+          style={{
+            marginTop: 12,
+            padding: "9px 12px",
+            background: "#eff6ff",
+            border: "1px solid #bfdbfe",
+            borderRadius: 6,
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 8,
+            fontSize: 12,
+            lineHeight: 1.45,
+            color: "#334155",
+          }}
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#2563eb"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ flexShrink: 0, marginTop: 2 }}
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span>
+            Please provide a correct and active mobile number and email address. All further communication and processes regarding your application will be conducted through the contact details provided.
+          </span>
         </div>
       </div>
 
@@ -2135,46 +2180,6 @@ function FormFields({
               )}
             </div>
             <div>
-              <label style={lStyle}>District / जिला :</label>
-              <input
-                name="district"
-                value={formData.district}
-                onChange={handleInputChange}
-                placeholder="District name"
-                style={{
-                  ...iStyle,
-                  borderColor: validationErrors.district ? "#dc2626" : "#d1d5db",
-                }}
-              />
-              {validationErrors.district && (
-                <div style={{ color: "#dc2626", fontSize: 12, marginTop: 4 }}>
-                  {validationErrors.district}
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="jobs-grid-3">
-            <div>
-              <label style={lStyle}>Block / ब्लॉक :</label>
-              <input
-                name="block"
-                value={formData.block}
-                onChange={handleInputChange}
-                placeholder="Block / प्रखंड"
-                style={iStyle}
-              />
-            </div>
-            <div>
-              <label style={lStyle}>Panchayat / पंचायत :</label>
-              <input
-                name="panchayat"
-                value={formData.panchayat}
-                onChange={handleInputChange}
-                placeholder="Gram Panchayat"
-                style={iStyle}
-              />
-            </div>
-            <div>
               <label style={lStyle}>PIN Code / पिन कोड :</label>
               <input
                 name="pincode"
@@ -2192,6 +2197,54 @@ function FormFields({
                   {validationErrors.pincode}
                 </div>
               )}
+              {pincodePreview.status === "success" && (
+                <div
+                  style={{
+                    marginTop: 8,
+                    padding: "8px 12px",
+                    background: "#f8fafc",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: 6,
+                    fontSize: 12,
+                    color: "#334155",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "4px 14px",
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {pincodePreview.district && (
+                    <span>
+                      <strong style={{ color: "#0f172a" }}>District:</strong> {pincodePreview.district}
+                    </span>
+                  )}
+                  {pincodePreview.block && (
+                    <span>
+                      <strong style={{ color: "#0f172a" }}>Block:</strong> {pincodePreview.block}
+                    </span>
+                  )}
+                  {pincodePreview.panchayat && (
+                    <span>
+                      <strong style={{ color: "#0f172a" }}>Panchayat:</strong> {pincodePreview.panchayat}
+                    </span>
+                  )}
+                </div>
+              )}
+              {pincodePreview.status === "not_found" && (
+                <div
+                  style={{
+                    marginTop: 8,
+                    padding: "6px 10px",
+                    background: "#f8fafc",
+                    border: "1px solid #e2e8f0",
+                    borderRadius: 6,
+                    fontSize: 12,
+                    color: "#64748b",
+                  }}
+                >
+                  Location details not found for this PIN Code.
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -2205,8 +2258,8 @@ function FormFields({
         </div>
         <div className="jobs-grid-2">
           <div style={{
-            background: "#f8fafc",
-            border: "1px dashed #cbd5e1",
+            background: validationErrors.photo ? "#fef2f2" : "#f8fafc",
+            border: `1px dashed ${validationErrors.photo ? "#dc2626" : "#cbd5e1"}`,
             borderRadius: 8,
             padding: 16,
           }}>
@@ -2248,8 +2301,8 @@ function FormFields({
             </p>
           </div>
           <div style={{
-            background: "#f8fafc",
-            border: "1px dashed #cbd5e1",
+            background: validationErrors.signature ? "#fef2f2" : "#f8fafc",
+            border: `1px dashed ${validationErrors.signature ? "#dc2626" : "#cbd5e1"}`,
             borderRadius: 8,
             padding: 16,
           }}>
@@ -2986,10 +3039,23 @@ export default function JobDetail() {
     else setFeeAmount(0);
   }, [formData.gender, formData.category, id]);
 
+  const parseLocalDate = (dateStr) => {
+    if (!dateStr) return null;
+    const parts = String(dateStr).split("-");
+    if (parts.length === 3) {
+      const [y, m, d] = parts.map(Number);
+      if (y && m && d) return new Date(y, m - 1, d);
+    }
+    const parsed = new Date(dateStr);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
+
   useEffect(() => {
     if (formData.dob && job?.ageLimit?.en) {
-      const dob = new Date(formData.dob);
-      const ageAsOn = job.ageAsOn ? new Date(job.ageAsOn) : new Date();
+      const dob = parseLocalDate(formData.dob);
+      if (!dob) return;
+      const parsedAgeAsOn = job.ageAsOn ? parseLocalDate(job.ageAsOn) : null;
+      const ageAsOn = parsedAgeAsOn || new Date();
       const age = ageAsOn.getFullYear() - dob.getFullYear();
       const monthDiff = ageAsOn.getMonth() - dob.getMonth();
       const dayDiff = ageAsOn.getDate() - dob.getDate();
@@ -2998,9 +3064,10 @@ export default function JobDetail() {
       const ageLimitText = job.ageLimit.en;
       const maxAgeMatch = ageLimitText.match(/(\d+)/g);
       if (maxAgeMatch && maxAgeMatch.length > 0) {
-        const maxAge = Math.max(...maxAgeMatch.map(Number));
-        const minAge =
-          maxAgeMatch.length > 1 ? Math.min(...maxAgeMatch.map(Number)) : 18;
+        const nums = maxAgeMatch.map(Number).filter((n) => n >= 14 && n <= 100);
+        if (nums.length === 0) return;
+        const maxAge = Math.max(...nums);
+        const minAge = nums.length > 1 ? Math.min(...nums) : 18;
         if (actualAge < minAge) {
           setValidationErrors((prev) => ({
             ...prev,
@@ -3011,8 +3078,9 @@ export default function JobDetail() {
             ...prev,
             dob: `Age must not exceed ${maxAge} years. Your age is ${actualAge} years.`,
           }));
-        } else if (validationErrors.dob) {
+        } else {
           setValidationErrors((prev) => {
+            if (!prev.dob) return prev;
             const u = { ...prev };
             delete u.dob;
             return u;
@@ -3271,8 +3339,12 @@ export default function JobDetail() {
         return u;
       });
     let processedValue = value;
-    if (name === "mobile")
-      processedValue = value.replace(/\D/g, "").substring(0, 10);
+    if (name === "mobile") {
+      let digits = value.replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+      else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+      processedValue = digits.substring(0, 10);
+    }
     if (name === "aadhar")
       processedValue = value.replace(/\D/g, "").substring(0, 12);
     if (name === "pincode")
@@ -3375,22 +3447,24 @@ export default function JobDetail() {
         delete u[type];
         return u;
       });
+    const reader = new FileReader();
+    if (type === "photo") {
+      setPhoto(file);
+      reader.onloadend = () => setPhotoPreview(reader.result);
+    } else {
+      setSignature(file);
+      reader.onloadend = () => setSignaturePreview(reader.result);
+    }
+    reader.readAsDataURL(file);
+
     let processedFile = file;
     try {
       processedFile = await compressImageToTargetSize(file);
+      if (type === "photo") setPhoto(processedFile);
+      else setSignature(processedFile);
     } catch (error) {
       console.error("Image compression failed:", error);
     }
-
-    const reader = new FileReader();
-    if (type === "photo") {
-      setPhoto(processedFile);
-      reader.onloadend = () => setPhotoPreview(reader.result);
-    } else {
-      setSignature(processedFile);
-      reader.onloadend = () => setSignaturePreview(reader.result);
-    }
-    reader.readAsDataURL(processedFile);
   };
 
   const isRetriableNetworkError = (error) => {
@@ -3470,10 +3544,35 @@ export default function JobDetail() {
     return uploadData.data.url;
   };
 
+  const FIELD_LABELS = {
+    candidateName: "Candidate's Full Name",
+    fatherName: "Father's Name",
+    motherName: "Mother's Name",
+    dob: "Date of Birth",
+    gender: "Gender",
+    nationality: "Nationality",
+    category: "Category",
+    mobile: "Mobile Number",
+    email: "Email Address",
+    address: "Permanent Address",
+    state: "State",
+    pincode: "PIN Code",
+    photo: "Photograph",
+    signature: "Signature",
+    higherEducation: "Higher Education",
+    board: "Board / University",
+    marks: "Marks Obtained",
+    markPercentage: "Percentage (%)",
+    agreed1: "Terms & Conditions",
+    agreed2: "Declaration",
+  };
+
   const validateAge = () => {
-    if (!formData.dob || !job.ageLimit?.en) return null;
-    const dob = new Date(formData.dob);
-    const ageAsOn = job.ageAsOn ? new Date(job.ageAsOn) : new Date();
+    if (!formData.dob || !job?.ageLimit?.en) return null;
+    const dob = parseLocalDate(formData.dob);
+    if (!dob) return "Please enter a valid date of birth";
+    const parsedAgeAsOn = job.ageAsOn ? parseLocalDate(job.ageAsOn) : null;
+    const ageAsOn = parsedAgeAsOn || new Date();
     const age = ageAsOn.getFullYear() - dob.getFullYear();
     const monthDiff = ageAsOn.getMonth() - dob.getMonth();
     const dayDiff = ageAsOn.getDate() - dob.getDate();
@@ -3481,9 +3580,10 @@ export default function JobDetail() {
       monthDiff < 0 || (monthDiff === 0 && dayDiff < 0) ? age - 1 : age;
     const maxAgeMatch = job.ageLimit.en.match(/(\d+)/g);
     if (!maxAgeMatch || maxAgeMatch.length === 0) return null;
-    const maxAge = Math.max(...maxAgeMatch.map(Number));
-    const minAge =
-      maxAgeMatch.length > 1 ? Math.min(...maxAgeMatch.map(Number)) : 18;
+    const nums = maxAgeMatch.map(Number).filter((n) => n >= 14 && n <= 100);
+    if (nums.length === 0) return null;
+    const maxAge = Math.max(...nums);
+    const minAge = nums.length > 1 ? Math.min(...nums) : 18;
     if (actualAge < minAge)
       return `Age must be at least ${minAge} years. Your age is ${actualAge} years.`;
     if (actualAge > maxAge)
@@ -3503,15 +3603,6 @@ export default function JobDetail() {
     if (!formData.gender) errors.gender = "Gender is required";
     if (!formData.nationality) errors.nationality = "Nationality is required";
     if (!formData.category) errors.category = "Category is required";
-    if (!formData.address?.trim()) errors.address = "Address is required";
-    if (!formData.state) errors.state = "State is required";
-    if (!formData.district?.trim()) errors.district = "District is required";
-    if (!formData.higherEducation?.trim())
-      errors.higherEducation = "Higher education is required";
-    if (!formData.board?.trim()) errors.board = "Board/University is required";
-    if (!formData.marks?.trim()) errors.marks = "Marks are required";
-    if (!formData.markPercentage?.trim())
-      errors.markPercentage = "Percentage is required";
     if (!formData.mobile) {
       errors.mobile = "Mobile number is required";
     } else {
@@ -3521,38 +3612,75 @@ export default function JobDetail() {
       else if (!/^[6-9]/.test(m))
         errors.mobile = "Mobile number must start with 6, 7, 8, or 9";
     }
-    if (!formData.email) {
+    const trimmedEmail = (formData.email || "").trim();
+    if (!trimmedEmail) {
       errors.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail))
       errors.email = "Please enter a valid email address";
-    if (!formData.aadhar) {
-      errors.aadhar = "Aadhar number is required";
-    } else if (formData.aadhar.replace(/\D/g, "").length !== 12)
-      errors.aadhar = "Aadhar number must be exactly 12 digits";
-    if (!formData.pan) {
-      errors.pan = "PAN number is required";
-    } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.pan.toUpperCase()))
-      errors.pan = "PAN must be in format: ABCDE1234F";
+    if (!formData.address?.trim()) errors.address = "Address is required";
+    if (!formData.state) errors.state = "State is required";
     if (!formData.pincode) {
       errors.pincode = "Pin code is required";
     } else if (formData.pincode.replace(/\D/g, "").length !== 6)
       errors.pincode = "Pin code must be exactly 6 digits";
+    if (!photo) errors.photo = "Photo is required";
+    if (!signature) errors.signature = "Signature is required";
+    if (!formData.higherEducation?.trim())
+      errors.higherEducation = "Higher education is required";
+    if (!formData.board?.trim()) errors.board = "Board/University is required";
+    if (!formData.marks?.trim()) errors.marks = "Marks are required";
+    if (!String(formData.markPercentage ?? "").trim()) {
+      errors.markPercentage = "Percentage is required";
+    } else {
+      const pct = Number(formData.markPercentage);
+      if (Number.isNaN(pct) || pct < 0 || pct > 100) {
+        errors.markPercentage = "Percentage must be between 0 and 100";
+      }
+    }
     if (formData.dob) {
       const ageError = validateAge();
       if (ageError) errors.dob = ageError;
     }
-    if (!photo) errors.photo = "Photo is required";
-    if (!signature) errors.signature = "Signature is required";
     if (!agreed1) errors.agreed1 = "Please accept the terms and conditions";
     if (!agreed2) errors.agreed2 = "Please accept the declaration";
     setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
+    return errors;
+  };
+
+  const scrollToAndFocusFirstError = (errors) => {
+    const firstKey = Object.keys(errors)[0];
+    if (!firstKey) return;
+    requestAnimationFrame(() => {
+      const root = pageRootRef.current || document;
+      const el =
+        root.querySelector(`[name="${firstKey}"]`) ||
+        root.querySelector(`[data-field="${firstKey}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (typeof el.focus === "function") {
+          setTimeout(() => {
+            try {
+              el.focus({ preventScroll: true });
+            } catch {
+              el.focus();
+            }
+          }, 250);
+        }
+      }
+    });
   };
 
   const handleReview = () => {
-    if (!validateAllFields()) {
-      alert("Please fill all required fields correctly before submitting.");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    const errors = validateAllFields();
+    const errorKeys = Object.keys(errors);
+    if (errorKeys.length > 0) {
+      const summaryLines = errorKeys.map(
+        (key) => `• ${FIELD_LABELS[key] || key}: ${errors[key]}`,
+      );
+      alert(
+        `Please fix the following required fields before submitting:\n\n${summaryLines.join("\n")}`,
+      );
+      scrollToAndFocusFirstError(errors);
       return;
     }
     setFormStep("review");
@@ -3574,7 +3702,6 @@ export default function JobDetail() {
       const normalizedMobile = formData.mobile.replace(/\D/g, "");
       if (normalizedMobile.length !== 10)
         throw new Error("Mobile number must be exactly 10 digits");
-      if (!formData.district?.trim()) throw new Error("District is required");
       if (!formData.higherEducation?.trim())
         throw new Error("Higher education is required");
 
@@ -3589,6 +3716,7 @@ export default function JobDetail() {
       const refId = new URLSearchParams(window.location.search).get("ref");
       const requestBody = {
         ...formData,
+        email: (formData.email || "").trim(),
         mobile: normalizedMobile,
         jobPostingId: id,
         photo: photoUrl,
@@ -3700,7 +3828,7 @@ export default function JobDetail() {
         key: keyId,
         amount: amount,
         currency: "INR",
-        name: "JSSA Application Fee",
+        name: "JAP Application Fee",
         description: `Application Fee - \u20B9${amountInRupees}`,
         order_id: orderId,
         handler: async (response) => {
@@ -4611,7 +4739,14 @@ export default function JobDetail() {
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                <div>
+                <div
+                  style={{
+                    padding: validationErrors.agreed1 ? "8px 10px" : "0",
+                    borderRadius: 6,
+                    background: validationErrors.agreed1 ? "#fef2f2" : "transparent",
+                    border: validationErrors.agreed1 ? "1px solid #fecaca" : "1px solid transparent",
+                  }}
+                >
                   <label
                     style={{
                       display: "flex",
@@ -4624,6 +4759,7 @@ export default function JobDetail() {
                     }}
                   >
                     <input
+                      name="agreed1"
                       type="checkbox"
                       checked={agreed1}
                       onChange={(e) => {
@@ -4666,7 +4802,14 @@ export default function JobDetail() {
                   )}
                 </div>
 
-                <div>
+                <div
+                  style={{
+                    padding: validationErrors.agreed2 ? "8px 10px" : "0",
+                    borderRadius: 6,
+                    background: validationErrors.agreed2 ? "#fef2f2" : "transparent",
+                    border: validationErrors.agreed2 ? "1px solid #fecaca" : "1px solid transparent",
+                  }}
+                >
                   <label
                     style={{
                       display: "flex",
@@ -4679,6 +4822,7 @@ export default function JobDetail() {
                     }}
                   >
                     <input
+                      name="agreed2"
                       type="checkbox"
                       checked={agreed2}
                       onChange={(e) => {
@@ -4722,6 +4866,33 @@ export default function JobDetail() {
                 </div>
               </div>
             </div>
+
+            {/* ── VALIDATION ERROR SUMMARY BANNER ── */}
+            {Object.keys(validationErrors).length > 0 && (
+              <div
+                role="alert"
+                style={{
+                  background: "#fef2f2",
+                  border: "1px solid #fca5a5",
+                  borderRadius: 8,
+                  padding: "12px 16px",
+                  marginTop: 16,
+                  color: "#991b1b",
+                  fontSize: 13,
+                }}
+              >
+                <div style={{ fontWeight: 700, marginBottom: 6 }}>
+                  Please fix the following required fields before continuing:
+                </div>
+                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
+                  {Object.entries(validationErrors).map(([key, msg]) => (
+                    <li key={key}>
+                      <strong>{FIELD_LABELS[key] || key}:</strong> {msg}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* ── CENTERED SUBMIT BUTTON ── */}
             <div style={{ textAlign: "center", marginTop: 28, marginBottom: 20 }}>
@@ -5044,14 +5215,6 @@ export default function JobDetail() {
                     <span>{formData.category?.toUpperCase() || ""}</span>
                   </div>
                   <div>
-                    <strong style={{ color: "#333" }}>Aadhar Number:</strong>{" "}
-                    <span>{formData.aadhar || ""}</span>
-                  </div>
-                  <div>
-                    <strong style={{ color: "#333" }}>PAN Number:</strong>{" "}
-                    <span>{formData.pan?.toUpperCase() || ""}</span>
-                  </div>
-                  <div>
                     <strong style={{ color: "#333" }}>Mobile Number:</strong>{" "}
                     <span>{formData.mobile || ""}</span>
                   </div>
@@ -5069,22 +5232,6 @@ export default function JobDetail() {
                     <strong style={{ color: "#333" }}>State:</strong>{" "}
                     <span>{formData.state || ""}</span>
                   </div>
-                  <div>
-                    <strong style={{ color: "#333" }}>District:</strong>{" "}
-                    <span>{formData.district || ""}</span>
-                  </div>
-                  {formData.block && (
-                    <div>
-                      <strong style={{ color: "#333" }}>Block:</strong>{" "}
-                      <span>{formData.block}</span>
-                    </div>
-                  )}
-                  {formData.panchayat && (
-                    <div>
-                      <strong style={{ color: "#333" }}>Panchayat:</strong>{" "}
-                      <span>{formData.panchayat}</span>
-                    </div>
-                  )}
                   <div>
                     <strong style={{ color: "#333" }}>Pin Code:</strong>{" "}
                     <span>{formData.pincode || ""}</span>
@@ -5355,7 +5502,7 @@ export default function JobDetail() {
               }}
             >
               <div style={{ wordBreak: "break-all" }}>
-                https://jssabhiyan.com/fill_application_print?oid=
+                https://janarogyapariyojna.com/fill_application_print?oid=
                 {submittedApplication._id || submittedApplication.id}
               </div>
               <div>1/1</div>

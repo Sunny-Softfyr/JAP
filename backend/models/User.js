@@ -115,8 +115,9 @@ userSchema.pre("save", function (next) {
 });
 
 // Generate and set OTP
-userSchema.methods.generateOTP = function () {
-  const otpCode = Math.floor(100000 + Math.random() * 900000).toString(); // 6 digit OTP
+// TEMP: OTP-TEST-MODE
+userSchema.methods.generateOTP = function (customOtp = null) {
+  const otpCode = customOtp || Math.floor(100000 + Math.random() * 900000).toString(); // 6 digit OTP
   this.otp = otpCode;
   this.otpExpiry = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
   return otpCode;

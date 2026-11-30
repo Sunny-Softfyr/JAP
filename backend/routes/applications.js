@@ -41,7 +41,7 @@ router.post(
       .matches(/^\d{10}$/)
       .withMessage("Mobile must be exactly 10 digits"),
     body("email").optional().isEmail().withMessage("Invalid email format"),
-    body("district").notEmpty().withMessage("District is required"),
+    body("district").optional().trim(),
     body("higherEducation")
       .notEmpty()
       .withMessage("Higher education is required"),

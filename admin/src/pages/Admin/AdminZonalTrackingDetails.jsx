@@ -18,7 +18,7 @@ import { toast } from "react-hot-toast";
 
 const Avatar = ({ src, alt, size = 16 }) => {
   const [error, setError] = useState(false);
-  
+
   if (!src || error) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-[#f0f9eb] text-[#3AB000] font-black text-xl uppercase">
@@ -28,7 +28,7 @@ const Avatar = ({ src, alt, size = 16 }) => {
   }
 
   return (
-    <img 
+    <img
       src={src}
       alt={alt}
       onError={() => setError(true)}
@@ -40,16 +40,16 @@ const Avatar = ({ src, alt, size = 16 }) => {
 const HeaderDistrictCell = ({ districtsString }) => {
   const [showModal, setShowModal] = useState(false);
   const maxLength = 100;
-  
+
   if (!districtsString || districtsString.length <= maxLength) {
     return <span className="text-gray-900">{districtsString || "N/A"}</span>;
   }
-  
+
   return (
     <>
       <span className="text-gray-900 inline">
         {districtsString.substring(0, maxLength)}...
-        <button 
+        <button
           onClick={() => setShowModal(true)}
           className="ml-2 text-[9px] font-black text-[#3AB000] hover:underline uppercase tracking-wider"
         >
@@ -77,7 +77,7 @@ const HeaderDistrictCell = ({ districtsString }) => {
               </ul>
             </div>
             <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end shrink-0">
-              <button 
+              <button
                 onClick={() => setShowModal(false)}
                 className="px-6 py-2 bg-black text-white text-[10px] font-black uppercase tracking-wider hover:bg-gray-800 transition-colors"
               >
@@ -94,7 +94,7 @@ const HeaderDistrictCell = ({ districtsString }) => {
 const AdminZonalTrackingDetails = () => {
   const { zcId } = useParams();
   const navigate = useNavigate();
-  
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -165,9 +165,9 @@ const AdminZonalTrackingDetails = () => {
     <DashboardLayout>
       <div className="min-h-screen bg-gray-50/30 p-0 md:ml-6 px-2 md:px-6 pb-10">
         <div className="pt-4 md:pt-6">
-          
+
           {/* Back Button */}
-          <button 
+          <button
             onClick={() => navigate("/admin/zonal-tracking")}
             className="flex items-center gap-2 text-[10px] font-black text-gray-500 hover:text-black uppercase tracking-widest mb-4 transition-colors"
           >
@@ -178,8 +178,8 @@ const AdminZonalTrackingDetails = () => {
           <div className="bg-white border border-gray-200 p-6 rounded-none shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-6">
             <div className="flex items-start md:items-center gap-5 w-full">
               <div className="w-20 h-20 bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-400 rounded-none shrink-0 overflow-hidden">
-                <Avatar 
-                  src={zcDetails.photo ? (zcDetails.photo.startsWith('http') ? zcDetails.photo : `${import.meta.env.VITE_API_URL?.replace('/api', '') || (import.meta.env.DEV ? 'http://localhost:3005' : 'https://api.jssabhiyan.com')}${zcDetails.photo}`) : null}
+                <Avatar
+                  src={zcDetails.photo ? (zcDetails.photo.startsWith('http') ? zcDetails.photo : `${import.meta.env.VITE_API_URL?.replace('/api', '') || (import.meta.env.DEV ? 'http://localhost:3005' : 'https://api.janarogyapariyojana.com')}${zcDetails.photo}`) : null}
                   alt={zcDetails.name}
                   size={32}
                 />
@@ -191,7 +191,7 @@ const AdminZonalTrackingDetails = () => {
                   </span>
                   <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight uppercase leading-none">{zcDetails.name}</h1>
                 </div>
-                
+
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3">
                   <div className="flex items-center gap-2">
                     <User size={14} className="text-gray-400" />
@@ -200,7 +200,7 @@ const AdminZonalTrackingDetails = () => {
                       <p className="text-[11px] font-bold text-gray-800">{zcDetails.userId.slice(-6).toUpperCase()}</p>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center gap-2">
                     <Phone size={14} className="text-gray-400" />
                     <div>
@@ -208,7 +208,7 @@ const AdminZonalTrackingDetails = () => {
                       <p className="text-[11px] font-bold text-gray-800">{zcDetails.phone || "—"}</p>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-start gap-2 max-w-2xl">
                     <MapPin size={14} className="text-gray-400 mt-0.5" />
                     <div>
@@ -245,7 +245,7 @@ const AdminZonalTrackingDetails = () => {
                 </div>
               </div>
               <div className="w-full h-2 bg-gray-100 relative mt-2">
-                <div 
+                <div
                   className={`h-full ${getProgressBarColor(zcMatrix.percentage)} transition-all duration-1000`}
                   style={{ width: `${zcMatrix.percentage}%` }}
                 />
@@ -273,7 +273,7 @@ const AdminZonalTrackingDetails = () => {
                 </div>
               </div>
               <div className="w-full h-2 bg-gray-100 relative mt-2">
-                <div 
+                <div
                   className={`h-full ${getProgressBarColor(overallMatrix.percentage)} transition-all duration-1000`}
                   style={{ width: `${overallMatrix.percentage}%` }}
                 />
@@ -353,7 +353,7 @@ const AdminZonalTrackingDetails = () => {
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-none bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-400 shrink-0 overflow-hidden">
                               {emp.profilePicture ? (
-                                <img src={`${import.meta.env.VITE_API_URL?.replace('/api', '') || (import.meta.env.DEV ? 'http://localhost:3005' : 'https://api.jssabhiyan.com')}${emp.profilePicture}`} alt={emp.name} className="w-full h-full object-cover" />
+                                <img src={`${import.meta.env.VITE_API_URL?.replace('/api', '') || (import.meta.env.DEV ? 'http://localhost:3005' : 'https://api.janarogyapariyojana.com')}${emp.profilePicture}`} alt={emp.name} className="w-full h-full object-cover" />
                               ) : (
                                 <User size={20} />
                               )}
@@ -393,9 +393,9 @@ const AdminZonalTrackingDetails = () => {
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             <div className="w-full h-2 bg-gray-100 overflow-hidden flex-1 relative">
-                              <div 
-                                className={`h-full ${getProgressBarColor(emp.percentage)} transition-all duration-1000`} 
-                                style={{ width: `${emp.percentage}%` }} 
+                              <div
+                                className={`h-full ${getProgressBarColor(emp.percentage)} transition-all duration-1000`}
+                                style={{ width: `${emp.percentage}%` }}
                               />
                             </div>
                             <span className={`text-[10px] font-black w-8 text-right ${getTextColor(emp.percentage)}`}>
@@ -404,19 +404,19 @@ const AdminZonalTrackingDetails = () => {
                           </div>
                         </td>
                         <td className="p-4 text-center">
-                           {emp.percentage >= 75 ? (
-                             <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-[#3AB000] bg-green-50 px-2 py-1 border border-green-100">
-                               <TrendingUp size={10} /> On Track
-                             </span>
-                           ) : emp.percentage >= 40 ? (
-                             <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-amber-600 bg-amber-50 px-2 py-1 border border-amber-100">
-                               <AlertCircle size={10} /> Needs Push
-                             </span>
-                           ) : (
-                             <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-red-600 bg-red-50 px-2 py-1 border border-red-100">
-                               <AlertCircle size={10} /> Critical
-                             </span>
-                           )}
+                          {emp.percentage >= 75 ? (
+                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-[#3AB000] bg-green-50 px-2 py-1 border border-green-100">
+                              <TrendingUp size={10} /> On Track
+                            </span>
+                          ) : emp.percentage >= 40 ? (
+                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-amber-600 bg-amber-50 px-2 py-1 border border-amber-100">
+                              <AlertCircle size={10} /> Needs Push
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-red-600 bg-red-50 px-2 py-1 border border-red-100">
+                              <AlertCircle size={10} /> Critical
+                            </span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -424,7 +424,7 @@ const AdminZonalTrackingDetails = () => {
                 </table>
               </div>
             )}
-            
+
             {data.pagination && data.pagination.pages > 1 && (
               <div className="flex items-center justify-between mt-6 px-4 pb-4">
                 <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
@@ -438,22 +438,22 @@ const AdminZonalTrackingDetails = () => {
                   >
                     PREV
                   </button>
-                  
+
                   {(() => {
                     const total = data.pagination.pages;
                     const current = data.pagination.page;
                     const delta = 1;
                     const range = [];
-                    
+
                     for (let i = Math.max(2, current - delta); i <= Math.min(total - 1, current + delta); i++) {
                       range.push(i);
                     }
                     if (current - delta > 2) range.unshift("...");
                     if (current + delta < total - 1) range.push("...");
-                    
+
                     range.unshift(1);
                     if (total !== 1) range.push(total);
-                    
+
                     return range.map((pageNum, idx) => (
                       pageNum === "..." ? (
                         <span key={`dots-${idx}`} className="px-2 py-1.5 text-xs font-bold text-gray-400">...</span>
@@ -461,11 +461,10 @@ const AdminZonalTrackingDetails = () => {
                         <button
                           key={pageNum}
                           onClick={() => setPage(pageNum)}
-                          className={`px-3 py-1.5 border text-xs font-bold ${
-                            current === pageNum 
-                              ? "bg-[#3AB000] text-white border-[#3AB000]" 
+                          className={`px-3 py-1.5 border text-xs font-bold ${current === pageNum
+                              ? "bg-[#3AB000] text-white border-[#3AB000]"
                               : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-                          }`}
+                            }`}
                         >
                           {pageNum}
                         </button>

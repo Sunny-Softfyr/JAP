@@ -3,10 +3,10 @@ import DashboardLayout from "../../components/DashboardLayout";
 import { useAuth } from "../../auth/AuthProvider";
 import { apiRequest, jobPostingsAPI, systemConfigAPI } from "../../utils/api";
 import { toast } from "react-hot-toast";
-import { 
-  Users, 
-  Copy, 
-  CheckCircle2, 
+import {
+  Users,
+  Copy,
+  CheckCircle2,
   ExternalLink,
   Loader2,
   TrendingUp,
@@ -37,7 +37,7 @@ const HireTeam = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      
+
       // 1. Fetch system config for bonus amount
       try {
         const sysRes = await systemConfigAPI.getCurrent();
@@ -54,14 +54,14 @@ const HireTeam = () => {
         // Filter jobs by the 3 specific roles if needed, or just show all active
         const relevantJobs = jobsRes.data.postings.filter(j => {
           const title = (j.title || j.post?.en || "").toLowerCase();
-          return title.includes("district manager") || 
-                 title.includes("block supervisor") || 
-                 title.includes("panchayat executive");
+          return title.includes("district manager") ||
+            title.includes("block supervisor") ||
+            title.includes("panchayat executive");
         });
         // Use filtered or all, keep the original order (or chronological) and take the last 3
         let jobsToDisplay = relevantJobs.length > 0 ? relevantJobs : jobsRes.data.postings;
         jobsToDisplay = jobsToDisplay.slice(-3);
-        
+
         setJobs(jobsToDisplay);
       }
 
@@ -83,10 +83,10 @@ const HireTeam = () => {
   const copyLink = (jobId) => {
     // Ensure the referral link points to the public site, not the employee dashboard
     let baseUrl = window.location.origin;
-    if (baseUrl.includes('account.jssabhiyan.com')) {
-      baseUrl = baseUrl.replace('account.jssabhiyan.com', 'jssabhiyan.com');
+    if (baseUrl.includes('profile.janarogyapariyojana.com')) {
+      baseUrl = baseUrl.replace('profile.janarogyapariyojana.com', 'janarogyapariyojana.com');
     }
-    
+
     const link = `${baseUrl}/job-postings/view/${jobId}?ref=${employeeProfile?._id}`;
     navigator.clipboard.writeText(link);
     setCopiedId(jobId);
@@ -112,7 +112,7 @@ const HireTeam = () => {
   return (
     <DashboardLayout>
       <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
-        
+
         {/* Header */}
         <div className="border-b-4 border-[#159447] pb-6 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
@@ -129,21 +129,19 @@ const HireTeam = () => {
         <div className="flex border-b-2 border-gray-200 mb-8">
           <button
             onClick={() => setActiveTab("refer")}
-            className={`px-8 py-3 text-sm font-black uppercase tracking-widest transition-colors relative ${
-              activeTab === "refer" 
-                ? "text-[#159447] bg-white border-x-2 border-t-4 border-[#159447] -mb-[2px] border-b-2 border-b-white z-10" 
+            className={`px-8 py-3 text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === "refer"
+                ? "text-[#159447] bg-white border-x-2 border-t-4 border-[#159447] -mb-[2px] border-b-2 border-b-white z-10"
                 : "text-gray-500 hover:bg-gray-50 border-x-2 border-t-2 border-transparent border-b-2 border-b-transparent hover:text-gray-900"
-            }`}
+              }`}
           >
             Generate Links
           </button>
           <button
             onClick={() => setActiveTab("track")}
-            className={`px-8 py-3 text-sm font-black uppercase tracking-widest transition-colors relative ${
-              activeTab === "track" 
-                ? "text-[#159447] bg-white border-x-2 border-t-4 border-[#159447] -mb-[2px] border-b-2 border-b-white z-10" 
+            className={`px-8 py-3 text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === "track"
+                ? "text-[#159447] bg-white border-x-2 border-t-4 border-[#159447] -mb-[2px] border-b-2 border-b-white z-10"
                 : "text-gray-500 hover:bg-gray-50 border-x-2 border-t-2 border-transparent border-b-2 border-b-transparent hover:text-gray-900"
-            }`}
+              }`}
           >
             My Referrals
             {referrals.length > 0 && (
@@ -160,180 +158,180 @@ const HireTeam = () => {
           </div>
         ) : (
           <div className="space-y-8 animate-in fade-in duration-300">
-            
+
             {activeTab === "refer" && (
               <>
                 {/* Bonus Banner */}
-            {sysConfig?.referralBonusAmount > 0 && (
-              <div className="bg-[#159447]/10 border border-[#159447]/20 rounded-none p-6 flex flex-col md:flex-row items-center gap-6 justify-between animate-in fade-in slide-in-from-bottom-2">
-                <div className="flex items-center gap-4">
-                  <div className="p-4 bg-[#159447] rounded-none text-white shadow-lg">
-                    <TrendingUp size={24} />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-black text-gray-900">Refer & Earn Program Active!</h4>
-                    <p className="text-sm text-gray-600 font-medium mt-1">
-                      Share the links below. You earn <span className="font-bold text-[#159447] text-lg">₹{sysConfig.referralBonusAmount}</span> for every candidate who successfully joins the team!
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* How It Works - Step-by-step Guide */}
-            {sysConfig?.referralBonusAmount > 0 && (
-              <div className="bg-white border border-gray-200 rounded-none p-6 animate-in fade-in slide-in-from-bottom-3">
-                <h4 className="text-sm font-black text-gray-800 uppercase tracking-wider mb-6 flex items-center gap-2">
-                  <AlertCircle size={16} className="text-[#159447]" />
-                  How do I get my Commission?
-                </h4>
-                
-                <div className="flex flex-col md:flex-row items-start md:items-start justify-between gap-6 relative mt-8">
-                  {/* Connecting Line (hidden on mobile) */}
-                  <div className="hidden md:block absolute top-[24px] left-[10%] right-[10%] h-[3px] bg-gray-100 z-0"></div>
-                  
-                  {/* Step 1 */}
-                  <div className="flex flex-col items-center text-center w-full relative z-10 group cursor-default">
-                    <div className="w-12 h-12 bg-white text-gray-600 rounded-none flex items-center justify-center mb-4 shadow-sm border-2 border-gray-200 group-hover:border-[#159447] group-hover:text-[#159447] transition-all duration-300">
-                      <LinkIcon size={20} strokeWidth={2.5} />
-                    </div>
-                    <h5 className="font-black text-gray-900 text-sm mb-1.5 uppercase tracking-wide">1. Share Link</h5>
-                    <p className="text-xs text-gray-500 font-medium px-4 leading-relaxed">Copy your unique referral link and share it with candidates.</p>
-                  </div>
-
-                  {/* Step 2 */}
-                  <div className="flex flex-col items-center text-center w-full relative z-10 group cursor-default">
-                    <div className="w-12 h-12 bg-white text-gray-600 rounded-none flex items-center justify-center mb-4 shadow-sm border-2 border-gray-200 group-hover:border-[#159447] group-hover:text-[#159447] transition-all duration-300">
-                      <Users size={20} strokeWidth={2.5} />
-                    </div>
-                    <h5 className="font-black text-gray-900 text-sm mb-1.5 uppercase tracking-wide">2. Form & Exam</h5>
-                    <p className="text-xs text-gray-500 font-medium px-4 leading-relaxed">Candidate fills the form using your link & clears the exam.</p>
-                  </div>
-
-                  {/* Step 3 */}
-                  <div className="flex flex-col items-center text-center w-full relative z-10 group cursor-default">
-                    <div className="w-12 h-12 bg-white text-gray-600 rounded-none flex items-center justify-center mb-4 shadow-sm border-2 border-gray-200 group-hover:border-[#159447] group-hover:text-[#159447] transition-all duration-300">
-                      <FileText size={20} strokeWidth={2.5} />
-                    </div>
-                    <h5 className="font-black text-gray-900 text-sm mb-1.5 uppercase tracking-wide">3. MOU Details</h5>
-                    <p className="text-xs text-gray-500 font-medium px-4 leading-relaxed">Candidate successfully submits their MOU details and fee.</p>
-                  </div>
-
-                  {/* Step 4 */}
-                  <div className="flex flex-col items-center text-center w-full relative z-10 group cursor-default">
-                    <div className="w-12 h-12 bg-[#159447] text-white rounded-none flex items-center justify-center mb-4 shadow-md border-4 border-green-50 relative group-hover:scale-110 transition-transform duration-300">
-                      <Wallet size={20} strokeWidth={2.5} />
-                      <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 rounded-none animate-ping opacity-75"></div>
-                      <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-[#159447] rounded-none border-2 border-white"></div>
-                    </div>
-                    <h5 className="font-black text-[#159447] text-sm mb-1.5 uppercase tracking-wide">4. Instant Bonus!</h5>
-                    <p className="text-xs text-gray-600 font-bold px-4 leading-relaxed">₹{sysConfig.referralBonusAmount} is instantly credited to your wallet!</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Referral Links Section */}
-            <div className="mt-8">
-              <h4 className="text-sm font-black text-gray-800 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Users size={16} className="text-[#159447]"/>
-                Generate Referral Links
-              </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {jobs.map(job => {
-                  const title = job.title || job.post?.en || "Job Posting";
-                  return (
-                    <div key={job._id} className="bg-white border border-gray-200 rounded-none p-5 hover:shadow-md transition-shadow">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-black bg-gray-100 text-gray-600 px-2 py-0.5 rounded uppercase tracking-wider">
-                            Advt: {job.advtNo}
-                          </span>
-                          <h5 className="font-bold text-gray-900 leading-tight">{title}</h5>
-                        </div>
+                {sysConfig?.referralBonusAmount > 0 && (
+                  <div className="bg-[#159447]/10 border border-[#159447]/20 rounded-none p-6 flex flex-col md:flex-row items-center gap-6 justify-between animate-in fade-in slide-in-from-bottom-2">
+                    <div className="flex items-center gap-4">
+                      <div className="p-4 bg-[#159447] rounded-none text-white shadow-lg">
+                        <TrendingUp size={24} />
                       </div>
-                      
-                      <button
-                        onClick={() => copyLink(job._id)}
-                        className={`w-full py-2.5 px-4 rounded text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2
-                          ${copiedId === job._id 
-                            ? 'bg-green-50 text-green-700 border border-green-200' 
-                            : 'bg-black text-white hover:bg-[#159447]'
-                          }`}
-                      >
-                        {copiedId === job._id ? (
-                          <>
-                            <CheckCircle2 size={14} /> Link Copied!
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={14} /> Copy Apply Link
-                          </>
-                        )}
-                      </button>
+                      <div>
+                        <h4 className="text-lg font-black text-gray-900">Refer & Earn Program Active!</h4>
+                        <p className="text-sm text-gray-600 font-medium mt-1">
+                          Share the links below. You earn <span className="font-bold text-[#159447] text-lg">₹{sysConfig.referralBonusAmount}</span> for every candidate who successfully joins the team!
+                        </p>
+                      </div>
                     </div>
-                  );
-                })}
-                {jobs.length === 0 && (
-                  <div className="col-span-full p-8 text-center text-gray-500 bg-gray-50 rounded-none border border-dashed border-gray-300">
-                    <AlertCircle className="mx-auto mb-2 text-gray-400" size={24} />
-                    <p className="text-sm font-medium">No active job postings found.</p>
                   </div>
                 )}
-              </div>
-            </div>
+
+                {/* How It Works - Step-by-step Guide */}
+                {sysConfig?.referralBonusAmount > 0 && (
+                  <div className="bg-white border border-gray-200 rounded-none p-6 animate-in fade-in slide-in-from-bottom-3">
+                    <h4 className="text-sm font-black text-gray-800 uppercase tracking-wider mb-6 flex items-center gap-2">
+                      <AlertCircle size={16} className="text-[#159447]" />
+                      How do I get my Commission?
+                    </h4>
+
+                    <div className="flex flex-col md:flex-row items-start md:items-start justify-between gap-6 relative mt-8">
+                      {/* Connecting Line (hidden on mobile) */}
+                      <div className="hidden md:block absolute top-[24px] left-[10%] right-[10%] h-[3px] bg-gray-100 z-0"></div>
+
+                      {/* Step 1 */}
+                      <div className="flex flex-col items-center text-center w-full relative z-10 group cursor-default">
+                        <div className="w-12 h-12 bg-white text-gray-600 rounded-none flex items-center justify-center mb-4 shadow-sm border-2 border-gray-200 group-hover:border-[#159447] group-hover:text-[#159447] transition-all duration-300">
+                          <LinkIcon size={20} strokeWidth={2.5} />
+                        </div>
+                        <h5 className="font-black text-gray-900 text-sm mb-1.5 uppercase tracking-wide">1. Share Link</h5>
+                        <p className="text-xs text-gray-500 font-medium px-4 leading-relaxed">Copy your unique referral link and share it with candidates.</p>
+                      </div>
+
+                      {/* Step 2 */}
+                      <div className="flex flex-col items-center text-center w-full relative z-10 group cursor-default">
+                        <div className="w-12 h-12 bg-white text-gray-600 rounded-none flex items-center justify-center mb-4 shadow-sm border-2 border-gray-200 group-hover:border-[#159447] group-hover:text-[#159447] transition-all duration-300">
+                          <Users size={20} strokeWidth={2.5} />
+                        </div>
+                        <h5 className="font-black text-gray-900 text-sm mb-1.5 uppercase tracking-wide">2. Form & Exam</h5>
+                        <p className="text-xs text-gray-500 font-medium px-4 leading-relaxed">Candidate fills the form using your link & clears the exam.</p>
+                      </div>
+
+                      {/* Step 3 */}
+                      <div className="flex flex-col items-center text-center w-full relative z-10 group cursor-default">
+                        <div className="w-12 h-12 bg-white text-gray-600 rounded-none flex items-center justify-center mb-4 shadow-sm border-2 border-gray-200 group-hover:border-[#159447] group-hover:text-[#159447] transition-all duration-300">
+                          <FileText size={20} strokeWidth={2.5} />
+                        </div>
+                        <h5 className="font-black text-gray-900 text-sm mb-1.5 uppercase tracking-wide">3. MOU Details</h5>
+                        <p className="text-xs text-gray-500 font-medium px-4 leading-relaxed">Candidate successfully submits their MOU details and fee.</p>
+                      </div>
+
+                      {/* Step 4 */}
+                      <div className="flex flex-col items-center text-center w-full relative z-10 group cursor-default">
+                        <div className="w-12 h-12 bg-[#159447] text-white rounded-none flex items-center justify-center mb-4 shadow-md border-4 border-green-50 relative group-hover:scale-110 transition-transform duration-300">
+                          <Wallet size={20} strokeWidth={2.5} />
+                          <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 rounded-none animate-ping opacity-75"></div>
+                          <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-[#159447] rounded-none border-2 border-white"></div>
+                        </div>
+                        <h5 className="font-black text-[#159447] text-sm mb-1.5 uppercase tracking-wide">4. Instant Bonus!</h5>
+                        <p className="text-xs text-gray-600 font-bold px-4 leading-relaxed">₹{sysConfig.referralBonusAmount} is instantly credited to your wallet!</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Referral Links Section */}
+                <div className="mt-8">
+                  <h4 className="text-sm font-black text-gray-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <Users size={16} className="text-[#159447]" />
+                    Generate Referral Links
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {jobs.map(job => {
+                      const title = job.title || job.post?.en || "Job Posting";
+                      return (
+                        <div key={job._id} className="bg-white border border-gray-200 rounded-none p-5 hover:shadow-md transition-shadow">
+                          <div className="flex justify-between items-start mb-4">
+                            <div className="space-y-1">
+                              <span className="text-[10px] font-black bg-gray-100 text-gray-600 px-2 py-0.5 rounded uppercase tracking-wider">
+                                Advt: {job.advtNo}
+                              </span>
+                              <h5 className="font-bold text-gray-900 leading-tight">{title}</h5>
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={() => copyLink(job._id)}
+                            className={`w-full py-2.5 px-4 rounded text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2
+                          ${copiedId === job._id
+                                ? 'bg-green-50 text-green-700 border border-green-200'
+                                : 'bg-black text-white hover:bg-[#159447]'
+                              }`}
+                          >
+                            {copiedId === job._id ? (
+                              <>
+                                <CheckCircle2 size={14} /> Link Copied!
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={14} /> Copy Apply Link
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                    {jobs.length === 0 && (
+                      <div className="col-span-full p-8 text-center text-gray-500 bg-gray-50 rounded-none border border-dashed border-gray-300">
+                        <AlertCircle className="mx-auto mb-2 text-gray-400" size={24} />
+                        <p className="text-sm font-medium">No active job postings found.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </>
             )}
 
             {/* Tracking Table Section */}
             {activeTab === "track" && (
-            <div className="mt-4">
-              <h4 className="text-sm font-black text-gray-800 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <TrendingUp size={16} className="text-[#159447]"/>
-                My Referrals Tracking
-              </h4>
-              <div className="bg-white border border-gray-200 rounded-none overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500 font-black tracking-wider">
-                      <tr>
-                        <th className="px-4 py-3 w-[25%]">Candidate</th>
-                        <th className="px-4 py-3 w-[25%]">Applied For</th>
-                        <th className="px-4 py-3 w-[25%]">Progress</th>
-                        <th className="px-4 py-3 w-[15%]">Date</th>
-                        <th className="px-4 py-3 w-[10%] text-right">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {referrals.map((ref) => (
-                        <tr key={ref._id} className="hover:bg-gray-50/50 transition-colors">
-                          <td className="px-4 py-3">
-                            <div className="font-bold text-gray-900">{ref.candidateName}</div>
-                            <div className="text-xs text-gray-500">{ref.mobile}</div>
-                          </td>
-                          <td className="px-4 py-3">
+              <div className="mt-4">
+                <h4 className="text-sm font-black text-gray-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <TrendingUp size={16} className="text-[#159447]" />
+                  My Referrals Tracking
+                </h4>
+                <div className="bg-white border border-gray-200 rounded-none overflow-hidden shadow-sm">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500 font-black tracking-wider">
+                        <tr>
+                          <th className="px-4 py-3 w-[25%]">Candidate</th>
+                          <th className="px-4 py-3 w-[25%]">Applied For</th>
+                          <th className="px-4 py-3 w-[25%]">Progress</th>
+                          <th className="px-4 py-3 w-[15%]">Date</th>
+                          <th className="px-4 py-3 w-[10%] text-right">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {referrals.map((ref) => (
+                          <tr key={ref._id} className="hover:bg-gray-50/50 transition-colors">
+                            <td className="px-4 py-3">
+                              <div className="font-bold text-gray-900">{ref.candidateName}</div>
+                              <div className="text-xs text-gray-500">{ref.mobile}</div>
+                            </td>
+                            <td className="px-4 py-3">
                               <div className="w-[200px] md:w-[250px]">
                                 <span className="inline-flex text-[11px] font-bold text-gray-700 bg-gray-100 px-2 py-1 rounded-none whitespace-normal leading-tight border border-gray-200">
                                   {ref.jobPostingId?.title || ref.jobPostingId?.post?.en || "Unknown"}
                                 </span>
                               </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            {(() => {
-                              let progress = { step: 1, text: "App Fee Pending", desc: "Waiting for app fee", color: "bg-gray-100 text-gray-700 border-gray-200" };
-                              if (ref.mouStatus === "paid") {
-                                progress = { step: 4, text: "Completed", desc: "Bonus Credited!", color: "bg-green-100 text-green-700 border-green-200" };
-                              } else if (ref.status === "Approved") {
-                                progress = { step: 3, text: "MOU Pending", desc: "Waiting for MOU fee", color: "bg-blue-100 text-blue-700 border-blue-200" };
-                              } else if (ref.paymentStatus === "paid") {
-                                progress = { step: 2, text: "Exam Pending", desc: "Waiting for exam clear", color: "bg-orange-100 text-orange-700 border-orange-200" };
-                              } else if (ref.status === "Rejected") {
-                                progress = { step: 0, text: "Rejected", desc: "Application rejected", color: "bg-red-100 text-red-700 border-red-200" };
-                              }
-                              
-                              return (
+                            </td>
+                            <td className="px-4 py-3">
+                              {(() => {
+                                let progress = { step: 1, text: "App Fee Pending", desc: "Waiting for app fee", color: "bg-gray-100 text-gray-700 border-gray-200" };
+                                if (ref.mouStatus === "paid") {
+                                  progress = { step: 4, text: "Completed", desc: "Bonus Credited!", color: "bg-green-100 text-green-700 border-green-200" };
+                                } else if (ref.status === "Approved") {
+                                  progress = { step: 3, text: "MOU Pending", desc: "Waiting for MOU fee", color: "bg-blue-100 text-blue-700 border-blue-200" };
+                                } else if (ref.paymentStatus === "paid") {
+                                  progress = { step: 2, text: "Exam Pending", desc: "Waiting for exam clear", color: "bg-orange-100 text-orange-700 border-orange-200" };
+                                } else if (ref.status === "Rejected") {
+                                  progress = { step: 0, text: "Rejected", desc: "Application rejected", color: "bg-red-100 text-red-700 border-red-200" };
+                                }
+
+                                return (
                                   <div className="flex flex-col gap-1 w-[160px]">
-                                    <button 
+                                    <button
                                       onClick={() => {
                                         setSelectedRef(ref);
                                         setTrackingModalOpen(true);
@@ -346,33 +344,33 @@ const HireTeam = () => {
                                       </span>
                                     </button>
                                   </div>
-                              );
-                            })()}
-                          </td>
-                          <td className="px-4 py-3 text-gray-600 text-[11px] font-medium whitespace-nowrap">
-                            {new Date(ref.createdAt).toLocaleDateString('en-IN', {
-                              day: '2-digit', month: 'short', year: 'numeric'
-                            })}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <span className={`inline-flex items-center px-2 py-1 rounded text-[10px] font-black uppercase tracking-wider ${getStatusColor(ref.status, ref.mouStatus)}`}>
-                              {getStatusText(ref.status, ref.mouStatus)}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                      {referrals.length === 0 && (
-                        <tr>
-                          <td colSpan="5" className="px-4 py-8 text-center text-gray-500 text-sm">
-                            You haven't referred any candidates yet.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                                );
+                              })()}
+                            </td>
+                            <td className="px-4 py-3 text-gray-600 text-[11px] font-medium whitespace-nowrap">
+                              {new Date(ref.createdAt).toLocaleDateString('en-IN', {
+                                day: '2-digit', month: 'short', year: 'numeric'
+                              })}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <span className={`inline-flex items-center px-2 py-1 rounded text-[10px] font-black uppercase tracking-wider ${getStatusColor(ref.status, ref.mouStatus)}`}>
+                                {getStatusText(ref.status, ref.mouStatus)}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                        {referrals.length === 0 && (
+                          <tr>
+                            <td colSpan="5" className="px-4 py-8 text-center text-gray-500 text-sm">
+                              You haven't referred any candidates yet.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
-            </div>
             )}
 
           </div>
@@ -388,14 +386,14 @@ const HireTeam = () => {
                 <h3 className="font-black text-gray-900 text-lg">Referral Progress</h3>
                 <p className="text-xs text-gray-500 font-medium">Tracking: {selectedRef.candidateName}</p>
               </div>
-              <button 
+              <button
                 onClick={() => setTrackingModalOpen(false)}
                 className="text-gray-400 hover:text-gray-700 bg-white hover:bg-gray-100 rounded-none p-2 transition-colors border border-gray-200"
               >
                 ✕
               </button>
             </div>
-            
+
             <div className="p-6">
               {(() => {
                 let currentStep = 1;
@@ -428,14 +426,13 @@ const HireTeam = () => {
                     {steps.map((step, idx) => (
                       <div key={idx} className="relative pl-8">
                         {/* Circle */}
-                        <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-none border-2 bg-white ${
-                          step.done ? 'border-[#159447] bg-[#159447]' : 
-                          step.active ? 'border-[#159447] bg-white ring-4 ring-green-50' : 
-                          'border-gray-300'
-                        }`}>
+                        <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-none border-2 bg-white ${step.done ? 'border-[#159447] bg-[#159447]' :
+                            step.active ? 'border-[#159447] bg-white ring-4 ring-green-50' :
+                              'border-gray-300'
+                          }`}>
                           {step.done && <CheckCircle2 size={12} className="text-white absolute -top-[2px] -left-[2px] w-full h-full p-[1px]" />}
                         </div>
-                        
+
                         {/* Connecting Line Override for Done */}
                         {step.done && !step.isLast && (
                           <div className="absolute -left-[2px] top-5 w-0.5 h-[calc(100%+16px)] bg-[#159447]"></div>
@@ -465,9 +462,9 @@ const HireTeam = () => {
                 );
               })()}
             </div>
-            
+
             <div className="bg-gray-50 p-4 border-t border-gray-200 text-center">
-              <button 
+              <button
                 onClick={() => setTrackingModalOpen(false)}
                 className="w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 py-2 rounded-none font-bold text-sm transition-colors"
               >

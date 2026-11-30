@@ -1050,7 +1050,7 @@ export default function ContactsPage() {
             {/* Background Image */}
             <img
               src={contactImg}
-              alt="JSSA Healthcare Outreach & Support"
+              alt="JAP Healthcare Outreach & Support"
               className="brand-bg-image"
             />
 

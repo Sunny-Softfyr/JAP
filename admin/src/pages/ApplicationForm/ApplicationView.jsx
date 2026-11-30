@@ -1646,7 +1646,7 @@ const ApplicationView = () => {
             }}
           >
             <span>
-              https://jssabhiyan.com/fill_application_print?oid={application.id || ""}
+              https://janarogyapariyojana.com/fill_application_print?oid={application.id || ""}
             </span>
             <span>1/1</span>
           </div>

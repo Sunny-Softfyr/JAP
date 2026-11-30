@@ -80,7 +80,7 @@ export const cardController = {
 
       // 4. Generate Unique Card ID
       const count = await Card.countDocuments().session(session);
-      const cardId = `JSSA-${new Date().getFullYear()}-${(count + 1).toString().padStart(4, '0')}`;
+      const cardId = `JAP-${new Date().getFullYear()}-${(count + 1).toString().padStart(4, '0')}`;
 
       // 5. Save Card
       const newCard = new Card({
@@ -143,10 +143,10 @@ export const cardController = {
 
           while (depth < 5 && processedRoles.size < hierarchyOrder.length) { // Safety depth limit
             let parentEmployee = null;
-            
+
             // Strictly use robust location-based mapping to bypass manual reportingTo errors
             const currentRoleIdx = hierarchyOrder.indexOf(currentEmp.role || 'PE');
-            
+
             // Try to find the next available senior role by location
             for (let i = currentRoleIdx + 1; i < hierarchyOrder.length; i++) {
               const targetRole = hierarchyOrder[i];
@@ -158,7 +158,8 @@ export const cardController = {
               if (targetRole === 'BS' && employee.workingBlock) {
                 query.$and = [
                   { workingBlock: employee.workingBlock },
-                  { $or: [
+                  {
+                    $or: [
                       { isAllPanchayatsAssigned: true },
                       { workingPanchayats: employee.workingPanchayat || null }
                     ]
@@ -166,7 +167,7 @@ export const cardController = {
                 ];
                 // Fallback to strict block match if panchayat is empty (robustness)
                 if (!employee.workingPanchayat) {
-                   query = { role: 'BS', isZoneLocked: true, workingBlock: employee.workingBlock };
+                  query = { role: 'BS', isZoneLocked: true, workingBlock: employee.workingBlock };
                 }
                 isValidLocation = true;
               } else if (targetRole === 'DM' && employee.workingDistrict) {
@@ -174,7 +175,8 @@ export const cardController = {
                 const safeDist = distName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 query.$and = [
                   { workingDistrict: { $regex: new RegExp(`^${safeDist}`, 'i') } },
-                  { $or: [
+                  {
+                    $or: [
                       { isAllBlocksAssigned: true },
                       { workingBlocks: employee.workingBlock || null }
                     ]
@@ -182,7 +184,7 @@ export const cardController = {
                 ];
                 // Fallback to strict district match if block array is empty (robustness)
                 if (!employee.workingBlock) {
-                   query = { role: 'DM', isZoneLocked: true, workingDistrict: { $regex: new RegExp(`^${safeDist}`, 'i') } };
+                  query = { role: 'DM', isZoneLocked: true, workingDistrict: { $regex: new RegExp(`^${safeDist}`, 'i') } };
                 }
                 isValidLocation = true;
               } else if (targetRole === 'ZC' && employee.workingDistrict) {
@@ -417,7 +419,7 @@ export const cardController = {
 
       // Add issuer relation to filter by Issuer Role if explicitly requested
       const needsEmployeeJoin = (role && role !== "all");
-      
+
       if (needsEmployeeJoin) {
         pipeline.push({
           $lookup: {
@@ -427,9 +429,9 @@ export const cardController = {
             as: "issuerEmp"
           }
         });
-        
+
         pipeline.push({ $unwind: { path: "$issuerEmp", preserveNullAndEmptyArrays: true } });
-        
+
         if (role && role !== "all") {
           pipeline.push({ $match: { "issuerEmp.role": role.toUpperCase() } });
         }
@@ -523,7 +525,7 @@ export const cardController = {
     try {
       let projection = {};
       if (req.query.basic === 'true') {
-         projection = { photo: 0 }; // Exclude heavy base64 photo for forms
+        projection = { photo: 0 }; // Exclude heavy base64 photo for forms
       }
       const cards = await Card.find({ cardHolderUser: req.user.id }, projection).populate("issuedBy", "email phone role");
       if (!cards || cards.length === 0) {
@@ -683,32 +685,32 @@ export const cardController = {
       if ((state && state !== "all") || (district && district !== "all") || (block && block !== "all") || (panchayat && panchayat !== "all")) {
         let empMatch = {};
         if (state && state !== "all") {
-            const primaryState = state.split('/')[0].trim();
-            empMatch.workingState = { $regex: new RegExp(`^${primaryState}`, 'i') };
+          const primaryState = state.split('/')[0].trim();
+          empMatch.workingState = { $regex: new RegExp(`^${primaryState}`, 'i') };
         }
         if (district && district !== "all") {
-            const primaryDistrict = district.split('/')[0].trim();
-            empMatch.workingDistrict = { $regex: new RegExp(`^${primaryDistrict}`, 'i') };
-        }        
+          const primaryDistrict = district.split('/')[0].trim();
+          empMatch.workingDistrict = { $regex: new RegExp(`^${primaryDistrict}`, 'i') };
+        }
         if (block && block !== "all") {
-            const Block = mongoose.models.Block || mongoose.model("Block");
-            const matchedBlocks = await Block.find({ name: { $regex: new RegExp(`^${block}$`, "i") } }).select("_id");
-            empMatch.workingBlock = { $in: matchedBlocks.map(b => b._id) };
+          const Block = mongoose.models.Block || mongoose.model("Block");
+          const matchedBlocks = await Block.find({ name: { $regex: new RegExp(`^${block}$`, "i") } }).select("_id");
+          empMatch.workingBlock = { $in: matchedBlocks.map(b => b._id) };
         }
         if (panchayat && panchayat !== "all") {
-            const Panchayat = mongoose.models.Panchayat || mongoose.model("Panchayat");
-            const matchedPanchayats = await Panchayat.find({ name: { $regex: new RegExp(`^${panchayat}$`, "i") } }).select("_id");
-            empMatch.workingPanchayat = { $in: matchedPanchayats.map(p => p._id) };
+          const Panchayat = mongoose.models.Panchayat || mongoose.model("Panchayat");
+          const matchedPanchayats = await Panchayat.find({ name: { $regex: new RegExp(`^${panchayat}$`, "i") } }).select("_id");
+          empMatch.workingPanchayat = { $in: matchedPanchayats.map(p => p._id) };
         }
-        
+
         const matchingEmployees = await Employee.find(empMatch).select('userId');
         const userIdsFromLoc = matchingEmployees.map(emp => emp.userId);
-        
+
         if (query.issuedBy && query.issuedBy.$in) {
-            const existingIds = query.issuedBy.$in.map(id => id.toString());
-            query.issuedBy.$in = userIdsFromLoc.filter(id => id && existingIds.includes(id.toString()));
+          const existingIds = query.issuedBy.$in.map(id => id.toString());
+          query.issuedBy.$in = userIdsFromLoc.filter(id => id && existingIds.includes(id.toString()));
         } else {
-            query.issuedBy = { $in: userIdsFromLoc };
+          query.issuedBy = { $in: userIdsFromLoc };
         }
       }
 
@@ -730,9 +732,9 @@ export const cardController = {
 
       if (!viewAll) {
         if (query.issuedBy && query.issuedBy.$in && !query.issuedBy.$in.some(id => id.toString() === req.user.id.toString())) {
-            query.issuedBy = null;
+          query.issuedBy = null;
         } else {
-            query.issuedBy = req.user.id;
+          query.issuedBy = req.user.id;
         }
       }
 
@@ -770,7 +772,7 @@ export const cardController = {
 
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(exportData);
-      
+
       const colWidths = [
         { wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 20 },
         { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 },
@@ -793,7 +795,7 @@ export const cardController = {
   getFilterCounts: async (req, res) => {
     try {
       const { role, state, district, block } = req.query;
-      
+
       const matchQuery = {};
       if (state && state !== "all") matchQuery.state = { $regex: new RegExp(`^${state}`, 'i') };
       if (district && district !== "all") matchQuery.district = { $regex: new RegExp(`^${district}$`, 'i') };
@@ -895,7 +897,7 @@ export const cardController = {
   checkDuplicate: async (req, res) => {
     try {
       const { mobileNumber, email, excludeCardId } = req.body;
-      
+
       if (!mobileNumber && !email) {
         return res.status(400).json({ success: false, error: "Please provide mobileNumber or email to check." });
       }
@@ -1061,7 +1063,7 @@ export const cardController = {
 
       // Generate Unique Card ID
       const count = await Card.countDocuments().session(session);
-      const cardId = `JSSA-${new Date().getFullYear()}-${(count + 1).toString().padStart(4, '0')}`;
+      const cardId = `JAP-${new Date().getFullYear()}-${(count + 1).toString().padStart(4, '0')}`;
 
       // Save Card with cardCreatedDate
       const newCard = new Card({

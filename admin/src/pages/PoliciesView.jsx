@@ -15,9 +15,9 @@ const cleanFileUrl = (url) => {
   if (!url) return "";
   const API_BASE_URL = import.meta.env.MODE === "development"
     ? "http://localhost:3005/api"
-    : "https://api.jssabhiyan.com/api";
+    : "https://api.janarogyapariyojana.com";
   if (url.includes("localhost:3005/api")) return url.replace("http://localhost:3005/api", API_BASE_URL);
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.MODE === "development") return url.replace("https://api.jssabhiyan.com/api", API_BASE_URL);
+  if (url.includes("api.janarogyapariyojana.com") && import.meta.env.MODE === "development") return url.replace("https://api.janarogyapariyojana.com", API_BASE_URL);
   if (url.startsWith("http")) return url;
   if (url.startsWith("/api/")) {
     const base = API_BASE_URL.endsWith("/api") ? API_BASE_URL.slice(0, -4) : API_BASE_URL;
@@ -83,12 +83,12 @@ const PoliciesView = () => {
   return (
     <DashboardLayout>
       <div className="p-0 md:p-6 mt-4 md:mt-0 space-y-6 h-full mr-0 md:mr-4 ml-0 md:ml-6 px-2 md:px-0">
-        
+
         {/* Header */}
         <div className="flex items-center justify-between bg-white border border-[#3AB000]/20 p-5 shadow-sm">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-[#3AB000]/10 flex items-center justify-center">
-               <FileText className="text-[#3AB000]" size={24} />
+              <FileText className="text-[#3AB000]" size={24} />
             </div>
             <div>
               <h1 className="text-xl font-black text-gray-900 uppercase tracking-tighter leading-none">Company Policies</h1>
@@ -99,57 +99,57 @@ const PoliciesView = () => {
 
         {/* List View */}
         <div className="space-y-3">
-           {loading ? (
-             <div className="py-12 flex flex-col items-center justify-center gap-3 bg-white border border-gray-200">
-                <Loader2 className="animate-spin text-[#3AB000]" size={24} />
-                <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Loading...</p>
-             </div>
-           ) : policies.length === 0 ? (
-             <div className="py-12 bg-white border border-dashed border-gray-200 text-center">
-                <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">No policies available right now</p>
-             </div>
-           ) : (
-             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {policies.map((policy) => (
-                  <div key={policy._id} className="bg-white border border-[#3AB000]/20 hover:border-[#3AB000]/60 transition-all shadow-sm overflow-hidden flex flex-col">
-                     <div className="p-5 flex-1 flex flex-col gap-4">
-                        <div className="flex justify-between items-start">
-                          <div className="w-10 h-10 bg-[#3AB000]/10 rounded flex items-center justify-center shrink-0">
-                            <FileText className="text-[#3AB000]" size={20} />
-                          </div>
-                          <span className="bg-gray-100 text-gray-600 text-[10px] px-2 py-1 rounded font-black uppercase tracking-wider">
-                            {policy.fileType === "pdf" ? "PDF" : "Image"}
-                          </span>
-                        </div>
-                        <div className="space-y-1">
-                          <h4 className="text-[14px] font-black text-gray-900 uppercase tracking-tight line-clamp-2" title={policy.title}>{policy.title}</h4>
-                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Uploaded: {new Date(policy.createdAt).toLocaleDateString("en-IN")}</p>
-                        </div>
-                     </div>
-                     <div className="grid grid-cols-2 border-t border-gray-100">
-                        <button 
-                          onClick={() => {
-                            setSelectedEvidenceUrl(cleanFileUrl(policy.fileUrl));
-                            setEvidenceError(false);
-                            setShowEvidenceModal(true);
-                          }}
-                          className="flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest text-gray-600 hover:bg-[#3AB000]/5 hover:text-[#3AB000] border-r border-gray-100 transition-colors"
-                        >
-                          <Eye size={14} /> View
-                        </button>
-                        <button 
-                          onClick={() => handleDownload(policy)}
-                          disabled={downloadingId === policy._id}
-                          className="flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest text-gray-600 hover:bg-[#3AB000]/5 hover:text-[#3AB000] transition-colors"
-                        >
-                          {downloadingId === policy._id ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} 
-                          Download
-                        </button>
-                     </div>
+          {loading ? (
+            <div className="py-12 flex flex-col items-center justify-center gap-3 bg-white border border-gray-200">
+              <Loader2 className="animate-spin text-[#3AB000]" size={24} />
+              <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Loading...</p>
+            </div>
+          ) : policies.length === 0 ? (
+            <div className="py-12 bg-white border border-dashed border-gray-200 text-center">
+              <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">No policies available right now</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {policies.map((policy) => (
+                <div key={policy._id} className="bg-white border border-[#3AB000]/20 hover:border-[#3AB000]/60 transition-all shadow-sm overflow-hidden flex flex-col">
+                  <div className="p-5 flex-1 flex flex-col gap-4">
+                    <div className="flex justify-between items-start">
+                      <div className="w-10 h-10 bg-[#3AB000]/10 rounded flex items-center justify-center shrink-0">
+                        <FileText className="text-[#3AB000]" size={20} />
+                      </div>
+                      <span className="bg-gray-100 text-gray-600 text-[10px] px-2 py-1 rounded font-black uppercase tracking-wider">
+                        {policy.fileType === "pdf" ? "PDF" : "Image"}
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="text-[14px] font-black text-gray-900 uppercase tracking-tight line-clamp-2" title={policy.title}>{policy.title}</h4>
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Uploaded: {new Date(policy.createdAt).toLocaleDateString("en-IN")}</p>
+                    </div>
                   </div>
-                ))}
-             </div>
-           )}
+                  <div className="grid grid-cols-2 border-t border-gray-100">
+                    <button
+                      onClick={() => {
+                        setSelectedEvidenceUrl(cleanFileUrl(policy.fileUrl));
+                        setEvidenceError(false);
+                        setShowEvidenceModal(true);
+                      }}
+                      className="flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest text-gray-600 hover:bg-[#3AB000]/5 hover:text-[#3AB000] border-r border-gray-100 transition-colors"
+                    >
+                      <Eye size={14} /> View
+                    </button>
+                    <button
+                      onClick={() => handleDownload(policy)}
+                      disabled={downloadingId === policy._id}
+                      className="flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest text-gray-600 hover:bg-[#3AB000]/5 hover:text-[#3AB000] transition-colors"
+                    >
+                      {downloadingId === policy._id ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                      Download
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

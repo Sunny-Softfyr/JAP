@@ -24,7 +24,7 @@ const applicationSchema = new mongoose.Schema(
     },
     district: {
       type: String,
-      required: [true, "District is required"],
+      default: null,
       trim: true,
     },
     higherEducation: {

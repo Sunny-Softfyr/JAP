@@ -1,4 +1,5 @@
-import { Routes, Route, useLocation } from "react-router-dom";
+// TEMP-DISABLED: membership (added Navigate for /membership redirect)
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { useEffect } from "react";
 import { LandingConfigProvider } from "./context/LandingConfigContext";
 import TopBarNotification from "./pages/TopBarComponents/TopBarNotification";
@@ -120,7 +121,9 @@ function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/about" element={<Dashboard />} />
         <Route path="/feeds" element={<Dashboard />} />
-        <Route path="/membership" element={<Dashboard />} />
+        {/* TEMP-DISABLED: membership */}
+        {/* <Route path="/membership" element={<Dashboard />} /> */}
+        <Route path="/membership" element={<Navigate to="/" replace />} />
         <Route path="/services" element={<Dashboard />} />
         <Route path="/jobs" element={<Dashboard />} />
         <Route path="/notifications" element={<Dashboard />} />

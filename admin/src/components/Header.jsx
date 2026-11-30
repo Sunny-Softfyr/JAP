@@ -174,22 +174,22 @@ const Header = ({ onSidebarToggle = () => { } }) => {
     const rawApi = import.meta.env.VITE_API_URL || (
       import.meta.env.DEV
         ? "http://localhost:3005/api"
-        : "https://api.jssabhiyan.com/api"
+        : "https://api.janarogyapariyojana.com"
     );
 
     const apiBase = rawApi.replace(/\/api\/?$/, "");
 
     if (
       (url.startsWith("http://") || url.startsWith("https://")) &&
-      !url.includes("jssabhiyan.com") &&
+      !url.includes("janarogyapariyojana.com") &&
       !url.includes("localhost:")
     ) {
       return url;
     }
 
-    if (url.includes("api.jssabhiyan.com/api") && import.meta.env.DEV) {
+    if (url.includes("api.janarogyapariyojana.com") && import.meta.env.DEV) {
       return url.replace(
-        "https://api.jssabhiyan.com/api",
+        "https://api.janarogyapariyojana.com",
         `${apiBase}/api`
       );
     }

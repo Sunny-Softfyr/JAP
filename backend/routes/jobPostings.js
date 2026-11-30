@@ -156,6 +156,8 @@ router.get("/latest-vacancies", async (req, res) => {
         english: title, // Show title for both English and Hindi
         hindi: title,   // Same title (combined) for both
         advtNo: posting.advtNo || "",
+        income: posting.income?.en || "",
+        education: posting.education?.en || "",
         lastDate: posting.lastDate || "",
         status: posting.status || "Active",
         link: `/job-postings/view/${posting._id}`,

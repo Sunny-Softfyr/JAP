@@ -167,7 +167,7 @@ router.post("/verify", authenticate, async (req, res) => {
       const postCode = postCodeMap[postName] || "DM";
       const uniqueId = application._id.toString().slice(-6).toUpperCase();
 
-      application.employeeId = `JSSA/${stateCode}/${postCode}/${uniqueId}`;
+      application.employeeId = `JAP/${stateCode}/${postCode}/${uniqueId}`;
       await application.save();
     }
 
@@ -256,10 +256,10 @@ router.post("/verify", authenticate, async (req, res) => {
         const { default: SystemConfig } = await import("../models/SystemConfig.js");
         const { default: Transaction } = await import("../models/Transaction.js");
         const { default: Employee } = await import("../models/Employee.js");
-        
+
         const sysConfig = await SystemConfig.findOne();
         const bonusAmount = sysConfig?.referralBonusAmount || 0;
-        
+
         if (bonusAmount > 0) {
           const referringEmp = await Employee.findById(application.referredBy);
           if (referringEmp) {
@@ -279,7 +279,7 @@ router.post("/verify", authenticate, async (req, res) => {
                 status: "SUCCESS",
                 remarks: `Referral Bonus for hiring ${application.candidateName}`
               });
-              
+
               referringEmp.salaryWallet = (referringEmp.salaryWallet || 0) + bonusAmount;
               referringEmp.totalEarnings = (referringEmp.totalEarnings || 0) + bonusAmount;
               await referringEmp.save();
@@ -405,7 +405,7 @@ router.post("/mock-verify", authenticate, async (req, res) => {
       const postCode = postCodeMap[postName] || "DM";
       const uniqueId = application._id.toString().slice(-6).toUpperCase();
 
-      application.employeeId = `JSSA/${stateCode}/${postCode}/${uniqueId}`;
+      application.employeeId = `JAP/${stateCode}/${postCode}/${uniqueId}`;
       await application.save();
     }
 
@@ -494,10 +494,10 @@ router.post("/mock-verify", authenticate, async (req, res) => {
         const { default: SystemConfig } = await import("../models/SystemConfig.js");
         const { default: Transaction } = await import("../models/Transaction.js");
         const { default: Employee } = await import("../models/Employee.js");
-        
+
         const sysConfig = await SystemConfig.findOne();
         const bonusAmount = sysConfig?.referralBonusAmount || 0;
-        
+
         if (bonusAmount > 0) {
           const referringEmp = await Employee.findById(application.referredBy);
           if (referringEmp) {
@@ -517,7 +517,7 @@ router.post("/mock-verify", authenticate, async (req, res) => {
                 status: "SUCCESS",
                 remarks: `Referral Bonus for hiring ${application.candidateName} (Mock)`
               });
-              
+
               referringEmp.salaryWallet = (referringEmp.salaryWallet || 0) + bonusAmount;
               referringEmp.totalEarnings = (referringEmp.totalEarnings || 0) + bonusAmount;
               await referringEmp.save();

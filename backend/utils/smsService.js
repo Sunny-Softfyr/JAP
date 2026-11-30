@@ -1,5 +1,9 @@
 import axios from 'axios';
 
+// TEMP: OTP-TEST-MODE
+export const isOtpTestMode = () =>
+  process.env.NODE_ENV === 'development' && process.env.OTP_TEST_MODE === 'true';
+
 /**
  * Send SMS using Nimbus IT API
  * @param {string} phone - 10 digit mobile number
@@ -8,6 +12,12 @@ import axios from 'axios';
  */
 export const sendSMS = async (phone, message, templateId) => {
   try {
+    // TEMP: OTP-TEST-MODE
+    if (isOtpTestMode()) {
+      console.log(`[OTP-TEST-MODE] Blocked real SMS to ${phone} (templateId: ${templateId || 'N/A'})`);
+      return { success: true, data: 'OTP_TEST_MODE_SMS_BLOCKED' };
+    }
+
     const {
       NIMBUS_USER_ID,
       NIMBUS_AUTH_KEY,

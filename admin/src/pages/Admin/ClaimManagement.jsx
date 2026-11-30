@@ -13,15 +13,15 @@ const cleanImageUrl = (url) => {
   if (!url) return "";
   if (url.startsWith("blob:") || url.startsWith("data:")) return url;
 
-  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.jssabhiyan.com/api");
+  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com");
   const apiBase = rawApi.replace(/\/api\/?$/, "");
 
-  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("jssabhiyan.com") && !url.includes("localhost:")) {
+  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("janarogyapariyojana.com") && !url.includes("localhost:")) {
     return url;
   }
 
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.DEV) {
-    return url.replace("https://api.jssabhiyan.com/api", `${apiBase}/api`);
+  if (url.includes("api.janarogyapariyojana.com") && import.meta.env.DEV) {
+    return url.replace("https://api.janarogyapariyojana.com", `${apiBase}/api`);
   }
 
   if (url.includes("localhost:5000/api")) {
@@ -118,17 +118,17 @@ const ClaimManagement = () => {
             const bName = b.nameHi ? `${b.name} / ${b.nameHi}` : b.name;
             return bName === zmBlock;
           });
-          
+
           let res;
           if (selectedBlock && selectedBlock._id) {
-             res = await locationAPI.getPanchayats({ blockId: selectedBlock._id, all: true });
+            res = await locationAPI.getPanchayats({ blockId: selectedBlock._id, all: true });
           } else {
-             const cleanState = zmState.split('/')[0].trim();
-             const cleanDistrict = zmDistrict.split('/')[0].trim();
-             const cleanBlock = zmBlock.split('/')[0].trim();
-             res = await locationAPI.getPanchayats({ state: cleanState, district: cleanDistrict, search: cleanBlock, all: true });
+            const cleanState = zmState.split('/')[0].trim();
+            const cleanDistrict = zmDistrict.split('/')[0].trim();
+            const cleanBlock = zmBlock.split('/')[0].trim();
+            res = await locationAPI.getPanchayats({ state: cleanState, district: cleanDistrict, search: cleanBlock, all: true });
           }
-          
+
           if (Array.isArray(res)) setAvailablePanchayats(res);
           else if (res && res.data) setAvailablePanchayats(res.data);
         } catch (err) {
@@ -173,12 +173,12 @@ const ClaimManagement = () => {
           const districtRaw = selectedClaim.card?.district || "Unknown";
           const state = getEnglishName(stateRaw);
           const district = getEnglishName(districtRaw);
-          
+
           if (state !== "N/A" && state !== "Unknown" && district !== "N/A" && district !== "Unknown") {
             const res = await employeesAPI.getLocationOfficers(state, district);
             if (res.success) setHierarchyData(res.data);
           } else {
-             setHierarchyData(null);
+            setHierarchyData(null);
           }
         } catch (e) {
           console.error("Hierarchy fetch error", e);
@@ -274,7 +274,7 @@ const ClaimManagement = () => {
       toast.error("Rejection reason is required");
       return;
     }
-    
+
     try {
       setUpdating(true);
       const res = await claimsAPI.updateStatus(selectedClaim._id, 'rejected', rejectReason);
@@ -316,7 +316,7 @@ const ClaimManagement = () => {
   const handleProcessPayment = async () => {
     try {
       setUpdating(true);
-      
+
       let payload;
       if (paymentMethod === 'manual' && paymentSlipFile) {
         payload = new FormData();
@@ -399,7 +399,7 @@ const ClaimManagement = () => {
               </select>
             </div>
           </div>
-          
+
           {/* Location Filters */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-t border-gray-100 pt-4">
             {/* State */}
@@ -533,16 +533,16 @@ const ClaimManagement = () => {
                       <td className="px-6 py-5 text-right">
                         <div className="flex justify-end gap-2">
                           {claim.isDeleted ? (
-                             <button onClick={() => openReviewModal(claim)} className="w-full lg:w-auto px-5 py-2.5 bg-gray-900 text-white hover:bg-black transition-all font-black text-[10px] uppercase tracking-widest whitespace-nowrap shadow-sm flex items-center justify-center gap-2 rounded-sm">
-                               View Form <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                             </button>
+                            <button onClick={() => openReviewModal(claim)} className="w-full lg:w-auto px-5 py-2.5 bg-gray-900 text-white hover:bg-black transition-all font-black text-[10px] uppercase tracking-widest whitespace-nowrap shadow-sm flex items-center justify-center gap-2 rounded-sm">
+                              View Form <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                            </button>
                           ) : claim.payoutStatus !== 'paid' && claim.status !== 'rejected' && (role?.toLowerCase() === 'admin' || role?.toLowerCase() === 'superadmin' || role?.toLowerCase() === 'staff') ? (
                             <button onClick={() => openReviewModal(claim)} className="w-full lg:w-auto px-5 py-2.5 bg-[#159447] text-white hover:bg-[#117a3a] transition-all font-black text-[10px] uppercase tracking-widest whitespace-nowrap shadow-sm flex items-center justify-center gap-2 rounded-sm">
-                              Review & Pay <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                              Review & Pay <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
                             </button>
                           ) : (
                             <button onClick={() => openReviewModal(claim)} className="w-full lg:w-auto px-5 py-2.5 bg-gray-900 text-white hover:bg-black transition-all font-black text-[10px] uppercase tracking-widest whitespace-nowrap shadow-sm flex items-center justify-center gap-2 rounded-sm">
-                              View Form <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                              View Form <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
                             </button>
                           )}
 
@@ -636,13 +636,13 @@ const ClaimManagement = () => {
               </div>
             </div>
             <div className="flex items-center justify-end gap-3 p-4 border-t border-gray-100 bg-gray-50">
-              <button 
+              <button
                 onClick={() => { setShowDeleteModal(false); setDeleteReason(""); }}
                 className="px-5 py-2.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-black text-[10px] uppercase tracking-widest rounded-sm"
               >
                 Cancel
               </button>
-              <button 
+              <button
                 onClick={handleDeleteClaim}
                 disabled={!deleteReason.trim() || updating}
                 className="px-5 py-2.5 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 font-black text-[10px] uppercase tracking-widest flex items-center gap-2 rounded-sm"
@@ -676,16 +676,16 @@ const ClaimManagement = () => {
                     <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[#159447] text-white text-xs font-black shadow-md">1</div>
                     <div className={`text-[11px] font-black uppercase tracking-widest ${adminStep >= 1 ? 'text-[#159447]' : 'text-gray-400'}`}>Review Details</div>
                   </div>
-                  
+
                   <div className={`flex-1 h-[2px] mx-4 ${adminStep >= 2 ? 'bg-[#159447]' : 'bg-gray-200'}`}></div>
-                  
+
                   <div className="flex items-center gap-2">
                     <div className={`flex items-center justify-center w-8 h-8 rounded-full text-xs font-black shadow-md ${adminStep >= 2 ? 'bg-[#159447] text-white' : 'bg-gray-100 text-gray-400 border border-gray-200'}`}>2</div>
                     <div className={`text-[11px] font-black uppercase tracking-widest ${adminStep >= 2 ? 'text-[#159447]' : 'text-gray-400'}`}>Approved Amount</div>
                   </div>
-                  
+
                   <div className={`flex-1 h-[2px] mx-4 ${adminStep >= 3 ? 'bg-[#159447]' : 'bg-gray-200'}`}></div>
-                  
+
                   <div className="flex items-center gap-2">
                     <div className={`flex items-center justify-center w-8 h-8 rounded-full text-xs font-black shadow-md ${adminStep >= 3 ? 'bg-[#159447] text-white' : 'bg-gray-100 text-gray-400 border border-gray-200'}`}>3</div>
                     <div className={`text-[11px] font-black uppercase tracking-widest ${adminStep >= 3 ? 'text-[#159447]' : 'text-gray-400'}`}>Pay Claim</div>
@@ -713,212 +713,212 @@ const ClaimManagement = () => {
               {(!(selectedClaim.payoutStatus !== 'paid' && selectedClaim.status !== 'rejected' && (role?.toLowerCase() === 'admin' || role?.toLowerCase() === 'superadmin' || role?.toLowerCase() === 'staff')) || adminStep === 1) && (
                 <div className="bg-white p-6 shadow-sm rounded-sm border border-gray-100">
                   {activeTab === "details" && (
-                <div className="space-y-6">
-                  {/* Status & Payout Track */}
-                  {selectedClaim.payoutStatus === 'paid' && (
-                    <div className="bg-blue-50 border border-blue-200 p-4 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="bg-blue-600 p-2"><CheckCircle2 className="text-white" size={20} /></div>
-                        <div>
-                          <p className="text-[12px] font-black text-blue-900 uppercase tracking-widest">Payment Successful</p>
-                          <p className="text-[10px] font-bold text-blue-600 uppercase">TXN ID: {selectedClaim.payoutId}</p>
+                    <div className="space-y-6">
+                      {/* Status & Payout Track */}
+                      {selectedClaim.payoutStatus === 'paid' && (
+                        <div className="bg-blue-50 border border-blue-200 p-4 flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="bg-blue-600 p-2"><CheckCircle2 className="text-white" size={20} /></div>
+                            <div>
+                              <p className="text-[12px] font-black text-blue-900 uppercase tracking-widest">Payment Successful</p>
+                              <p className="text-[10px] font-bold text-blue-600 uppercase">TXN ID: {selectedClaim.payoutId}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-black text-blue-900">₹{selectedClaim.approvedAmount}</p>
+                            <p className="text-[9px] font-black text-blue-600 uppercase mb-2">{new Date(selectedClaim.payoutDate || selectedClaim.updatedAt).toLocaleString()}</p>
+                            {selectedClaim.paymentSlipUrl && (
+                              <button
+                                onClick={() => {
+                                  setSelectedEvidenceUrl(cleanImageUrl(selectedClaim.paymentSlipUrl));
+                                  setEvidenceError(false);
+                                  setShowEvidenceModal(true);
+                                }}
+                                className="text-[10px] font-black bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1.5 rounded-sm transition-colors flex items-center justify-end gap-2 ml-auto uppercase tracking-widest"
+                              >
+                                <FileText size={12} /> View Payment Slip
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                        <div className="text-right">
-                          <p className="text-sm font-black text-blue-900">₹{selectedClaim.approvedAmount}</p>
-                          <p className="text-[9px] font-black text-blue-600 uppercase mb-2">{new Date(selectedClaim.payoutDate || selectedClaim.updatedAt).toLocaleString()}</p>
-                          {selectedClaim.paymentSlipUrl && (
-                            <button 
-                              onClick={() => {
-                                setSelectedEvidenceUrl(cleanImageUrl(selectedClaim.paymentSlipUrl));
-                                setEvidenceError(false);
-                                setShowEvidenceModal(true);
-                              }}
-                              className="text-[10px] font-black bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1.5 rounded-sm transition-colors flex items-center justify-end gap-2 ml-auto uppercase tracking-widest"
-                            >
-                              <FileText size={12} /> View Payment Slip
-                            </button>
+                      )}
+
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+                        {/* Left Column */}
+                        <div className="lg:col-span-7 flex flex-col gap-8">
+                          <div>
+                            <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2"><User size={16} className="text-[#159447]" /> Personal Details</h3>
+                            <dl className="space-y-3">
+                              <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Name:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.cardHolderName || selectedClaim.title}</dd></div>
+                              <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Relation:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.relation || "N/A"}</dd></div>
+                              <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Health Card:</dt><dd className="text-sm font-black text-gray-900 uppercase bg-[#159447]/10 px-2 py-0.5 rounded-sm">{selectedClaim.healthCardNumber || "N/A"}</dd></div>
+                              <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Aadhaar:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.aadhaarNumber || "N/A"}</dd></div>
+                              <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">PAN:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.panNumber || "N/A"}</dd></div>
+                              <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Phone:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.mobileNumber || "N/A"}</dd></div>
+                            </dl>
+
+                            {(role?.toLowerCase() === 'admin' || role?.toLowerCase() === 'superadmin' || role?.toLowerCase() === 'staff') && (
+                              <div className="mt-5 p-3 bg-red-50 border border-red-200 rounded-sm shadow-inner">
+                                <h4 className="text-[10px] font-black text-red-800 uppercase tracking-widest mb-2 flex items-center gap-1"><AlertCircle size={12} /> Cardholder Login Credentials</h4>
+                                <div className="space-y-1">
+                                  <div className="flex justify-between items-center"><span className="text-[11px] font-bold text-gray-600">Email/Phone:</span><span className="text-xs font-black text-gray-900 lowercase">{selectedClaim.email || selectedClaim.userId?.email || selectedClaim.userId?.phone || "N/A"}</span></div>
+                                  <div className="flex justify-between items-center"><span className="text-[11px] font-bold text-gray-600">Password (DOB):</span><span className="text-xs font-black text-gray-900 bg-white px-1.5 py-0.5 border border-gray-200">{selectedClaim.card?.dob ? new Date(selectedClaim.card.dob).toLocaleDateString('en-GB').replace(/\//g, '') : "N/A"}</span></div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          <div>
+                            <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2"><MapPin size={16} className="text-[#159447]" /> Geographic & Hierarchy Details</h3>
+                            <div className="bg-white border border-gray-200 rounded-sm shadow-sm mb-8">
+                              <div className="p-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                                <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Cardholder Zone</span>
+                                <span className="text-xs font-black text-[#159447] uppercase">{getEnglishName(selectedClaim.card?.district)}, {getEnglishName(selectedClaim.card?.state)}</span>
+                              </div>
+
+                              <div className="p-4 space-y-4">
+                                {!hierarchyData ? (
+                                  <div className="flex items-center justify-center py-4">
+                                    <Loader2 size={20} className="text-[#159447] animate-spin" />
+                                  </div>
+                                ) : (
+                                  <>
+                                    {/* DM Row */}
+                                    <div className="flex items-start gap-3">
+                                      <div className="w-8 h-8 shrink-0 bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center font-black text-xs">DM</div>
+                                      <div className="flex-1">
+                                        <h4 className="text-xs font-black text-gray-900 uppercase">{hierarchyData.DM ? hierarchyData.DM.name : "-- Vacant / Not Assigned --"}</h4>
+                                        <p className="text-[10px] font-bold text-gray-500 uppercase">District Manager</p>
+                                        {hierarchyData.DM && <p className="text-[10px] font-bold text-[#159447] mt-0.5">{hierarchyData.DM.userId?.phone} • {hierarchyData.DM.userId?.email}</p>}
+                                      </div>
+                                    </div>
+                                    <div className="ml-4 w-px h-4 bg-gray-200"></div>
+
+                                    {/* ZC Row */}
+                                    <div className="flex items-start gap-3">
+                                      <div className="w-8 h-8 shrink-0 bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-black text-xs">ZC</div>
+                                      <div className="flex-1">
+                                        <h4 className="text-xs font-black text-gray-900 uppercase">{hierarchyData.ZC ? hierarchyData.ZC.name : "-- Vacant / Not Assigned --"}</h4>
+                                        <p className="text-[10px] font-bold text-gray-500 uppercase">Zonal Coordinator</p>
+                                        {hierarchyData.ZC && <p className="text-[10px] font-bold text-[#159447] mt-0.5">{hierarchyData.ZC.userId?.phone} • {hierarchyData.ZC.userId?.email}</p>}
+                                      </div>
+                                    </div>
+                                    <div className="ml-4 w-px h-4 bg-gray-200"></div>
+
+                                    {/* RM Row */}
+                                    <div className="flex items-start gap-3">
+                                      <div className="w-8 h-8 shrink-0 bg-purple-50 text-purple-700 border border-purple-200 flex items-center justify-center font-black text-xs">RM</div>
+                                      <div className="flex-1">
+                                        <h4 className="text-xs font-black text-gray-900 uppercase">{hierarchyData.RM ? hierarchyData.RM.name : "-- Vacant / Not Assigned --"}</h4>
+                                        <p className="text-[10px] font-bold text-gray-500 uppercase">Regional Manager</p>
+                                        {hierarchyData.RM && <p className="text-[10px] font-bold text-[#159447] mt-0.5">{hierarchyData.RM.userId?.phone} • {hierarchyData.RM.userId?.email}</p>}
+                                      </div>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2"><IndianRupee size={16} className="text-[#159447]" /> Bank & Financials</h3>
+                            {selectedClaim.bankDetails ? (
+                              <dl className="space-y-3 mb-6">
+                                <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Bank Name:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.bankDetails.bankName}</dd></div>
+                                <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">A/C No:</dt><dd className="text-sm font-black text-gray-900 uppercase bg-blue-50 text-blue-800 px-2 py-0.5">{selectedClaim.bankDetails.accountNumber}</dd></div>
+                                <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">IFSC:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.bankDetails.ifscCode}</dd></div>
+                              </dl>
+                            ) : <p className="text-sm text-gray-400 italic mb-6">No bank details provided.</p>}
+
+                            <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 border border-gray-200 rounded-sm shadow-inner space-y-3">
+                              <div className="flex justify-between items-center"><span className="text-xs font-black text-gray-500 uppercase tracking-widest">Requested Exp:</span><span className="text-lg font-black text-red-600">₹{selectedClaim.totalMedicalExpenses || 0}</span></div>
+                              <div className="h-px bg-gray-200 w-full my-1"></div>
+                              <div className="flex justify-between items-center"><span className="text-xs font-black text-gray-500 uppercase tracking-widest">Approved Amt:</span><span className="text-xl font-black text-green-700">₹{selectedClaim.approvedAmount || 0}</span></div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Right Column */}
+                        <div className="lg:col-span-5 lg:border-l lg:border-gray-100 lg:pl-8">
+                          <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2">Tracking History</h3>
+                          {selectedClaim.approvalHistory && selectedClaim.approvalHistory.length > 0 ? (
+                            <div className="space-y-3 max-h-[500px] overflow-y-auto pr-3 styled-scrollbar">
+                              {selectedClaim.approvalHistory.map((hist, idx) => (
+                                <div key={idx} className="bg-gray-50 border border-gray-100 p-3.5 flex flex-col rounded-sm shadow-sm relative">
+                                  <div className="flex justify-between items-start mb-2">
+                                    <span className={`text-[10px] font-black px-2 py-1 uppercase tracking-widest ${hist.role === 'CARDHOLDER'
+                                      ? 'text-green-700 bg-green-50 border border-green-200'
+                                      : hist.remark?.startsWith('DELETED BY ADMIN') || hist.status?.toLowerCase() === 'rejected'
+                                        ? 'text-red-600 bg-red-50 border border-red-200'
+                                        : 'text-blue-600 bg-blue-50 border border-blue-100'
+                                      }`}>
+                                      {hist.role === 'CARDHOLDER'
+                                        ? 'Resubmitted by Cardholder'
+                                        : hist.remark?.startsWith('DELETED BY ADMIN')
+                                          ? 'DELETED BY ADMIN'
+                                          : hist.status?.toLowerCase() === 'rejected'
+                                            ? `Rejected by ${hist.role}`
+                                            : `${hist.role} Level`}
+                                    </span>
+                                    <span className="text-[9px] font-bold text-gray-400 mt-1">{new Date(hist.date).toLocaleString()}</span>
+                                  </div>
+                                  <p className="text-xs font-bold text-gray-700 italic border-l-2 border-gray-200 pl-2 ml-1">"{hist.remark}"</p>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-center h-48 bg-gray-50 border border-gray-100 border-dashed">
+                              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">No history yet</p>
+                            </div>
                           )}
                         </div>
                       </div>
+                    </div>
                   )}
 
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-                    {/* Left Column */}
-                    <div className="lg:col-span-7 flex flex-col gap-8">
-                      <div>
-                        <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2"><User size={16} className="text-[#159447]" /> Personal Details</h3>
-                        <dl className="space-y-3">
-                          <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Name:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.cardHolderName || selectedClaim.title}</dd></div>
-                          <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Relation:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.relation || "N/A"}</dd></div>
-                          <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Health Card:</dt><dd className="text-sm font-black text-gray-900 uppercase bg-[#159447]/10 px-2 py-0.5 rounded-sm">{selectedClaim.healthCardNumber || "N/A"}</dd></div>
-                          <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Aadhaar:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.aadhaarNumber || "N/A"}</dd></div>
-                          <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">PAN:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.panNumber || "N/A"}</dd></div>
-                          <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Phone:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.mobileNumber || "N/A"}</dd></div>
-                        </dl>
+                  {activeTab === "documents" && (
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                      {getDocKeys().map(key => {
+                        const docValue = selectedClaim.documents[key];
 
-                        {(role?.toLowerCase() === 'admin' || role?.toLowerCase() === 'superadmin' || role?.toLowerCase() === 'staff') && (
-                          <div className="mt-5 p-3 bg-red-50 border border-red-200 rounded-sm shadow-inner">
-                            <h4 className="text-[10px] font-black text-red-800 uppercase tracking-widest mb-2 flex items-center gap-1"><AlertCircle size={12} /> Cardholder Login Credentials</h4>
-                            <div className="space-y-1">
-                              <div className="flex justify-between items-center"><span className="text-[11px] font-bold text-gray-600">Email/Phone:</span><span className="text-xs font-black text-gray-900 lowercase">{selectedClaim.email || selectedClaim.userId?.email || selectedClaim.userId?.phone || "N/A"}</span></div>
-                              <div className="flex justify-between items-center"><span className="text-[11px] font-bold text-gray-600">Password (DOB):</span><span className="text-xs font-black text-gray-900 bg-white px-1.5 py-0.5 border border-gray-200">{selectedClaim.card?.dob ? new Date(selectedClaim.card.dob).toLocaleDateString('en-GB').replace(/\//g, '') : "N/A"}</span></div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      <div>
-                        <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2"><MapPin size={16} className="text-[#159447]" /> Geographic & Hierarchy Details</h3>
-                        <div className="bg-white border border-gray-200 rounded-sm shadow-sm mb-8">
-                          <div className="p-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
-                            <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Cardholder Zone</span>
-                            <span className="text-xs font-black text-[#159447] uppercase">{getEnglishName(selectedClaim.card?.district)}, {getEnglishName(selectedClaim.card?.state)}</span>
-                          </div>
-                          
-                          <div className="p-4 space-y-4">
-                            {!hierarchyData ? (
-                               <div className="flex items-center justify-center py-4">
-                                  <Loader2 size={20} className="text-[#159447] animate-spin" />
-                               </div>
-                            ) : (
-                              <>
-                                {/* DM Row */}
-                                <div className="flex items-start gap-3">
-                                  <div className="w-8 h-8 shrink-0 bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center font-black text-xs">DM</div>
-                                  <div className="flex-1">
-                                    <h4 className="text-xs font-black text-gray-900 uppercase">{hierarchyData.DM ? hierarchyData.DM.name : "-- Vacant / Not Assigned --"}</h4>
-                                    <p className="text-[10px] font-bold text-gray-500 uppercase">District Manager</p>
-                                    {hierarchyData.DM && <p className="text-[10px] font-bold text-[#159447] mt-0.5">{hierarchyData.DM.userId?.phone} • {hierarchyData.DM.userId?.email}</p>}
+                        const renderDocumentCard = (url, label, uniqueKey) => {
+                          if (!url || url === "null") return null;
+                          const isPdf = url.endsWith('.pdf') || url.includes('.pdf');
+                          return (
+                            <div key={uniqueKey} className="relative border border-gray-200 bg-white shadow-sm hover:shadow-md hover:border-[#159447] transition-all group cursor-pointer rounded-sm overflow-hidden flex flex-col h-48" onClick={() => {
+                              setSelectedEvidenceUrl(cleanImageUrl(url));
+                              setEvidenceError(false);
+                              setShowEvidenceModal(true);
+                            }}>
+                              <div className="flex-1 bg-gray-50 flex items-center justify-center overflow-hidden p-2 group-hover:bg-[#159447]/5 transition-colors">
+                                {isPdf ? (
+                                  <div className="flex flex-col items-center justify-center gap-2 text-red-500">
+                                    <FileText size={48} strokeWidth={1.5} />
+                                    <span className="text-[10px] font-black text-red-600 uppercase tracking-widest bg-red-100 px-2 py-0.5 rounded-full">PDF Document</span>
                                   </div>
-                                </div>
-                                <div className="ml-4 w-px h-4 bg-gray-200"></div>
-
-                                {/* ZC Row */}
-                                <div className="flex items-start gap-3">
-                                  <div className="w-8 h-8 shrink-0 bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-black text-xs">ZC</div>
-                                  <div className="flex-1">
-                                    <h4 className="text-xs font-black text-gray-900 uppercase">{hierarchyData.ZC ? hierarchyData.ZC.name : "-- Vacant / Not Assigned --"}</h4>
-                                    <p className="text-[10px] font-bold text-gray-500 uppercase">Zonal Coordinator</p>
-                                    {hierarchyData.ZC && <p className="text-[10px] font-bold text-[#159447] mt-0.5">{hierarchyData.ZC.userId?.phone} • {hierarchyData.ZC.userId?.email}</p>}
-                                  </div>
-                                </div>
-                                <div className="ml-4 w-px h-4 bg-gray-200"></div>
-
-                                {/* RM Row */}
-                                <div className="flex items-start gap-3">
-                                  <div className="w-8 h-8 shrink-0 bg-purple-50 text-purple-700 border border-purple-200 flex items-center justify-center font-black text-xs">RM</div>
-                                  <div className="flex-1">
-                                    <h4 className="text-xs font-black text-gray-900 uppercase">{hierarchyData.RM ? hierarchyData.RM.name : "-- Vacant / Not Assigned --"}</h4>
-                                    <p className="text-[10px] font-bold text-gray-500 uppercase">Regional Manager</p>
-                                    {hierarchyData.RM && <p className="text-[10px] font-bold text-[#159447] mt-0.5">{hierarchyData.RM.userId?.phone} • {hierarchyData.RM.userId?.email}</p>}
-                                  </div>
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2"><IndianRupee size={16} className="text-[#159447]" /> Bank & Financials</h3>
-                        {selectedClaim.bankDetails ? (
-                          <dl className="space-y-3 mb-6">
-                            <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">Bank Name:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.bankDetails.bankName}</dd></div>
-                            <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">A/C No:</dt><dd className="text-sm font-black text-gray-900 uppercase bg-blue-50 text-blue-800 px-2 py-0.5">{selectedClaim.bankDetails.accountNumber}</dd></div>
-                            <div className="flex justify-between items-center"><dt className="text-xs font-bold text-gray-500">IFSC:</dt><dd className="text-sm font-black text-gray-900 uppercase">{selectedClaim.bankDetails.ifscCode}</dd></div>
-                          </dl>
-                        ) : <p className="text-sm text-gray-400 italic mb-6">No bank details provided.</p>}
-
-                        <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 border border-gray-200 rounded-sm shadow-inner space-y-3">
-                          <div className="flex justify-between items-center"><span className="text-xs font-black text-gray-500 uppercase tracking-widest">Requested Exp:</span><span className="text-lg font-black text-red-600">₹{selectedClaim.totalMedicalExpenses || 0}</span></div>
-                          <div className="h-px bg-gray-200 w-full my-1"></div>
-                          <div className="flex justify-between items-center"><span className="text-xs font-black text-gray-500 uppercase tracking-widest">Approved Amt:</span><span className="text-xl font-black text-green-700">₹{selectedClaim.approvedAmount || 0}</span></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right Column */}
-                    <div className="lg:col-span-5 lg:border-l lg:border-gray-100 lg:pl-8">
-                      <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2">Tracking History</h3>
-                      {selectedClaim.approvalHistory && selectedClaim.approvalHistory.length > 0 ? (
-                        <div className="space-y-3 max-h-[500px] overflow-y-auto pr-3 styled-scrollbar">
-                          {selectedClaim.approvalHistory.map((hist, idx) => (
-                            <div key={idx} className="bg-gray-50 border border-gray-100 p-3.5 flex flex-col rounded-sm shadow-sm relative">
-                              <div className="flex justify-between items-start mb-2">
-                                <span className={`text-[10px] font-black px-2 py-1 uppercase tracking-widest ${hist.role === 'CARDHOLDER'
-                                  ? 'text-green-700 bg-green-50 border border-green-200'
-                                  : hist.remark?.startsWith('DELETED BY ADMIN') || hist.status?.toLowerCase() === 'rejected'
-                                    ? 'text-red-600 bg-red-50 border border-red-200'
-                                    : 'text-blue-600 bg-blue-50 border border-blue-100'
-                                  }`}>
-                                  {hist.role === 'CARDHOLDER'
-                                    ? 'Resubmitted by Cardholder'
-                                    : hist.remark?.startsWith('DELETED BY ADMIN')
-                                      ? 'DELETED BY ADMIN'
-                                      : hist.status?.toLowerCase() === 'rejected'
-                                        ? `Rejected by ${hist.role}`
-                                        : `${hist.role} Level`}
-                                </span>
-                                <span className="text-[9px] font-bold text-gray-400 mt-1">{new Date(hist.date).toLocaleString()}</span>
+                                ) : (
+                                  <img src={cleanImageUrl(url)} alt={label} className="w-full h-full object-contain filter group-hover:brightness-110 transition-all" />
+                                )}
                               </div>
-                              <p className="text-xs font-bold text-gray-700 italic border-l-2 border-gray-200 pl-2 ml-1">"{hist.remark}"</p>
+                              <div className="bg-white border-t border-gray-100 p-3 flex flex-col items-center justify-center">
+                                <p className="text-[11px] font-black text-gray-800 uppercase tracking-wider truncate w-full text-center">{label}</p>
+                                <p className="text-[9px] font-bold text-[#159447] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity mt-1">Click to view</p>
+                              </div>
                             </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-center h-48 bg-gray-50 border border-gray-100 border-dashed">
-                          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">No history yet</p>
-                        </div>
+                          );
+                        };
+
+                        if (Array.isArray(docValue)) {
+                          return docValue.map((url, index) => renderDocumentCard(url, `${key.replace(/([A-Z])/g, ' $1').trim()} ${index + 1}`, `${key}-${index}`));
+                        }
+                        return renderDocumentCard(docValue, key.replace(/([A-Z])/g, ' $1').trim(), key);
+                      })}
+                      {getDocKeys().length === 0 && (
+                        <p className="text-xs text-gray-400 italic col-span-full text-center py-10">No documents found.</p>
                       )}
                     </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === "documents" && (
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-                  {getDocKeys().map(key => {
-                    const docValue = selectedClaim.documents[key];
-                    
-                    const renderDocumentCard = (url, label, uniqueKey) => {
-                      if (!url || url === "null") return null;
-                      const isPdf = url.endsWith('.pdf') || url.includes('.pdf');
-                      return (
-                        <div key={uniqueKey} className="relative border border-gray-200 bg-white shadow-sm hover:shadow-md hover:border-[#159447] transition-all group cursor-pointer rounded-sm overflow-hidden flex flex-col h-48" onClick={() => {
-                          setSelectedEvidenceUrl(cleanImageUrl(url));
-                          setEvidenceError(false);
-                          setShowEvidenceModal(true);
-                        }}>
-                          <div className="flex-1 bg-gray-50 flex items-center justify-center overflow-hidden p-2 group-hover:bg-[#159447]/5 transition-colors">
-                            {isPdf ? (
-                              <div className="flex flex-col items-center justify-center gap-2 text-red-500">
-                                <FileText size={48} strokeWidth={1.5} />
-                                <span className="text-[10px] font-black text-red-600 uppercase tracking-widest bg-red-100 px-2 py-0.5 rounded-full">PDF Document</span>
-                              </div>
-                            ) : (
-                              <img src={cleanImageUrl(url)} alt={label} className="w-full h-full object-contain filter group-hover:brightness-110 transition-all" />
-                            )}
-                          </div>
-                          <div className="bg-white border-t border-gray-100 p-3 flex flex-col items-center justify-center">
-                            <p className="text-[11px] font-black text-gray-800 uppercase tracking-wider truncate w-full text-center">{label}</p>
-                            <p className="text-[9px] font-bold text-[#159447] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity mt-1">Click to view</p>
-                          </div>
-                        </div>
-                      );
-                    };
-
-                    if (Array.isArray(docValue)) {
-                      return docValue.map((url, index) => renderDocumentCard(url, `${key.replace(/([A-Z])/g, ' $1').trim()} ${index + 1}`, `${key}-${index}`));
-                    }
-                    return renderDocumentCard(docValue, key.replace(/([A-Z])/g, ' $1').trim(), key);
-                  })}
-                  {getDocKeys().length === 0 && (
-                    <p className="text-xs text-gray-400 italic col-span-full text-center py-10">No documents found.</p>
                   )}
                 </div>
-              )}
-              </div>
               )}
 
               {/* Step 2 Content: Approved Amount */}
@@ -932,15 +932,15 @@ const ClaimManagement = () => {
                       <h3 className="text-xl font-black text-gray-900 uppercase tracking-widest">Final Approved Amount</h3>
                       <p className="text-xs font-bold text-gray-500">Requested Amount: <span className="text-red-600 font-black">₹{selectedClaim.totalMedicalExpenses || 0}</span></p>
                     </div>
-                    
+
                     <div className="space-y-3">
                       <label className="text-xs font-black text-gray-700 uppercase tracking-widest text-center block">Enter Amount to Approve (₹)</label>
-                      <input 
-                        type="number" 
-                        value={approvedAmountInput} 
-                        onChange={(e) => setApprovedAmountInput(e.target.value)} 
-                        className="w-full px-6 py-4 text-center text-3xl border-2 border-gray-300 focus:border-[#159447] outline-none font-black text-[#159447] rounded-md transition-colors" 
-                        placeholder="0" 
+                      <input
+                        type="number"
+                        value={approvedAmountInput}
+                        onChange={(e) => setApprovedAmountInput(e.target.value)}
+                        className="w-full px-6 py-4 text-center text-3xl border-2 border-gray-300 focus:border-[#159447] outline-none font-black text-[#159447] rounded-md transition-colors"
+                        placeholder="0"
                         autoFocus
                       />
                     </div>
@@ -965,30 +965,30 @@ const ClaimManagement = () => {
                         </button>
                       </div>
                       <div className="text-center mt-4">
-                         <p className="text-xs font-bold text-gray-500">Approved Amount to Pay: <span className="text-[#159447] font-black text-lg">₹{approvedAmountInput || selectedClaim.approvedAmount}</span></p>
+                        <p className="text-xs font-bold text-gray-500">Approved Amount to Pay: <span className="text-[#159447] font-black text-lg">₹{approvedAmountInput || selectedClaim.approvedAmount}</span></p>
                       </div>
                     </div>
 
                     <div className="w-full md:w-[350px] bg-white p-5 border border-gray-200 shadow-sm rounded-sm space-y-4">
                       <div className="space-y-1">
                         <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Remark / Note (Optional)</label>
-                        <textarea 
-                          value={remark} 
-                          onChange={(e) => setRemark(e.target.value)} 
-                          className="w-full px-3 py-2 border border-gray-300 focus:border-[#159447] outline-none text-sm min-h-[80px]" 
+                        <textarea
+                          value={remark}
+                          onChange={(e) => setRemark(e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 focus:border-[#159447] outline-none text-sm min-h-[80px]"
                           placeholder={paymentMethod === 'manual' ? "Transaction ID, Reference Number, etc." : "Any remarks..."}
                         ></textarea>
                       </div>
-                      
+
                       {paymentMethod === 'manual' && (
                         <div className="space-y-1">
                           <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Upload Payment Proof</label>
                           <div className="relative border-2 border-dashed border-gray-300 hover:border-[#159447] bg-gray-50 rounded-sm p-4 text-center cursor-pointer transition-colors">
-                            <input 
-                              type="file" 
-                              accept="image/*,.pdf" 
-                              onChange={(e) => setPaymentSlipFile(e.target.files[0])} 
-                              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
+                            <input
+                              type="file"
+                              accept="image/*,.pdf"
+                              onChange={(e) => setPaymentSlipFile(e.target.files[0])}
+                              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                             />
                             {paymentSlipFile ? (
                               <div className="flex flex-col items-center gap-1">
@@ -1023,7 +1023,7 @@ const ClaimManagement = () => {
                       </button>
                     )}
                   </div>
-                  
+
                   <div className="flex items-center gap-3">
                     <button onClick={() => setShowReviewModal(false)} className="px-6 py-3 text-[11px] font-black text-gray-500 hover:text-black transition-colors uppercase tracking-widest">
                       Cancel
@@ -1041,12 +1041,12 @@ const ClaimManagement = () => {
                     )}
 
                     {adminStep === 2 && (
-                      <button 
+                      <button
                         onClick={async () => {
                           await handleApproveAmount();
                           if (Number(approvedAmountInput) > 0) setAdminStep(3);
-                        }} 
-                        disabled={updating || !approvedAmountInput} 
+                        }}
+                        disabled={updating || !approvedAmountInput}
                         className="px-8 py-3 bg-[#159447] text-white text-[11px] font-black uppercase tracking-widest hover:bg-[#117a3a] disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors rounded-sm shadow-md flex items-center gap-2"
                       >
                         {updating ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Save Amount & Next

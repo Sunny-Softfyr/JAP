@@ -29,7 +29,7 @@ const cleanImageUrl = (url) => {
 
   const API_BASE_URL = import.meta.env.MODE === "development"
     ? "http://localhost:3005/api"
-    : "https://api.jssabhiyan.com/api";
+    : "https://api.janarogyapariyojana.com";
 
   // If the URL has a localhost base with any port, replace the base domain up to /api
   if (url.includes("localhost:") && url.includes("/api")) {
@@ -38,8 +38,8 @@ const cleanImageUrl = (url) => {
   }
 
   // If it's already a full production URL and we are in development, fix it
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.MODE === "development") {
-    return url.replace("https://api.jssabhiyan.com/api", API_BASE_URL);
+  if (url.includes("api.janarogyapariyojana.com/api") && import.meta.env.MODE === "development") {
+    return url.replace("https://api.janarogyapariyojana.com", API_BASE_URL);
   }
 
   // If it's already a full URL (and not one of our APIs that needs fixing), return as is
@@ -165,7 +165,7 @@ const FeedManagement = () => {
 
     try {
       setUpdating(true);
-      const res = await feedAPI.editFeed(selectedFeed._id, { 
+      const res = await feedAPI.editFeed(selectedFeed._id, {
         text: editText,
         image: editImage,
         images: editImages
@@ -234,7 +234,7 @@ const FeedManagement = () => {
   return (
     <DashboardLayout>
       <div className="p-0 ml-0 md:ml-6 px-2 md:px-0 mt-4 space-y-4 h-full max-w-[99rem]">
-        
+
         {/* Top Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mr-4">
           <StatCard label="Total Submissions" value={stats.total} icon={<FileText className="w-5 h-5" />} />
@@ -337,8 +337,8 @@ const FeedManagement = () => {
                         <div className="flex flex-wrap justify-center gap-2 min-w-[100px]">
                           {(feed.images?.length > 0) ? (
                             feed.images.map((img, i) => (
-                              <div 
-                                key={i} 
+                              <div
+                                key={i}
                                 className="relative w-10 h-10 border border-gray-300 rounded-none overflow-hidden cursor-pointer group shadow-sm bg-gray-50"
                                 onClick={() => setViewerImage(cleanImageUrl(img))}
                                 title={`View Image ${i + 1}`}
@@ -350,16 +350,16 @@ const FeedManagement = () => {
                               </div>
                             ))
                           ) : feed.image ? (
-                              <div 
-                                className="relative w-10 h-10 border border-gray-300 rounded-none overflow-hidden cursor-pointer group shadow-sm bg-gray-50"
-                                onClick={() => setViewerImage(cleanImageUrl(feed.image))}
-                                title="View Attachment"
-                              >
-                                <img src={cleanImageUrl(feed.image)} alt="Thumb" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
-                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                  <Eye size={14} className="text-white" />
-                                </div>
+                            <div
+                              className="relative w-10 h-10 border border-gray-300 rounded-none overflow-hidden cursor-pointer group shadow-sm bg-gray-50"
+                              onClick={() => setViewerImage(cleanImageUrl(feed.image))}
+                              title="View Attachment"
+                            >
+                              <img src={cleanImageUrl(feed.image)} alt="Thumb" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <Eye size={14} className="text-white" />
                               </div>
+                            </div>
                           ) : (
                             <span className="text-[10px] font-bold text-gray-300 uppercase italic">No Media</span>
                           )}
@@ -428,7 +428,7 @@ const FeedManagement = () => {
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
                 Showing <span className="text-gray-900">{(page - 1) * 15 + 1}</span> to <span className="text-gray-900">{Math.min(page * 15, pagination.total)}</span> of <span className="text-gray-900">{pagination.total}</span> Results
               </p>
-              
+
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setPage(1)}
@@ -451,7 +451,7 @@ const FeedManagement = () => {
                     const maxVisible = 5;
                     let start = Math.max(1, page - 2);
                     let end = Math.min(pagination.pages, start + maxVisible - 1);
-                    
+
                     if (end - start < maxVisible - 1) {
                       start = Math.max(1, end - maxVisible + 1);
                     }
@@ -461,11 +461,10 @@ const FeedManagement = () => {
                         <button
                           key={i}
                           onClick={() => setPage(i)}
-                          className={`w-10 h-10 border-2 font-black text-xs transition-all ${
-                            page === i 
-                              ? 'bg-[#3AB000] border-[#3AB000] text-white shadow-lg shadow-green-100' 
-                              : 'bg-white border-gray-200 text-gray-400 hover:border-[#3AB000] hover:text-[#3AB000]'
-                          }`}
+                          className={`w-10 h-10 border-2 font-black text-xs transition-all ${page === i
+                            ? 'bg-[#3AB000] border-[#3AB000] text-white shadow-lg shadow-green-100'
+                            : 'bg-white border-gray-200 text-gray-400 hover:border-[#3AB000] hover:text-[#3AB000]'
+                            }`}
                         >
                           {i}
                         </button>
@@ -512,7 +511,7 @@ const FeedManagement = () => {
                 <div className="p-4 bg-gray-50 border border-gray-100 space-y-3">
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Publication Content</p>
                   <p className="text-sm font-bold text-gray-800 leading-relaxed italic border-l-4 border-gray-200 pl-4 bg-white py-3 border-y border-r border-gray-100">"{selectedFeed.text}"</p>
-                  
+
                   {/* Images Grid in Modal */}
                   {selectedFeed.images?.length > 0 ? (
                     <div className="grid grid-cols-2 gap-2 mt-4">
@@ -622,8 +621,8 @@ const FeedManagement = () => {
                 {selectedFeed.images?.length > 0 ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {selectedFeed.images.map((img, i) => (
-                      <div 
-                        key={i} 
+                      <div
+                        key={i}
                         className="relative aspect-video border border-gray-300 overflow-hidden cursor-pointer group shadow-sm bg-gray-50"
                         onClick={() => setViewerImage(cleanImageUrl(img))}
                       >
@@ -635,7 +634,7 @@ const FeedManagement = () => {
                     ))}
                   </div>
                 ) : selectedFeed.image ? (
-                  <div 
+                  <div
                     className="relative max-w-sm aspect-video border border-gray-300 overflow-hidden cursor-pointer group shadow-sm bg-gray-50"
                     onClick={() => setViewerImage(cleanImageUrl(selectedFeed.image))}
                   >
@@ -671,8 +670,8 @@ const FeedManagement = () => {
 
             {/* Footer Actions */}
             <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end">
-              <button 
-                onClick={() => setShowModal(false)} 
+              <button
+                onClick={() => setShowModal(false)}
                 className="px-6 py-2.5 text-xs font-black text-gray-500 uppercase tracking-widest bg-white border border-gray-200 hover:bg-gray-50 transition-colors rounded-none shadow-sm"
               >
                 Close View
@@ -729,7 +728,7 @@ const FeedManagement = () => {
               {/* Media Edit Section */}
               <div className="space-y-2">
                 <label className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] block">Feed Image Attachment</label>
-                
+
                 {uploadingImage ? (
                   <div className="p-6 border border-dashed border-gray-300 bg-gray-50 flex flex-col items-center justify-center gap-2">
                     <Loader2 size={24} className="animate-spin text-[#3AB000]" />
@@ -737,19 +736,19 @@ const FeedManagement = () => {
                   </div>
                 ) : editImage || editImages?.length > 0 ? (
                   <div className="relative group border border-gray-300 overflow-hidden max-w-xs bg-gray-50 p-2 space-y-2">
-                    <img 
-                      src={cleanImageUrl(editImage || editImages[0])} 
-                      alt="Current Feed attachment" 
-                      className="w-full h-40 object-cover border border-gray-200" 
+                    <img
+                      src={cleanImageUrl(editImage || editImages[0])}
+                      alt="Current Feed attachment"
+                      className="w-full h-40 object-cover border border-gray-200"
                     />
                     <div className="flex items-center gap-2">
                       <label className="flex-1 text-center py-2 bg-black hover:bg-gray-800 text-white text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors shadow-sm block">
                         Change Image
-                        <input 
-                          type="file" 
-                          accept="image/*" 
-                          onChange={handleImageChange} 
-                          className="hidden" 
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageChange}
+                          className="hidden"
                         />
                       </label>
                       <button
@@ -766,11 +765,11 @@ const FeedManagement = () => {
                     <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">No Image Attached to Feed</span>
                     <label className="px-6 py-2.5 bg-black hover:bg-gray-800 text-white text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors shadow-sm block">
                       Upload Image
-                      <input 
-                        type="file" 
-                        accept="image/*" 
-                        onChange={handleImageChange} 
-                        className="hidden" 
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="hidden"
                       />
                     </label>
                   </div>
@@ -780,8 +779,8 @@ const FeedManagement = () => {
 
             {/* Footer Actions */}
             <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3">
-              <button 
-                onClick={() => setShowModal(false)} 
+              <button
+                onClick={() => setShowModal(false)}
                 className="px-6 py-2.5 text-xs font-black text-gray-500 uppercase tracking-widest bg-white border border-gray-200 hover:bg-gray-50 transition-colors rounded-none"
               >
                 Cancel
@@ -803,21 +802,21 @@ const FeedManagement = () => {
       {viewerImage && (
         <div className="fixed inset-0 z-[20000] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in duration-300" onClick={() => setViewerImage(null)}>
           <div className="relative max-w-5xl w-full h-full flex items-center justify-center pointer-events-none">
-            <button 
-              onClick={() => setViewerImage(null)} 
+            <button
+              onClick={() => setViewerImage(null)}
               className="absolute top-4 right-4 z-10 p-3 bg-white/10 hover:bg-[#3AB000] text-white transition-all rounded-none border border-white/20 pointer-events-auto shadow-2xl"
             >
               <X size={24} strokeWidth={3} />
             </button>
-            <img 
-              src={cleanImageUrl(viewerImage)} 
-              alt="Full view" 
+            <img
+              src={cleanImageUrl(viewerImage)}
+              alt="Full view"
               className="max-w-full max-h-full object-contain shadow-2xl pointer-events-auto border-4 border-white/10"
-              onClick={(e) => e.stopPropagation()} 
+              onClick={(e) => e.stopPropagation()}
             />
           </div>
           <div className="absolute bottom-10 left-1/2 -translate-x-1/2 bg-black/60 px-6 py-2 border border-white/20 text-white text-[10px] font-black uppercase tracking-[0.3em]">
-             Press anywhere to close preview
+            Press anywhere to close preview
           </div>
         </div>
       )}

@@ -28,15 +28,15 @@ const cleanImageUrl = (url) => {
   if (!url) return "";
   if (url.startsWith("blob:") || url.startsWith("data:")) return url;
 
-  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.jssabhiyan.com/api");
+  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com");
   const apiBase = rawApi.replace(/\/api\/?$/, "");
 
-  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("jssabhiyan.com") && !url.includes("localhost:")) {
+  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("janarogyapariyojana.com") && !url.includes("localhost:")) {
     return url;
   }
 
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.DEV) {
-    return url.replace("https://api.jssabhiyan.com/api", `${apiBase}/api`);
+  if (url.includes("api.janarogyapariyojana.com/api") && import.meta.env.DEV) {
+    return url.replace("https://api.janarogyapariyojana.com", `${apiBase}/api`);
   }
 
   if (url.includes("localhost:5000/api")) {
@@ -225,7 +225,7 @@ export const AuthorizationTemplate = ({ application, formData, empId, logo, temp
       </div>
 
       <div className="text-center mb-8  mt-3">
-        <img src={logoLong} alt="JSSA Header" className="w-full max-w-[450px] mx-auto" />
+        <img src={logoLong} alt="JAP Header" className="w-full max-w-[450px] mx-auto" />
         <div className="w-full h-[1px] bg-green-500/30 mt-4"></div>
       </div>
 
@@ -421,7 +421,7 @@ export const ConsentTemplate = ({ application, formData, empId, logo, templateRe
       </div>
 
       <div className="text-center mb-8  mt-3">
-        <img src={logoLong} alt="JSSA Header" className="w-full max-w-[450px] mx-auto" />
+        <img src={logoLong} alt="JAP Header" className="w-full max-w-[450px] mx-auto" />
         <div className="w-full h-[1px] bg-green-500/30 mt-4"></div>
       </div>
 
@@ -579,7 +579,7 @@ export const MOUTemplate = ({ application, formData, empId, logo, templateRef, d
 
         {/* Centered Header */}
         <div className="text-center mb-8  mt-3">
-          <img src={logoLong} alt="JSSA Header" className="w-full max-w-[450px] mx-auto" />
+          <img src={logoLong} alt="JAP Header" className="w-full max-w-[450px] mx-auto" />
           <div className="w-full h-[1px] bg-green-500/30 mt-4"></div>
         </div>
 

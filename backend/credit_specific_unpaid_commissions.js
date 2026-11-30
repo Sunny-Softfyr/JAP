@@ -20,7 +20,7 @@ const EXECUTE = false; // 100% READ ONLY
 async function fixSpecificMissingCommissionsFast() {
   console.log(`Starting FAST mode check for Target Phone: ${TARGET_PHONE}`);
   const startTime = Date.now();
-  
+
   try {
     await mongoose.connect(process.env.MONGODB_URI);
 
@@ -29,11 +29,11 @@ async function fixSpecificMissingCommissionsFast() {
       console.log(`No user found with phone ${TARGET_PHONE}`);
       process.exit(0);
     }
-    
+
     // 1. Fetch Configs
     const systemConfig = await SystemConfig.findOne().lean();
     const fallbackCommissions = systemConfig?.commissions || { PE: 50, BS: 100, DM: 150 };
-    
+
     const goalConfigsList = await GoalConfig.find().lean();
     const goalConfigs = {};
     goalConfigsList.forEach(gc => {
@@ -46,12 +46,12 @@ async function fixSpecificMissingCommissionsFast() {
     // 2. Fetch everything into memory for lightning speed
     console.log(`Loading data for current month (from ${startOfMonth.toISOString()})...`);
     const allEmployees = await Employee.find().lean();
-    const allTransactions = await Transaction.find({ 
-      userId: targetUser._id, 
+    const allTransactions = await Transaction.find({
+      userId: targetUser._id,
       type: 'CREDIT_COMMISSION',
       createdAt: { $gte: startOfMonth }
     }).lean();
-    
+
     const allCards = await Card.find({ createdAt: { $gte: startOfMonth } }).populate('issuedBy').lean();
 
     // Create lookup maps
@@ -64,8 +64,8 @@ async function fixSpecificMissingCommissionsFast() {
     const paidCardIds = new Set();
     allTransactions.forEach(tx => {
       if (tx.remarks) {
-        // e.g. "Hierarchy commission from PE card issuance (JSSA-2026-0001)"
-        const match = tx.remarks.match(/(JSSA-\d{4}-\d+)/);
+        // e.g. "Hierarchy commission from PE card issuance (JAP-2026-0001)"
+        const match = tx.remarks.match(/(JAP-\d{4}-\d+)/);
         if (match && match[1]) {
           paidCardIds.add(match[1]);
         }
@@ -79,7 +79,7 @@ async function fixSpecificMissingCommissionsFast() {
 
     for (const card of allCards) {
       if (!card.issuedBy) continue;
-      
+
       const issuerUserId = card.issuedBy._id.toString();
       const issuer = empByUserId.get(issuerUserId);
       if (!issuer) continue;
@@ -93,11 +93,11 @@ async function fixSpecificMissingCommissionsFast() {
 
       while (depth < 5 && processedRoles.size < hierarchyOrder.length) {
         let parentEmployee = null;
-        
+
         if (currentParentId) {
           parentEmployee = empByUserId.get(currentParentId);
         }
-        
+
         if (!parentEmployee) {
           const currentRoleIdx = hierarchyOrder.indexOf(currentEmp.role || 'PE');
           for (let i = currentRoleIdx + 1; i < hierarchyOrder.length; i++) {
@@ -107,7 +107,7 @@ async function fixSpecificMissingCommissionsFast() {
             // In-memory geographic lookup
             let foundFallback = allEmployees.find(emp => {
               if (emp.role !== targetRole || emp.isZoneLocked !== true) return false;
-              
+
               if (targetRole === 'BS' && issuer.workingBlock && emp.workingBlock) {
                 return emp.workingBlock.toString() === issuer.workingBlock.toString();
               } else if (targetRole === 'DM' && issuer.workingDistrict && emp.workingDistrict) {
@@ -116,7 +116,7 @@ async function fixSpecificMissingCommissionsFast() {
                 return theirDist.startsWith(myDist);
               } else if (targetRole === 'ZC' && issuer.workingDistrict && emp.workingDistrict) {
                 const myDist = issuer.workingDistrict.toString().split('/')[0].trim().toLowerCase();
-                const theirDists = emp.workingDistrict.toString().toLowerCase().split(',').map(d=>d.trim());
+                const theirDists = emp.workingDistrict.toString().toLowerCase().split(',').map(d => d.trim());
                 return theirDists.some(d => d.startsWith(myDist));
               } else if (targetRole === 'RM' && issuer.workingState && emp.workingState) {
                 const myState = issuer.workingState.toString().split('/')[0].trim().toLowerCase();
@@ -137,13 +137,13 @@ async function fixSpecificMissingCommissionsFast() {
 
         const pRole = parentEmployee.role;
         if (pRole && ['BS', 'DM', 'ZC', 'RM'].includes(pRole) && !processedRoles.has(pRole)) {
-          
+
           // Is this our target user?
           if (parentEmployee.userId.toString() === targetUser._id.toString()) {
-            
+
             // Check if they got paid using our in-memory SET
             if (!paidCardIds.has(card.cardId)) {
-              
+
               // Missing payment! Calculate what they should get
               const pGoalConfig = goalConfigs[pRole];
               let expectedCommission = 0;
@@ -151,19 +151,19 @@ async function fixSpecificMissingCommissionsFast() {
               if (pGoalConfig && pGoalConfig.layeredCommissions && pGoalConfig.layeredCommissions.length > 0) {
                 const roleMapping = { 'PE': 'Panchayat Executive', 'BS': 'Block Supervisor', 'DM': 'District Manager', 'ZC': 'Zonal Coordinator', 'RM': 'Regional Manager' };
                 const targetRoleStr = roleMapping[issuerRole] || issuerRole;
-                
-                const layeredItem = pGoalConfig.layeredCommissions.find(l => 
-                  (l.roleName || "").toLowerCase() === targetRoleStr.toLowerCase() || 
+
+                const layeredItem = pGoalConfig.layeredCommissions.find(l =>
+                  (l.roleName || "").toLowerCase() === targetRoleStr.toLowerCase() ||
                   (l.roleName || "").toUpperCase() === issuerRole.toUpperCase()
                 );
-                
+
                 if (layeredItem && layeredItem.commission > 0) {
                   expectedCommission = layeredItem.commission;
                 } else {
                   expectedCommission = pGoalConfig.individualCommission || (fallbackCommissions[pRole] || 0);
                 }
               } else {
-                 expectedCommission = pGoalConfig?.individualCommission || (fallbackCommissions[pRole] || 0);
+                expectedCommission = pGoalConfig?.individualCommission || (fallbackCommissions[pRole] || 0);
               }
 
               if (expectedCommission > 0) {
@@ -174,15 +174,15 @@ async function fixSpecificMissingCommissionsFast() {
           }
           processedRoles.add(pRole);
         }
-        
+
         currentEmp = parentEmployee;
         currentParentId = parentEmployee.reportingTo ? parentEmployee.reportingTo.toString() : null;
         depth++;
       }
     }
-    
+
     const timeTaken = ((Date.now() - startTime) / 1000).toFixed(1);
-    
+
     console.log(`\n========================================`);
     console.log(` SUMMARY FOR RM (${TARGET_PHONE})`);
     console.log(`========================================`);

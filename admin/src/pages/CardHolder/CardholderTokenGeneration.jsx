@@ -9,15 +9,15 @@ const cleanImageUrl = (url) => {
   if (!url) return "";
   if (url.startsWith("blob:") || url.startsWith("data:")) return url;
 
-  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.jssabhiyan.com/api");
+  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com");
   const apiBase = rawApi.replace(/\/api\/?$/, "");
 
-  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("jssabhiyan.com") && !url.includes("localhost:")) {
+  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("janarogyapariyojana.com") && !url.includes("localhost:")) {
     return url;
   }
 
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.DEV) {
-    return url.replace("https://api.jssabhiyan.com/api", `${apiBase}/api`);
+  if (url.includes("api.janarogyapariyojana.com") && import.meta.env.DEV) {
+    return url.replace("https://api.janarogyapariyojana.com", `${apiBase}/api`);
   }
 
   if (url.includes("localhost:5000/api")) {

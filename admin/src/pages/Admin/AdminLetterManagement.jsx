@@ -28,14 +28,14 @@ const cleanImageUrl = (url) => {
 
   const API_BASE_URL = import.meta.env.MODE === "development"
     ? "http://localhost:3005/api"
-    : "https://api.jssabhiyan.com/api";
+    : "https://api.janarogyapariyojana.com";
 
   if (url.includes("localhost:3005/api")) {
     return url.replace("http://localhost:3005/api", API_BASE_URL);
   }
 
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.MODE === "development") {
-    return url.replace("https://api.jssabhiyan.com/api", API_BASE_URL);
+  if (url.includes("api.janarogyapariyojana.com") && import.meta.env.MODE === "development") {
+    return url.replace("https://api.janarogyapariyojana.com", API_BASE_URL);
   }
 
   if (url.startsWith("http")) return url;
@@ -193,7 +193,7 @@ const AdminLetterManagement = () => {
           const cleanState = selectedState.split(" / ")[0].trim();
           const res = await locationAPI.getCustomDistricts(cleanState);
           const customList = res.data ? res.data.map(d => d.name) : [];
-          
+
           const combined = [...new Set([...staticList, ...customList])];
           setDistrictsList(combined.sort((a, b) => a.localeCompare(b)));
         } catch (error) {
@@ -332,12 +332,12 @@ const AdminLetterManagement = () => {
     setIsAddingDistrict(true);
     try {
       const cleanState = selectedState.split(" / ")[0].trim();
-      
+
       const res = await locationAPI.createDistrict({
         state: cleanState,
         name: newDistrictName.trim()
       });
-      
+
       const newDist = res.data?.name || res.name || newDistrictName.trim();
       setDistrictsList(prev => {
         const updated = [...prev, newDist];
@@ -1108,8 +1108,8 @@ const AdminLetterManagement = () => {
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-9 h-9 flex items-center justify-center shrink-0 border-2 ${viewLetter.fileType === "pdf"
-                    ? "border-red-200 text-red-500 bg-red-50"
-                    : "border-blue-200 text-blue-500 bg-blue-50"
+                  ? "border-red-200 text-red-500 bg-red-50"
+                  : "border-blue-200 text-blue-500 bg-blue-50"
                   }`}>
                   <FileText size={16} />
                 </div>

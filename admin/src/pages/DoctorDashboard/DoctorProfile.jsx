@@ -6,18 +6,18 @@ import { User, Phone, Mail, Award, CheckCircle2, ShieldCheck, MapPin, Building, 
 // Helper to sanitize image URLs (development and production aware)
 const cleanImageUrl = (url) => {
   if (!url) return "";
-  
+
   if (url.startsWith("blob:") || url.startsWith("data:")) return url;
 
-  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.jssabhiyan.com/api");
+  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com");
   const apiBase = rawApi.replace(/\/api\/?$/, "");
 
-  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("jssabhiyan.com") && !url.includes("localhost:")) {
+  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("janarogyapariyojana.com") && !url.includes("localhost:")) {
     return url;
   }
 
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.DEV) {
-    return url.replace("https://api.jssabhiyan.com/api", `${apiBase}/api`);
+  if (url.includes("api.janarogyapariyojana.com/api") && import.meta.env.DEV) {
+    return url.replace("https://api.janarogyapariyojana.com", `${apiBase}/api`);
   }
 
   if (url.includes("localhost:5000/api")) {
@@ -32,11 +32,11 @@ const cleanImageUrl = (url) => {
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
 
   if (url.startsWith("/api/")) return `${apiBase}${url}`;
-  
+
   if (url.startsWith("/")) return `${apiBase}/api${url}`;
-  
+
   if (url.startsWith("uploads/") || url.startsWith("files/")) return `${apiBase}/api/${url}`;
-  
+
   const cleanPath = url.startsWith("/") ? url.slice(1) : url;
   return `${apiBase}/api/files/${cleanPath}`;
 };
@@ -104,7 +104,7 @@ const DoctorProfile = () => {
   return (
     <DashboardLayout>
       <div className="p-4 sm:p-8 max-w-6xl mx-auto">
-        
+
         {/* Header Profile Card */}
         <div className="relative mb-8 pt-20">
           <div className="absolute top-0 left-0 w-full h-40 bg-gradient-to-r from-green-600 to-green-700">
@@ -154,10 +154,10 @@ const DoctorProfile = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           {/* Main Content Areas */}
           <div className="lg:col-span-2 space-y-8">
-            
+
             {/* Professional Details */}
             <div className="bg-white p-6 sm:p-8 border border-green-600">
               <SectionHeader icon={Award} title="Professional Details" />
@@ -250,7 +250,7 @@ const DoctorProfile = () => {
 
           {/* Sidebar Area */}
           <div className="space-y-8">
-            
+
             {/* Bank Details */}
             <div className="bg-white p-6 border border-green-600 bg-gradient-to-br from-white to-gray-50">
               <SectionHeader icon={CreditCard} title="Bank Information" />
@@ -267,7 +267,7 @@ const DoctorProfile = () => {
                 </div>
               </div>
             </div>
-            
+
           </div>
         </div>
       </div>

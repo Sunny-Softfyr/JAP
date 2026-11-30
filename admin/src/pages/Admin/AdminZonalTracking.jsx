@@ -16,7 +16,7 @@ import { toast } from "react-hot-toast";
 
 const Avatar = ({ src, alt }) => {
   const [error, setError] = useState(false);
-  
+
   if (!src || error) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-[#f0f9eb] text-[#3AB000] font-black text-sm uppercase">
@@ -26,7 +26,7 @@ const Avatar = ({ src, alt }) => {
   }
 
   return (
-    <img 
+    <img
       src={src}
       alt={alt}
       onError={() => setError(true)}
@@ -38,20 +38,20 @@ const Avatar = ({ src, alt }) => {
 const DistrictCell = ({ districtsString }) => {
   const [showModal, setShowModal] = useState(false);
   const maxLength = 60;
-  
+
   const cleanDistricts = districtsString ? districtsString.split(',').map(d => d.split('/')[0].trim()).filter(Boolean).join(', ') : "";
 
   if (!cleanDistricts || cleanDistricts.length <= maxLength) {
     return <span className="text-[11px] font-bold text-gray-800 leading-relaxed block max-w-md">{cleanDistricts || "—"}</span>;
   }
-  
+
   return (
     <>
       <div className="max-w-md">
         <span className="text-[11px] font-bold text-gray-800 leading-relaxed transition-all break-words">
           {cleanDistricts.substring(0, maxLength)}...
         </span>
-        <button 
+        <button
           onClick={() => setShowModal(true)}
           className="ml-2 text-[9px] font-black text-[#3AB000] hover:underline uppercase tracking-wider"
         >
@@ -79,7 +79,7 @@ const DistrictCell = ({ districtsString }) => {
               </ul>
             </div>
             <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end shrink-0">
-              <button 
+              <button
                 onClick={() => setShowModal(false)}
                 className="px-6 py-2 bg-black text-white text-[10px] font-black uppercase tracking-wider hover:bg-gray-800 transition-colors"
               >
@@ -193,10 +193,10 @@ const AdminZonalTracking = () => {
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-400 rounded-none shrink-0 overflow-hidden">
-                                <Avatar 
-                                  src={zc.photo ? (zc.photo.startsWith('http') ? zc.photo : `${import.meta.env.VITE_API_URL?.replace('/api', '') || (import.meta.env.DEV ? 'http://localhost:3005' : 'https://api.jssabhiyan.com')}${zc.photo}`) : null}
-                                  alt={zc.name}
-                                />
+                              <Avatar
+                                src={zc.photo ? (zc.photo.startsWith('http') ? zc.photo : `${import.meta.env.VITE_API_URL?.replace('/api', '') || (import.meta.env.DEV ? 'http://localhost:3005' : 'https://api.janarogyapariyojana.com')}${zc.photo}`) : null}
+                                alt={zc.name}
+                              />
                             </div>
                             <div>
                               <p className="text-xs font-black text-gray-900 uppercase tracking-tight">{zc.name}</p>
@@ -214,15 +214,15 @@ const AdminZonalTracking = () => {
                           <DistrictCell districtsString={zc.workingDistrict} />
                         </td>
                         <td className="p-4 text-center">
-                           {zc.isZoneLocked ? (
-                               <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-50 text-[#3AB000] border border-green-100 text-[9px] font-black uppercase tracking-wider rounded-none">
-                                 <Lock size={8} /> Locked
-                               </span>
-                           ) : (
-                               <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-50 text-gray-500 border border-gray-200 text-[9px] font-black uppercase tracking-wider rounded-none">
-                                 Unlocked
-                               </span>
-                           )}
+                          {zc.isZoneLocked ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-50 text-[#3AB000] border border-green-100 text-[9px] font-black uppercase tracking-wider rounded-none">
+                              <Lock size={8} /> Locked
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-50 text-gray-500 border border-gray-200 text-[9px] font-black uppercase tracking-wider rounded-none">
+                              Unlocked
+                            </span>
+                          )}
                         </td>
                         <td className="p-4 text-right">
                           <button

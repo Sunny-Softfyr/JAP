@@ -12,15 +12,15 @@ const cleanImageUrl = (url) => {
   if (!url) return "";
   if (url.startsWith("blob:") || url.startsWith("data:")) return url;
 
-  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.jssabhiyan.com/api");
+  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com");
   const apiBase = rawApi.replace(/\/api\/?$/, "");
 
-  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("jssabhiyan.com") && !url.includes("localhost:")) {
+  if ((url.startsWith("http://") || url.startsWith("https://")) && !url.includes("janarogyapariyojana.com") && !url.includes("localhost:")) {
     return url;
   }
 
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.DEV) {
-    return url.replace("https://api.jssabhiyan.com/api", `${apiBase}/api`);
+  if (url.includes("api.janarogyapariyojana.com") && import.meta.env.DEV) {
+    return url.replace("https://api.janarogyapariyojana.com", `${apiBase}/api`);
   }
 
   if (url.includes("localhost:5000/api")) {
@@ -124,7 +124,7 @@ const Claims = () => {
               Claims Dashboard
             </h1>
             <div className="flex flex-wrap items-center gap-2">
-              <a href={claimFormPdf} download="JSSA_Claim_Form.pdf" className="border border-[#3AB000] text-[#3AB000] bg-white hover:bg-[#3AB000]/10 text-xs sm:text-sm px-4 h-10 font-black rounded-none shadow-sm transition-all flex items-center gap-2 uppercase tracking-wide">
+              <a href={claimFormPdf} download="JAP_Claim_Form.pdf" className="border border-[#3AB000] text-[#3AB000] bg-white hover:bg-[#3AB000]/10 text-xs sm:text-sm px-4 h-10 font-black rounded-none shadow-sm transition-all flex items-center gap-2 uppercase tracking-wide">
                 <Download className="w-4 h-4" /> Download Form
               </a>
               <button onClick={fetchClaims} className="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm px-4 h-10 font-black rounded-none shadow-sm transition-all flex items-center gap-2 uppercase tracking-wide border border-gray-200">

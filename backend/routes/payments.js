@@ -114,7 +114,7 @@ router.post("/webhook", async (req, res) => {
                 const stateCode = (application.state || "IN").substring(0, 2).toUpperCase();
                 const postCode = postCodeMap[application.post] || "DM";
                 const uniqueId = application._id.toString().slice(-6).toUpperCase();
-                application.employeeId = `JSSA/${stateCode}/${postCode}/${uniqueId}`;
+                application.employeeId = `JAP/${stateCode}/${postCode}/${uniqueId}`;
               }
 
               await application.save();
@@ -406,10 +406,16 @@ router.post(
         },
       });
     } catch (error) {
-      console.error("Create order error:", error);
+      console.error("Create order error:", {
+        statusCode: error?.statusCode || error?.status || 500,
+        razorpayCode: error?.error?.code,
+        razorpayDescription: error?.error?.description,
+        message: error?.message,
+        stack: error?.stack,
+      });
       res.status(500).json({
         error: "Failed to create payment order",
-        message: error.message || "Payment gateway error",
+        message: "Payment gateway error",
       });
     }
   }

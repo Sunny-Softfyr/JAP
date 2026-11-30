@@ -7,7 +7,7 @@ const cleanImageUrl = (url) => {
 
   const API_BASE_URL = import.meta.env.MODE === "development"
     ? "http://localhost:3005/api"
-    : "https://api.jssabhiyan.com/api";
+    : "https://api.janarogyapariyojana.com";
 
   // If the URL is already absolute and points to localhost, fix it for the current environment
   if (url.includes("localhost:3005/api")) {
@@ -15,8 +15,8 @@ const cleanImageUrl = (url) => {
   }
 
   // If it's already a full production URL and we are in development, fix it
-  if (url.includes("api.jssabhiyan.com/api") && import.meta.env.MODE === "development") {
-    return url.replace("https://api.jssabhiyan.com/api", API_BASE_URL);
+  if (url.includes("api.janarogyapariyojana.com/api") && import.meta.env.MODE === "development") {
+    return url.replace("https://api.janarogyapariyojana.com", API_BASE_URL);
   }
 
   // If it's already a full URL (and not one of our APIs that needs fixing), return as is

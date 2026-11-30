@@ -2,6 +2,8 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
+// TEMP: OTP-TEST-MODE
+import { isOtpTestMode } from "./utils/smsService.js";
 import authRoutes from "./routes/auth.js";
 import applicationsRoutes from "./routes/applications.js";
 import jobPostingsRoutes from "./routes/jobPostings.js";
@@ -208,7 +210,7 @@ app.use("/api/files", express.static(uploadsPath, {
 
 // Health check
 app.get("/health", (req, res) => {
-  res.json({ status: "ok", message: "JSSA Backend API is running" });
+  res.json({ status: "ok", message: "JAP Backend API is running" });
 });
 
 // Routes
@@ -309,6 +311,10 @@ connectDB().then((success) => {
 
     app.listen(PORT, () => {
       console.log(`✅ Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+      // TEMP: OTP-TEST-MODE
+      if (isOtpTestMode()) {
+        console.warn("⚠️  WARNING: OTP_TEST_MODE is ACTIVE (NODE_ENV=development). Real SMS is blocked and Applicant/Employee login uses test OTP.");
+      }
     });
   } else {
     console.error("❌ Critical: Server could not start because MongoDB connection failed.");

@@ -27,7 +27,7 @@ async function checkAll() {
   const systemConfig = await SystemConfig.findOne().lean();
   const fallbackCommissions = systemConfig?.commissions || { PE: 50, BS: 100, DM: 150 };
   const goalConfigsList = await GoalConfig.find().lean();
-  
+
   const goalConfigs = {};
   goalConfigsList.forEach(gc => {
     goalConfigs[gc.role] = gc;
@@ -88,7 +88,7 @@ async function checkAll() {
         const iDist = getCleanLoc(issuer.workingDistrict);
         const iRole = issuer.role || 'PE';
         const isSelf = issuer.userId && targetEmp.userId && (issuer.userId.toString() === targetEmp.userId.toString());
-        
+
         // DM only gets commission from PE, BS, or their own (SELF) cards
         if (iRole !== 'PE' && iRole !== 'BS' && !isSelf) return false;
 
@@ -134,7 +134,7 @@ async function checkAll() {
 
         const issuerRole = issuer.role || 'PE';
         let cardCommission = goalConfig?.individualCommission || fallbackCommissions[targetEmp.role] || 10;
-        
+
         if (goalConfig && goalConfig.layeredCommissions && goalConfig.layeredCommissions.length > 0) {
           const roleMapping = { 'PE': 'Panchayat Executive', 'BS': 'Block Supervisor', 'DM': 'District Manager', 'ZC': 'Zonal Coordinator', 'RM': 'Regional Manager' };
           const targetRoleStr = roleMapping[issuerRole] || issuerRole;
@@ -163,7 +163,7 @@ async function checkAll() {
 
     const missingEarnings = expectedEarnings - totalActualEarnings;
 
-      if (missingEarnings > 0) {
+    if (missingEarnings > 0) {
       const user = userById.get(targetEmp.userId.toString());
       differencesList.push({
         employeeId: targetEmp._id,
@@ -186,7 +186,7 @@ async function checkAll() {
     console.log(`\n======================================================`);
     console.log(`Found ${differencesList.length} DM/BS with missing commissions:`);
     console.log(`======================================================\n`);
-    
+
     for (let i = 0; i < differencesList.length; i++) {
       const d = differencesList[i];
       console.log(`[${i + 1}] ${d.name} (${d.role}) | Phone: ${d.phone}`);
@@ -196,17 +196,17 @@ async function checkAll() {
       console.log(`    Total Actual   : ₹${d.actualEarnings} (${d.actualTx} txns)`);
       console.log(`    Total Expected : ₹${d.expectedEarnings} (${d.expectedCards} cards)`);
       if (Object.keys(d.breakdown).length > 0) {
-          for (const [roleKey, data] of Object.entries(d.breakdown)) {
-             console.log(`       -> ${roleKey.padEnd(4)} : ${data.count.toString().padEnd(3)} cards x ₹${data.rate.toString().padEnd(3)} = ₹${data.amount}`);
-          }
+        for (const [roleKey, data] of Object.entries(d.breakdown)) {
+          console.log(`       -> ${roleKey.padEnd(4)} : ${data.count.toString().padEnd(3)} cards x ₹${data.rate.toString().padEnd(3)} = ₹${data.amount}`);
+        }
       }
       console.log(`    ======================================`);
       console.log(`    => PAYABLE AMOUNT : ₹${d.missingEarnings}`);
       console.log(`------------------------------------------------------`);
-      
+
       // Credit to Wallet
       await Employee.findByIdAndUpdate(d.employeeId, { $inc: { walletBalance: d.missingEarnings } });
-      
+
       // Create Transaction Record
       await Transaction.create({
         userId: d.userId,
@@ -214,9 +214,9 @@ async function checkAll() {
         amount: d.missingEarnings,
         type: "CREDIT_COMMISSION",
         status: "SUCCESS",
-        remarks: "Pending Team Commission Cleared by JSSA Management",
+        remarks: "Pending Team Commission Cleared by JAP Management",
       });
-      
+
       console.log(`✅ ₹${d.missingEarnings} credited successfully to ${d.name}'s wallet.`);
     }
   } else {

@@ -107,7 +107,7 @@ router.post("/:id/generate-token", authenticate, async (req, res) => {
     }
 
     const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const tokenNumber = `JSSA-Doc-${randomNum}`;
+    const tokenNumber = `JAP-Doc-${randomNum}`;
 
     const newToken = new DoctorToken({
       doctorId: doctor._id,

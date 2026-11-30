@@ -207,7 +207,9 @@ function App() {
             {/* Landing/Public pages - accessible without authentication */}
             <Route path="/landing" element={<LandingDashboard />} />
             <Route path="/about" element={<LandingDashboard />} />
-            <Route path="/membership" element={<LandingDashboard />} />
+            {/* TEMP-DISABLED: membership */}
+            {/* <Route path="/membership" element={<LandingDashboard />} /> */}
+            <Route path="/membership" element={<Navigate to="/" replace />} />
             <Route path="/services" element={<LandingDashboard />} />
             <Route path="/jobs" element={<LandingDashboard />} />
             <Route path="/notifications" element={<LandingDashboard />} />

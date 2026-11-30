@@ -215,7 +215,8 @@ const jobsCSS = `
 const navLinks = [
   { label: "HOME", page: "/" },
   { label: "ABOUT US", page: "/about" },
-  { label: "MEMBERSHIPS & BENIFITS", page: "/membership" },
+  // TEMP-DISABLED: membership
+  // { label: "MEMBERSHIPS & BENIFITS", page: "/membership" },
   { label: "SERVICES", page: "/services" },
   { label: "JOBS & CARRIERS", page: "/jobs" },
   { label: "NOTIFICATIONS", page: "/notifications" },
@@ -274,7 +275,8 @@ const socialLinks = [
 
 const quickLinks = [
   { label: "About Us", page: "/about" },
-  { label: "MemberShip & Benifits", page: "/membership" },
+  // TEMP-DISABLED: membership
+  // { label: "MemberShip & Benifits", page: "/membership" },
   { label: "View Jobs & Carrier", page: "/jobs" },
   { label: "View Our Services", page: "/services" },
   { label: "Our Privacy Policy", page: "/" },
@@ -2548,22 +2550,24 @@ export default function JobDetail() {
       });
     }
 
+    const reader = new FileReader();
+    if (type === "photo") {
+      setPhoto(file);
+      reader.onloadend = () => setPhotoPreview(reader.result);
+    } else {
+      setSignature(file);
+      reader.onloadend = () => setSignaturePreview(reader.result);
+    }
+    reader.readAsDataURL(file);
+
     let processedFile = file;
     try {
       processedFile = await compressImageToTargetSize(file);
+      if (type === "photo") setPhoto(processedFile);
+      else setSignature(processedFile);
     } catch (error) {
       console.error("Image compression failed:", error);
     }
-
-    const reader = new FileReader();
-    if (type === "photo") {
-      setPhoto(processedFile);
-      reader.onloadend = () => setPhotoPreview(reader.result);
-    } else {
-      setSignature(processedFile);
-      reader.onloadend = () => setSignaturePreview(reader.result);
-    }
-    reader.readAsDataURL(processedFile);
   };
 
   const isRetriableNetworkError = (error) => {
@@ -2684,9 +2688,10 @@ export default function JobDetail() {
   };
 
   const validateEmail = () => {
-    if (!formData.email) return "Email is required";
+    const trimmedEmail = (formData.email || "").trim();
+    if (!trimmedEmail) return "Email is required";
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
+    if (!emailRegex.test(trimmedEmail)) {
       return "Please enter a valid email address";
     }
     return null;
@@ -2809,13 +2814,62 @@ export default function JobDetail() {
     }
 
     setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
+    return errors;
+  };
+
+  const FIELD_LABELS = {
+    candidateName: "Candidate's Full Name",
+    fatherName: "Father's Name",
+    motherName: "Mother's Name",
+    dob: "Date of Birth",
+    gender: "Gender",
+    nationality: "Nationality",
+    category: "Category",
+    aadhar: "Aadhar Number",
+    pan: "PAN Number",
+    mobile: "Mobile Number",
+    email: "Email Address",
+    address: "Permanent Address",
+    state: "State",
+    district: "District",
+    pincode: "PIN Code",
+    photo: "Photograph",
+    signature: "Signature",
+    higherEducation: "Higher Education",
+    board: "Board / University",
+    marks: "Marks Obtained",
+    markPercentage: "Percentage (%)",
+    agreed1: "Terms & Conditions",
+    agreed2: "Declaration",
   };
 
   const handleReview = () => {
-    if (!validateAllFields()) {
-      alert("Please fill all required fields correctly before submitting.");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    const errors = validateAllFields();
+    const errorKeys = Object.keys(errors);
+    if (errorKeys.length > 0) {
+      const summaryLines = errorKeys.map(
+        (key) => `• ${FIELD_LABELS[key] || key}: ${errors[key]}`,
+      );
+      alert(
+        `Please fix the following required fields before submitting:\n\n${summaryLines.join("\n")}`,
+      );
+      const firstKey = errorKeys[0];
+      requestAnimationFrame(() => {
+        const el = document.querySelector(`[name="${firstKey}"]`) ||
+          document.querySelector('[style*="rgb(220, 38, 38)"], [style*="#dc2626"]');
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (typeof el.focus === "function") {
+            setTimeout(() => {
+              try {
+                el.focus({ preventScroll: true });
+              } catch {
+                el.focus();
+              }
+            }, 250);
+          }
+        }
+      });
       return;
     }
     setFormStep("review");

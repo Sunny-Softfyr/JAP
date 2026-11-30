@@ -1900,7 +1900,7 @@ const AuthorizationTemplate = ({ application, formData, empId, logo, detectedPos
   return (
     <div className="text-[12px] leading-relaxed text-gray-800 font-sans">
       <div className="mb-0 text-left">
-        <div className="text-[11px] font-bold">Ref. No. <span className="text-red-600 uppercase font-black tracking-tighter">JSSA/{details.refPrefix}/{empId.split('/').pop()}</span></div>
+        <div className="text-[11px] font-bold">Ref. No. <span className="text-red-600 uppercase font-black tracking-tighter">JAP/{details.refPrefix}/{empId.split('/').pop()}</span></div>
       </div>
 
       {/* Centered Header */}
@@ -1975,7 +1975,7 @@ const AuthorizationTemplate = ({ application, formData, empId, logo, detectedPos
 
       <p className="mb-6 leading-relaxed">
         In addition to the national holiday, you will be granted 18 casual leave in a year for which you will have to inform your senior officer of organization. If you are absent for 11 consecutive days in a month without notice, your service will be terminated by giving you a notice.
-        You will report directly to our HR department on email: <span className="font-black text-blue-700 underline">joining.HR@JSSABHIYAN.COM</span> Working hours are from <span className="font-bold">10:00 AM</span> to <span className="font-bold">06:00PM</span> (Everyday of week)
+        You will report directly to our HR department on email: <span className="font-black text-blue-700 underline">joining.HR@JAPABHIYAN.COM</span> Working hours are from <span className="font-bold">10:00 AM</span> to <span className="font-bold">06:00PM</span> (Everyday of week)
       </p>
 
       <div className="my-10 p-4 border bg-gray-50 rounded italic text-center font-bold text-gray-600">

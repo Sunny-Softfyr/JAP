@@ -64,11 +64,10 @@ function InfoGroup({ label, value, isEditing, onChange, type = "text", options =
             <select
               value={value || ""}
               onChange={(e) => onChange(e.target.value)}
-              className={`w-full text-sm font-bold text-gray-900 border-2 rounded-md px-3 py-1.5 outline-none transition-all appearance-none ${
-                error 
-                  ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-200" 
-                  : "border-blue-200 bg-blue-50/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-              }`}
+              className={`w-full text-sm font-bold text-gray-900 border-2 rounded-md px-3 py-1.5 outline-none transition-all appearance-none ${error
+                ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-200"
+                : "border-blue-200 bg-blue-50/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                }`}
             >
               <option value="">-- Select --</option>
               {options.map(opt => (
@@ -84,11 +83,10 @@ function InfoGroup({ label, value, isEditing, onChange, type = "text", options =
             type={type}
             value={value || ""}
             onChange={(e) => onChange(e.target.value)}
-            className={`w-full text-sm font-bold text-gray-900 border-2 rounded-md px-3 py-1.5 outline-none transition-all ${
-              error 
-                ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-200" 
-                : "border-blue-200 bg-blue-50/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-            }`}
+            className={`w-full text-sm font-bold text-gray-900 border-2 rounded-md px-3 py-1.5 outline-none transition-all ${error
+              ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-200"
+              : "border-blue-200 bg-blue-50/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+              }`}
           />
         )
       ) : (
@@ -116,15 +114,15 @@ const getFileUrl = (path) => {
   if (!path) return null;
   if (path.startsWith("blob:") || path.startsWith("data:")) return path;
 
-  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.jssabhiyan.com/api");
+  const rawApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com");
   const apiBase = rawApi.replace(/\/api\/?$/, "");
 
-  if ((path.startsWith("http://") || path.startsWith("https://")) && !path.includes("jssabhiyan.com") && !path.includes("localhost:")) {
+  if ((path.startsWith("http://") || path.startsWith("https://")) && !path.includes("janarogyapariyojana.com") && !path.includes("localhost:")) {
     return path;
   }
 
-  if (path.includes("api.jssabhiyan.com/api") && import.meta.env.DEV) {
-    return path.replace("https://api.jssabhiyan.com/api", `${apiBase}/api`);
+  if (path.includes("api.janarogyapariyojana.com/api") && import.meta.env.DEV) {
+    return path.replace("https://api.janarogyapariyojana.com", `${apiBase}/api`);
   }
 
   if (path.includes("localhost:5000/api")) {
@@ -183,7 +181,7 @@ export default function MOUDetail() {
             mobile: newMobile !== oldMobile ? newMobile : undefined,
             excludeUserId: data.applicationId.createdBy,
           });
-          
+
           if (res && res.isDuplicate) {
             setDuplicateError(res.message);
           } else {
@@ -245,12 +243,12 @@ export default function MOUDetail() {
   const handleInputChange = (field, value) => {
     setEditData(prev => {
       const newData = { ...prev, [field]: value };
-      
+
       // Cascading logic for Address
       if (field === 'state') {
         newData.district = "";
       }
-      
+
       return newData;
     });
   };
@@ -349,9 +347,8 @@ export default function MOUDetail() {
                 <button
                   onClick={handleSave}
                   disabled={!!duplicateError}
-                  className={`flex items-center gap-2 px-6 py-2.5 text-white text-[10px] font-black uppercase tracking-widest transition-all shadow-md ${
-                    duplicateError ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-black active:scale-95"
-                  }`}
+                  className={`flex items-center gap-2 px-6 py-2.5 text-white text-[10px] font-black uppercase tracking-widest transition-all shadow-md ${duplicateError ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-black active:scale-95"
+                    }`}
                 >
                   <Save size={14} />
                   Save Changes
@@ -431,13 +428,12 @@ export default function MOUDetail() {
               </p>
             </div>
             <div className="absolute bottom-6 right-8 flex items-center gap-2">
-              <span className={`px-5 py-2 text-[11px] font-black uppercase tracking-widest border-2 shadow-lg ${
-                data.mouStatus === "Done"
-                  ? "border-white text-white bg-black/20"
-                  : data.mouStatus === "ConvertedEmployee"
-                    ? "border-white text-white bg-slate-600/90"
-                    : "border-white/50 text-white bg-amber-500/80"
-              }`}>
+              <span className={`px-5 py-2 text-[11px] font-black uppercase tracking-widest border-2 shadow-lg ${data.mouStatus === "Done"
+                ? "border-white text-white bg-black/20"
+                : data.mouStatus === "ConvertedEmployee"
+                  ? "border-white text-white bg-slate-600/90"
+                  : "border-white/50 text-white bg-amber-500/80"
+                }`}>
                 Status:{" "}
                 {data.mouStatus === "ConvertedEmployee"
                   ? "Converted Employee"
@@ -583,7 +579,7 @@ export default function MOUDetail() {
                   ].map((doc, idx) => (
                     <div key={idx} className={`bg-gray-50 border p-4 flex flex-col items-center justify-center space-y-3 group transition-all ${isEditing ? 'border-blue-400 bg-blue-50/30' : 'border-gray-200 hover:border-[#3AB000]'}`}>
                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{doc.label}</p>
-                      
+
                       {isEditing ? (
                         <div className="w-full space-y-2">
                           <label className="w-full flex items-center justify-center gap-2 py-2 bg-blue-600 text-white text-[10px] font-black uppercase cursor-pointer hover:bg-black transition-colors">
@@ -647,11 +643,10 @@ export default function MOUDetail() {
                           <input
                             value={editData.email || ""}
                             onChange={(e) => handleInputChange('email', e.target.value)}
-                            className={`w-full text-sm font-bold text-gray-800 border-2 rounded px-2 py-1 pr-8 bg-white outline-none transition-all ${
-                              duplicateError && duplicateError.includes("Email")
-                                ? "border-red-400 focus:border-red-500 ring-2 ring-red-200" 
-                                : "border-blue-200 focus:border-blue-500"
-                            }`}
+                            className={`w-full text-sm font-bold text-gray-800 border-2 rounded px-2 py-1 pr-8 bg-white outline-none transition-all ${duplicateError && duplicateError.includes("Email")
+                              ? "border-red-400 focus:border-red-500 ring-2 ring-red-200"
+                              : "border-blue-200 focus:border-blue-500"
+                              }`}
                           />
                           {isCheckingDuplicate && (
                             <div className="absolute right-2 top-1/2 -translate-y-1/2">
@@ -678,11 +673,10 @@ export default function MOUDetail() {
                           <input
                             value={editData.mobile || ""}
                             onChange={(e) => handleInputChange('mobile', e.target.value)}
-                            className={`w-full text-sm font-bold text-gray-800 border-2 rounded px-2 py-1 pr-8 bg-white outline-none transition-all ${
-                              duplicateError && duplicateError.includes("Mobile Number")
-                                ? "border-red-400 focus:border-red-500 ring-2 ring-red-200" 
-                                : "border-blue-200 focus:border-blue-500"
-                            }`}
+                            className={`w-full text-sm font-bold text-gray-800 border-2 rounded px-2 py-1 pr-8 bg-white outline-none transition-all ${duplicateError && duplicateError.includes("Mobile Number")
+                              ? "border-red-400 focus:border-red-500 ring-2 ring-red-200"
+                              : "border-blue-200 focus:border-blue-500"
+                              }`}
                           />
                           {isCheckingDuplicate && (
                             <div className="absolute right-2 top-1/2 -translate-y-1/2">

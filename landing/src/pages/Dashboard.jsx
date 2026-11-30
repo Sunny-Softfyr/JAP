@@ -2746,7 +2746,8 @@ import cert14 from "../assets/cer1.jpeg";
 import cert15 from "../assets/cer10.jpeg";
 import cardImg1 from "../assets/jss.jpeg";
 import AboutPage from "../pages/Aboutpage";
-import MembershipPage from "../pages/Membershippage";
+// TEMP-DISABLED: membership
+// import MembershipPage from "../pages/Membershippage";
 import ServicesPage from "../pages/Servicespage";
 import JobsPage from "../pages/Jobspage";
 import NotificationsPage from "../pages/Notificationspage";
@@ -2781,7 +2782,8 @@ const PATH_TO_PAGE = {
   "/": "home",
   "/about": "about",
   "/feeds": "feeds",
-  "/membership": "membership",
+  // TEMP-DISABLED: membership
+  // "/membership": "membership",
   "/services": "services",
   "/jobs": "jobs",
   "/notifications": "notifications",
@@ -2800,7 +2802,8 @@ const PAGE_TO_PATH = {
   home: "/",
   about: "/about",
   feeds: "/feeds",
-  membership: "/membership",
+  // TEMP-DISABLED: membership
+  // membership: "/membership",
   services: "/services",
   jobs: "/jobs",
   notifications: "/notifications",
@@ -2818,7 +2821,8 @@ const navLinks = [
   { label: "HOME", page: "home" },
   { label: "ABOUT US", page: "about" },
   { label: "COMMUNITY UPDATES", page: "feeds" },
-  { label: "MEMBERSHIP & BENEFITS", page: "membership" },
+  // TEMP-DISABLED: membership
+  // { label: "MEMBERSHIP & BENEFITS", page: "membership" },
   { label: "OUR SERVICES", page: "services" },
   { label: "CAREERS", page: "jobs" },
   { label: "NEWS & NOTICES", page: "notifications" },
@@ -3186,18 +3190,84 @@ function MarqueeBand({ labelLine1, labelLine2, items = [], animId }) {
   );
 }
 
+const VACANCY_SCROLL_SPEED_PX_PER_SEC = 50;
+
 function VacanciesBand({ items = [] }) {
+  const deskViewportRef = useRef(null);
+  const mobViewportRef = useRef(null);
+  const [deskDuration, setDeskDuration] = useState(26);
+  const [mobDuration, setMobDuration] = useState(8);
+
+  useEffect(() => {
+    const updateDurations = () => {
+      if (deskViewportRef.current && deskViewportRef.current.clientWidth > 0) {
+        const dist = deskViewportRef.current.clientWidth;
+        setDeskDuration(Math.max(4, +(dist / VACANCY_SCROLL_SPEED_PX_PER_SEC).toFixed(2)));
+      }
+      if (mobViewportRef.current && mobViewportRef.current.clientWidth > 0) {
+        const dist = mobViewportRef.current.clientWidth;
+        setMobDuration(Math.max(4, +(dist / VACANCY_SCROLL_SPEED_PX_PER_SEC).toFixed(2)));
+      }
+    };
+
+    updateDurations();
+    window.addEventListener("resize", updateDurations);
+    let ro;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateDurations);
+      if (deskViewportRef.current) ro.observe(deskViewportRef.current);
+      if (mobViewportRef.current) ro.observe(mobViewportRef.current);
+    }
+    return () => {
+      window.removeEventListener("resize", updateDurations);
+      if (ro) ro.disconnect();
+    };
+  }, [items]);
+
   if (!items || items.length === 0) return null;
 
   const ROWS = 3;
-  const rows = Array.from({ length: ROWS }, (_, i) =>
-    items && items.length > i ? items[i] : null,
-  );
+  const rows = items.slice(0, ROWS);
   const getText = (item) =>
     (item && typeof item === "object" ? item.english : item) || "";
   const getLink = (item) =>
     item && typeof item === "object" ? item.link || "#" : "#";
   const getIsNew = (item) => !!(item && typeof item === "object" && item.isNew);
+  const getIncome = (item) => {
+    if (!item || typeof item !== "object") return "";
+    const raw =
+      (item.income && typeof item.income === "object"
+        ? item.income.en
+        : item.income) || "";
+    const trimmed = String(raw).trim();
+    if (!trimmed) return "";
+    return /month/i.test(trimmed) ? trimmed : `${trimmed}/month`;
+  };
+  const getEducation = (item) => {
+    if (!item || typeof item !== "object") return "";
+    const raw =
+      (item.education && typeof item.education === "object"
+        ? item.education.en
+        : item.education) || "";
+    return String(raw).trim();
+  };
+  const formatLastDateDDMMYYYY = (raw) => {
+    if (!raw) return "";
+    const str = String(raw).trim();
+    const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:T.*)?$/);
+    if (isoMatch) {
+      const [, y, m, d] = isoMatch;
+      return `${d.padStart(2, "0")}-${m.padStart(2, "0")}-${y}`;
+    }
+    const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (dmyMatch) {
+      const [, d, m, y] = dmyMatch;
+      return `${d.padStart(2, "0")}-${m.padStart(2, "0")}-${y}`;
+    }
+    return str;
+  };
+  const getLastDate = (item) =>
+    item && typeof item === "object" ? formatLastDateDDMMYYYY(item.lastDate) : "";
   const rowHeightD = 46;
   const rowHeightM = 28;
   const animId = "vac";
@@ -3210,8 +3280,8 @@ function VacanciesBand({ items = [] }) {
             (_, i) => `
           @keyframes mq-${animId}-${i}     { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
           @keyframes mq-${animId}-mob-${i} { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-          .mq-${animId}-${i}     { animation: mq-${animId}-${i}     20s linear infinite; will-change:transform; }
-          .mq-${animId}-mob-${i} { animation: mq-${animId}-mob-${i} 20s linear infinite; will-change:transform; }
+          .mq-${animId}-${i}     { animation: mq-${animId}-${i}     ${deskDuration}s linear infinite; will-change:transform; display: inline-flex; align-items: center; }
+          .mq-${animId}-mob-${i} { animation: mq-${animId}-mob-${i} ${mobDuration}s linear infinite; will-change:transform; display: inline-flex; align-items: center; }
           .mq-${animId}-${i}:hover,
           .mq-${animId}-mob-${i}:hover { animation-play-state: paused; }
         `,
@@ -3219,6 +3289,21 @@ function VacanciesBand({ items = [] }) {
           .join("")}
         .vacancies-band-desk { display: flex !important; }
         .vacancies-band-mob  { display: none !important; }
+
+        .vac-row-viewport {
+          width: 100%;
+          container-type: inline-size;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+        }
+        .vac-row-viewport-mob {
+          width: 100%;
+          container-type: inline-size;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+        }
 
         /* Subtle professional blinking effect ONLY on vacancy announcement title text */
         @keyframes vacTextBlink {
@@ -3245,7 +3330,11 @@ function VacanciesBand({ items = [] }) {
         .vac-item-link {
           display: inline-flex;
           align-items: center;
-          gap: 10px;
+          justify-content: space-between;
+          gap: 12px;
+          width: calc(100cqi - 24px);
+          margin: 0 12px;
+          box-sizing: border-box;
           background: #ffffff;
           color: #1e293b;
           font-weight: 600;
@@ -3253,12 +3342,12 @@ function VacanciesBand({ items = [] }) {
           text-decoration: none;
           border-radius: 8px;
           padding: 6px 16px;
-          margin-right: 28px;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
           border: 1px solid #dce8dc;
           white-space: nowrap;
           transition: all 0.2s ease;
           cursor: pointer;
+          flex-shrink: 0;
         }
         .vac-item-link:hover {
           border-color: #077000 !important;
@@ -3274,11 +3363,44 @@ function VacanciesBand({ items = [] }) {
           color: #055000 !important;
           text-decoration: underline;
         }
+        .vac-divider {
+          width: 1px;
+          height: 16px;
+          background: #cbd5e1;
+          flex-shrink: 0;
+        }
+        .vac-detail-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          color: #334155;
+          font-size: 12.5px;
+          font-weight: 500;
+          flex-shrink: 0;
+        }
+        .vac-detail-label {
+          color: #077000;
+          font-weight: 700;
+        }
+        .vac-detail-truncate {
+          min-width: 0;
+          max-width: 320px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          flex-shrink: 1;
+          display: inline-block;
+        }
 
         .vac-item-link-mob {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 4px 8px;
+          width: calc(100cqi - 16px);
+          margin: 0 8px;
+          box-sizing: border-box;
           background: #ffffff;
           color: #1e293b;
           font-weight: 600;
@@ -3286,11 +3408,11 @@ function VacanciesBand({ items = [] }) {
           text-decoration: none;
           border-radius: 5px;
           padding: 3px 8px;
-          margin-right: 16px;
           box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
           border: 1px solid #dce8dc;
-          white-space: nowrap;
+          white-space: normal;
           transition: all 0.2s ease;
+          flex-shrink: 0;
         }
         .vac-item-link-mob:active {
           border-color: #077000;
@@ -3403,22 +3525,23 @@ function VacanciesBand({ items = [] }) {
             maskImage: "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)",
           }}
         >
-          {rows.map((item, i) => (
-            <div
-              key={i}
-              style={{
-                height: rowHeightD - 8,
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              {item ? (
+          {rows.map((item, i) => {
+            const income = getIncome(item);
+            const education = getEducation(item);
+            const lastDate = getLastDate(item);
+            return (
+              <div
+                key={i}
+                ref={i === 0 ? deskViewportRef : null}
+                className="vac-row-viewport"
+                style={{
+                  height: rowHeightD - 8,
+                }}
+              >
                 <div
                   className={`mq-${animId}-${i}`}
                   style={{
                     whiteSpace: "nowrap",
-                    display: "inline-block",
                   }}
                 >
                   {[0, 1].map((copy) => (
@@ -3428,62 +3551,102 @@ function VacanciesBand({ items = [] }) {
                       className="vac-item-link"
                     >
                       <span
-                        className="vac-bullet"
                         style={{
                           display: "inline-flex",
                           alignItems: "center",
-                          justifyContent: "center",
-                          width: 18,
-                          height: 18,
-                          borderRadius: "50%",
-                          background: "rgba(7, 112, 0, 0.1)",
-                          color: "#077000",
-                          fontSize: 10,
-                          fontWeight: 800,
-                          flexShrink: 0,
-                          transition: "all 0.2s ease",
+                          gap: 10,
+                          minWidth: 0,
+                          overflow: "hidden",
                         }}
                       >
-                        ›
-                      </span>
-                      <span
-                        className="vac-title-blink"
-                        style={{
-                          color: "#1e293b",
-                          fontSize: 13.5,
-                          fontWeight: 600,
-                          lineHeight: 1.3,
-                        }}
-                      >
-                        {getText(item)}
-                      </span>
-                      {getIsNew(item) && (
                         <span
+                          className="vac-bullet"
                           style={{
-                            marginLeft: 4,
-                            background: "#e53e3e",
-                            color: "#ffffff",
-                            fontSize: 9.5,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            width: 18,
+                            height: 18,
+                            borderRadius: "50%",
+                            background: "rgba(7, 112, 0, 0.1)",
+                            color: "#077000",
+                            fontSize: 10,
                             fontWeight: 800,
-                            padding: "2px 6px",
-                            borderRadius: 4,
-                            verticalAlign: "middle",
-                            letterSpacing: "0.04em",
+                            flexShrink: 0,
+                            transition: "all 0.2s ease",
                           }}
                         >
-                          NEW
+                          ›
                         </span>
+                        <span
+                          className="vac-title-blink"
+                          title={getText(item)}
+                          style={{
+                            color: "#1e293b",
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            lineHeight: 1.3,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {getText(item)}
+                        </span>
+                        {getIsNew(item) && (
+                          <span
+                            style={{
+                              marginLeft: 4,
+                              background: "#e53e3e",
+                              color: "#ffffff",
+                              fontSize: 9.5,
+                              fontWeight: 800,
+                              padding: "2px 6px",
+                              borderRadius: 4,
+                              verticalAlign: "middle",
+                              letterSpacing: "0.04em",
+                              flexShrink: 0,
+                            }}
+                          >
+                            NEW
+                          </span>
+                        )}
+                      </span>
+                      {income && (
+                        <>
+                          <span className="vac-divider" />
+                          <span className="vac-detail-chip" title={income}>
+                            <span className="vac-detail-label">Income:</span> {income}
+                          </span>
+                        </>
                       )}
+                      {education && (
+                        <>
+                          <span className="vac-divider" />
+                          <span className="vac-detail-chip vac-detail-truncate" title={education}>
+                            <span className="vac-detail-label">Qualification:</span> {education}
+                          </span>
+                        </>
+                      )}
+                      {lastDate && (
+                        <>
+                          <span className="vac-divider" />
+                          <span className="vac-detail-chip" title={`Last Date: ${lastDate}`}>
+                            <span className="vac-detail-label">Last Date:</span> {lastDate}
+                          </span>
+                        </>
+                      )}
+                      <span className="vac-divider" />
                       <span
                         className="vac-action-text"
                         style={{
-                          marginLeft: 6,
                           color: "#077000",
                           fontSize: 12,
                           fontWeight: 700,
                           display: "inline-flex",
                           alignItems: "center",
                           transition: "color 0.2s ease",
+                          flexShrink: 0,
                         }}
                       >
                         View Details →
@@ -3491,13 +3654,9 @@ function VacanciesBand({ items = [] }) {
                     </a>
                   ))}
                 </div>
-              ) : (
-                <span style={{ paddingLeft: 20, color: "#cbd5e1", fontSize: 13 }}>
-                  —
-                </span>
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -3591,24 +3750,20 @@ function VacanciesBand({ items = [] }) {
             maskImage: "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)",
           }}
         >
-          {rows.map((item, i) => (
-            <div
-              key={i}
-              style={{
-                height: rowHeightM - 4,
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              {item ? (
-                <div
-                  className={`mq-${animId}-mob-${i}`}
-                  style={{
-                    whiteSpace: "nowrap",
-                    display: "inline-block",
-                  }}
-                >
+          {rows.map((item, i) => {
+            const income = getIncome(item);
+            const education = getEducation(item);
+            const lastDate = getLastDate(item);
+            return (
+              <div
+                key={i}
+                ref={i === 0 ? mobViewportRef : null}
+                className="vac-row-viewport-mob"
+                style={{
+                  minHeight: rowHeightM - 4,
+                }}
+              >
+                <div className={`mq-${animId}-mob-${i}`}>
                   {[0, 1].map((copy) => (
                     <a
                       key={copy}
@@ -3617,49 +3772,90 @@ function VacanciesBand({ items = [] }) {
                     >
                       <span
                         style={{
-                          color: "#077000",
-                          fontSize: 8,
-                          fontWeight: 800,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: "2px 6px",
+                          minWidth: 0,
+                          flex: 1,
                         }}
                       >
-                        ›
-                      </span>
-                      <span className="vac-title-blink">{getText(item)}</span>
-                      {getIsNew(item) && (
                         <span
                           style={{
-                            marginLeft: 2,
-                            background: "#e53e3e",
-                            color: "#ffffff",
-                            fontSize: 7,
+                            color: "#077000",
+                            fontSize: 8,
                             fontWeight: 800,
-                            padding: "1px 3px",
-                            borderRadius: 2,
                           }}
                         >
-                          NEW
+                          ›
                         </span>
-                      )}
+                        <span className="vac-title-blink">{getText(item)}</span>
+                        {getIsNew(item) && (
+                          <span
+                            style={{
+                              marginLeft: 2,
+                              background: "#e53e3e",
+                              color: "#ffffff",
+                              fontSize: 7,
+                              fontWeight: 800,
+                              padding: "1px 3px",
+                              borderRadius: 2,
+                            }}
+                          >
+                            NEW
+                          </span>
+                        )}
+                        {(income || education || lastDate) && (
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              flexWrap: "wrap",
+                              gap: "2px 6px",
+                              color: "#475569",
+                              fontSize: 9,
+                              fontWeight: 500,
+                            }}
+                          >
+                            {income && (
+                              <span>
+                                <strong style={{ color: "#077000" }}>Income:</strong> {income}
+                              </span>
+                            )}
+                            {income && education && <span style={{ color: "#cbd5e1" }}>|</span>}
+                            {education && (
+                              <span title={education}>
+                                <strong style={{ color: "#077000" }}>Qualification:</strong> {education}
+                              </span>
+                            )}
+                            {(income || education) && lastDate && (
+                              <span style={{ color: "#cbd5e1" }}>|</span>
+                            )}
+                            {lastDate && (
+                              <span>
+                                <strong style={{ color: "#077000" }}>Last Date:</strong> {lastDate}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </span>
                       <span
                         style={{
-                          marginLeft: 3,
+                          marginLeft: "auto",
                           color: "#077000",
                           fontSize: 8.5,
                           fontWeight: 700,
+                          flexShrink: 0,
                         }}
                       >
-                        View →
+                        View Details →
                       </span>
                     </a>
                   ))}
                 </div>
-              ) : (
-                <span style={{ paddingLeft: 6, color: "#cbd5e1", fontSize: 9 }}>
-                  —
-                </span>
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       </div>
     </>
@@ -5697,7 +5893,7 @@ function PublicNoticeSection() {
             >
               <img
                 src={jssaLogoImg}
-                alt="JSSA Official Seal"
+                alt="JAP Official Seal"
                 className="pn-rotating-logo-img"
                 style={{
                   width: "100%",
@@ -5739,7 +5935,7 @@ function PublicNoticeSection() {
             >
               <img
                 src={secMainImg}
-                alt="JSSA Official Public Notice"
+                alt="JAP Official Public Notice"
                 className="pn-main-img"
                 style={{
                   width: "100%",
@@ -5770,7 +5966,7 @@ function PublicNoticeSection() {
             >
               <img
                 src={secSecondaryImg}
-                alt="JSSA Certification Notice"
+                alt="JAP Certification Notice"
                 className="pn-secondary-img"
                 style={{
                   width: "100%",
@@ -6355,7 +6551,8 @@ function HomePage({ onNavigate }) {
         <VacanciesBand items={vacancies} />
       </div>
 
-      {/* Application Process Section */}
+      {/* TEMP-DISABLED: portal-section */}
+      {false && (
       <div
         className="app-process-wrap notice-app-wrap"
         style={{
@@ -6411,7 +6608,7 @@ function HomePage({ onNavigate }) {
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
                   ),
-                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://account.jssabhiyan.com/"),
+                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
                 },
                 {
                   step: "02",
@@ -6423,7 +6620,7 @@ function HomePage({ onNavigate }) {
                       <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                     </svg>
                   ),
-                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://account.jssabhiyan.com/"),
+                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
                 },
                 {
                   step: "03",
@@ -6438,7 +6635,7 @@ function HomePage({ onNavigate }) {
                       <polyline points="10 9 9 9 8 9"></polyline>
                     </svg>
                   ),
-                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://account.jssabhiyan.com/"),
+                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
                 },
               ].map((item, idx) => (
                 <button
@@ -6551,7 +6748,7 @@ function HomePage({ onNavigate }) {
               >
                 <img
                   src={img1}
-                  alt="JSSA Healthcare Illustration 1"
+                  alt="JAP Healthcare Illustration 1"
                   className="app-process-img"
                   style={{
                     width: "100%",
@@ -6575,7 +6772,7 @@ function HomePage({ onNavigate }) {
               >
                 <img
                   src={img2b}
-                  alt="JSSA Healthcare Illustration 2"
+                  alt="JAP Healthcare Illustration 2"
                   className="app-process-img"
                   style={{
                     width: "100%",
@@ -6591,6 +6788,7 @@ function HomePage({ onNavigate }) {
           </div>
         </div>
       </div>
+      )}
 
       {/* Results Band */}
       <div style={{ marginTop: 24 }}>
@@ -6745,11 +6943,13 @@ function HomePage({ onNavigate }) {
                   boxShadow: "0 10px 25px -3px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.06)",
                   border: "1.5px solid #e2e8f0",
                   transition: "transform 0.25s ease, box-shadow 0.25s ease",
-                  cursor: "pointer",
+                  // TEMP-DISABLED: membership
+                  // cursor: "pointer",
                 }}
                 className="membership-card-frame"
-                onClick={() => onNavigate("membership")}
-                title="Click to view Membership & Benefits"
+                // TEMP-DISABLED: membership
+                // onClick={() => onNavigate("membership")}
+                // title="Click to view Membership & Benefits"
               >
                 <img
                   src={cardImg1}
@@ -6779,7 +6979,8 @@ function HomePage({ onNavigate }) {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                   <span style={{ fontSize: 11.5, color: "#166534", fontWeight: 700 }}>Verified Beneficiary Facility</span>
                 </div>
-                <button
+                {/* TEMP-DISABLED: membership */}
+                {/* <button
                   type="button"
                   onClick={() => onNavigate("membership")}
                   style={{
@@ -6801,7 +7002,7 @@ function HomePage({ onNavigate }) {
                 >
                   <span>Card Benefits</span>
                   <span style={{ fontSize: 11 }}>➔</span>
-                </button>
+                </button> */}
               </div>
             </div>
           </div>
@@ -6907,9 +7108,11 @@ function HomePage({ onNavigate }) {
                 overflow: "hidden",
                 boxShadow: "0 6px 16px rgba(0,0,0,0.08)",
                 border: "1px solid #e2e8f0",
-                cursor: "pointer",
+                // TEMP-DISABLED: membership
+                // cursor: "pointer",
               }}
-              onClick={() => onNavigate("membership")}
+              // TEMP-DISABLED: membership
+              // onClick={() => onNavigate("membership")}
             >
               <img
                 src={cardImg1}
@@ -6933,7 +7136,8 @@ function HomePage({ onNavigate }) {
               }}
             >
               <span style={{ fontSize: 10.5, color: "#166534", fontWeight: 700 }}>Verified Beneficiary Facility</span>
-              <button
+              {/* TEMP-DISABLED: membership */}
+              {/* <button
                 type="button"
                 onClick={() => onNavigate("membership")}
                 style={{
@@ -6948,7 +7152,7 @@ function HomePage({ onNavigate }) {
                 }}
               >
                 Card Details ➔
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
@@ -7041,10 +7245,13 @@ function HomePage({ onNavigate }) {
       >
         <div style={{ maxWidth: 1400, margin: "0 auto" }}>
           <CertSlider />
+          {/* TEMP-DISABLED: enquiry, broucher, services buttons
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
+              // TEMP-DISABLED: membership
+              // gridTemplateColumns: "repeat(4, 1fr)",
+              gridTemplateColumns: "repeat(3, 1fr)",
               gap: 10,
             }}
             className="cert-btn-grid"
@@ -7052,7 +7259,8 @@ function HomePage({ onNavigate }) {
             {[
               { label: "Enquiry", page: "enquiry" },
               { label: "Broucher", page: null, pdf: brochurePDF },
-              { label: "Membership", page: "membership" },
+              // TEMP-DISABLED: membership
+              // { label: "Membership", page: "membership" },
               { label: "Services", page: "services" },
             ].map((btn, i) => (
               <button
@@ -7076,6 +7284,7 @@ function HomePage({ onNavigate }) {
               </button>
             ))}
           </div>
+          */}
         </div>
       </div>
 
@@ -7898,8 +8107,9 @@ export default function JSSAbhiyan() {
         return <AboutPage onNavigate={navigate} />;
       case "feeds":
         return <FeedsPage />;
-      case "membership":
-        return <MembershipPage />;
+      // TEMP-DISABLED: membership
+      // case "membership":
+      //   return <MembershipPage />;
       case "services":
         return <ServicesPage />;
       case "jobs":
@@ -8250,7 +8460,7 @@ export default function JSSAbhiyan() {
             }}
           >
             <a
-              href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://account.jssabhiyan.com/login")}?role=applicant`}
+              href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
               className="header-joinus-btn"
               style={{
                 background: "#14532D",
@@ -8417,7 +8627,7 @@ export default function JSSAbhiyan() {
             </div>
           </div>
           <a
-            href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://account.jssabhiyan.com/login")}?role=applicant`}
+            href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
             className="header-joinus-btn-mobile"
             style={{
               background: "#14532D",
@@ -8850,7 +9060,8 @@ export default function JSSAbhiyan() {
             >
               {[
                 { label: "About Us", page: "about" },
-                { label: "Membership & Benefits", page: "membership" },
+                // TEMP-DISABLED: membership
+                // { label: "Membership & Benefits", page: "membership" },
                 { label: "View Jobs & Career", page: "jobs" },
                 { label: "View Our Services", page: "services" },
                 { label: "Our Privacy Policy", page: "privacy" },

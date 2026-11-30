@@ -7,8 +7,8 @@ const WhatsAppChannelFloatingIcon = () => {
   const [whatsappChannel, setWhatsappChannel] = useState("");
   const [loading, setLoading] = useState(true);
   const { role } = useAuth();
-  
-  const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.jssabhiyan.com/api");
+
+  const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com");
 
   useEffect(() => {
     const fetchChannel = async () => {
@@ -35,8 +35,8 @@ const WhatsAppChannelFloatingIcon = () => {
   if (loading || !whatsappChannel || !isAllowed) return null;
 
   return (
-    <div className="fixed right-0 top-1/2 -translate-y-1/2 z-[100] flex flex-col items-end group cursor-pointer" 
-         onClick={() => window.open(whatsappChannel, "_blank")}
+    <div className="fixed right-0 top-1/2 -translate-y-1/2 z-[100] flex flex-col items-end group cursor-pointer"
+      onClick={() => window.open(whatsappChannel, "_blank")}
     >
       {/* Tooltip on Top */}
       <div className="absolute right-2 bottom-full mb-3 bg-white px-3 py-1.5 rounded-md shadow-[0_4px_15px_rgba(0,0,0,0.1)] text-[#25D366] font-black text-[11px] uppercase tracking-widest whitespace-nowrap border border-[#25D366]/20 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none translate-y-2 group-hover:translate-y-0 flex flex-col items-center">
@@ -49,14 +49,14 @@ const WhatsAppChannelFloatingIcon = () => {
       <div className="w-14 h-14 bg-[#25D366] rounded-l-xl shadow-xl flex items-center justify-center relative overflow-hidden group-hover:w-16 transition-all duration-300">
         {/* Glow effect */}
         <div className="absolute inset-0 bg-white/20 scale-0 group-hover:scale-150 transition-transform duration-500 rounded-full blur-md"></div>
-        
+
         {/* We use FaWhatsapp from react-icons */}
-        <FaWhatsapp 
-          size={32} 
-          color="white" 
+        <FaWhatsapp
+          size={32}
+          color="white"
           className="relative z-10 group-hover:scale-110 transition-transform duration-300"
         />
-        
+
         {/* Notification Ping Badge */}
         <span className="absolute top-2 right-2 flex h-3 w-3 z-20">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>

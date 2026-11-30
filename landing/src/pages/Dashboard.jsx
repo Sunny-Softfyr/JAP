@@ -2821,6 +2821,7 @@ const navLinks = [
   { label: "HOME", page: "home" },
   { label: "ABOUT US", page: "about" },
   { label: "COMMUNITY UPDATES", page: "feeds" },
+  { label: "DONATE NOW", page: "donation" },
   // TEMP-DISABLED: membership
   // { label: "MEMBERSHIP & BENEFITS", page: "membership" },
   { label: "OUR SERVICES", page: "services" },
@@ -8097,7 +8098,14 @@ export default function JSSAbhiyan() {
   const navigate = (page) => {
     setMobileMenuOpen(false);
     const path = PAGE_TO_PATH[page] || "/";
-    routerNavigate(path);
+    if (page === "donation") {
+      const params = new URLSearchParams(location.search);
+      const currentLang = params.get("lang");
+      const lang = currentLang === "hi" || currentLang === "en" ? currentLang : "en";
+      routerNavigate(`${path}?lang=${lang}`);
+    } else {
+      routerNavigate(path);
+    }
     window.scrollTo(0, 0);
   };
 
@@ -8176,26 +8184,6 @@ export default function JSSAbhiyan() {
       content: (
         <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
           <path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3-5.2 3z" />
-        </svg>
-      ),
-    },
-    {
-      name: "LinkedIn",
-      bg: "#0A66C2",
-      url: landingConfig?.socialMedia?.linkedin || "https://www.linkedin.com/",
-      content: (
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
-          <path d="M19 0h-14c-2.76 0-5 2.24-5 5v14c0 2.76 2.24 5 5 5h14c2.76 0 5-2.24 5-5v-14c0-2.76-2.24-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.27c-.97 0-1.75-.79-1.75-1.76s.78-1.76 1.75-1.76 1.75.79 1.75 1.76-.78 1.76-1.75 1.76zm13.5 12.27h-3v-5.6c0-1.34-.03-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.96v5.7h-3v-11h2.88v1.5h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.6v6.46z" />
-        </svg>
-      ),
-    },
-    {
-      name: "X",
-      bg: "#000000",
-      url: landingConfig?.socialMedia?.x || "https://x.com",
-      content: (
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="white">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
         </svg>
       ),
     },
@@ -9798,7 +9786,7 @@ export default function JSSAbhiyan() {
           }
           .nav-btn {
             font-size: 10.5px !important;
-            padding: 7px 7px !important;
+            padding: 7px 6px !important;
             letter-spacing: 0.01em !important;
           }
           .slider-stats-wrap {

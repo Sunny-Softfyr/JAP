@@ -331,6 +331,7 @@ const navLinks = [
   { label: "HOME", page: "/" },
   { label: "ABOUT US", page: "/about" },
   { label: "COMMUNITY UPDATES", page: "/feeds" },
+  { label: "DONATE NOW", page: "/donation" },
   // TEMP-DISABLED: membership
   // { label: "MEMBERSHIP & BENEFITS", page: "/membership" },
   { label: "OUR SERVICES", page: "/services" },
@@ -378,13 +379,6 @@ const socialLinks = [
       <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
         <polygon points="9.5,7 9.5,17 18,12" />
       </svg>
-    ),
-  },
-  {
-    bg: "#0077b5",
-    url: "https://www.linkedin.com/",
-    content: (
-      <span style={{ fontWeight: 900, fontSize: 12, color: "#fff" }}>in</span>
     ),
   },
 ];
@@ -1225,7 +1219,15 @@ function SharedLayout({ children, navigate }) {
             return (
               <li key={i} className="nav-item">
                 <button
-                  onClick={() => navigate(item.page)}
+                  onClick={() => {
+                    if (item.page === "/donation") {
+                      const currentLang = searchParams.get("lang");
+                      const lang = currentLang === "hi" || currentLang === "en" ? currentLang : "en";
+                      navigate(`${item.page}?lang=${lang}`);
+                    } else {
+                      navigate(item.page);
+                    }
+                  }}
                   className={`nav-btn ${isActive ? "nav-btn-active" : ""}`}
                   style={{
                     display: "block",

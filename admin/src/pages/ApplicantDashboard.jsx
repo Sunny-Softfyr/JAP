@@ -350,8 +350,8 @@ export default function ApplicantDashboard() {
             </div>
           </div>
 
-          {/* YouTube Video Section for Paid Applicants - Preserving exact original scale: max-w-3xl mx-auto */}
-          {recentApplications.some(app => app.paymentStatus === "paid") && (
+          {/* TEMPORARILY DISABLED: YouTube Video Section for Paid Applicants - Preserving exact original scale: max-w-3xl mx-auto */}
+          {/* {recentApplications.some(app => app.paymentStatus === "paid") && (
             <div className="max-w-3xl mx-auto w-full">
               <div className="bg-white rounded-2xl shadow-sm border border-[#E6EAF0] overflow-hidden">
                 <div className="bg-[#172033] px-6 py-4 flex items-center gap-3 border-b border-gray-800">
@@ -382,7 +382,7 @@ export default function ApplicantDashboard() {
                 </div>
               </div>
             </div>
-          )}
+          )} */}
 
           {/* Main Grid - Preserving exact original grid & card dimensions */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

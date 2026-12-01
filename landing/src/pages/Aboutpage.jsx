@@ -1,3 +1,13 @@
+import {
+  AwarenessIcon,
+  ScreeningCampIcon,
+  WomensHealthIcon,
+  ChildNutritionIcon,
+  SanitationShieldIcon,
+  SupportCenterIcon,
+  RuralOutreachIcon,
+} from "../assets/activityIcons";
+
 const GREEN = "#16803D";
 const DARK_GREEN = "#14532D";
 const NAVY = "#1a2a4a";
@@ -428,13 +438,13 @@ export default function AboutPage() {
 
           <div className="about-four-col" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
             {[
-              { hi: "जन स्वास्थ्य जागरूकता अभियान", en: "Public Health Awareness Campaigns", icon: "📢" },
-              { hi: "स्वास्थ्य जांच शिविर", en: "Health Screening Camps", icon: "🩺" },
-              { hi: "महिला स्वास्थ्य जागरूकता", en: "Women's Health & Wellness Initiatives", icon: "👩" },
-              { hi: "बाल स्वास्थ्य एवं पोषण जागरूकता", en: "Child Health & Nutrition Programs", icon: "👶" },
-              { hi: "स्वच्छता एवं रोग बचाव अभियान", en: "Sanitation & Disease Prevention Drives", icon: "🛡️" },
-              { hi: "स्वास्थ्य मार्गदर्शन एवं सहायता केंद्र", en: "Healthcare Guidance & Support Centers", icon: "🏢" },
-              { hi: "ग्रामीण स्वास्थ्य जागरूकता कार्यक्रम", en: "Rural Health Outreach Programs", icon: "🌾" },
+              { hi: "जन स्वास्थ्य जागरूकता अभियान", en: "Public Health Awareness Campaigns", icon: <AwarenessIcon />, bg: "#FFF1EB" },
+              { hi: "स्वास्थ्य जांच शिविर", en: "Health Screening Camps", icon: <ScreeningCampIcon />, bg: "#EDF6FF" },
+              { hi: "महिला स्वास्थ्य जागरूकता", en: "Women's Health & Wellness Initiatives", icon: <WomensHealthIcon />, bg: "#F8EEFA" },
+              { hi: "बाल स्वास्थ्य एवं पोषण जागरूकता", en: "Child Health & Nutrition Programs", icon: <ChildNutritionIcon />, bg: "#FFF8E6" },
+              { hi: "स्वच्छता एवं रोग बचाव अभियान", en: "Sanitation & Disease Prevention Drives", icon: <SanitationShieldIcon />, bg: "#ECFBF2" },
+              { hi: "स्वास्थ्य मार्गदर्शन एवं सहायता केंद्र", en: "Healthcare Guidance & Support Centers", icon: <SupportCenterIcon />, bg: "#EDF6FF" },
+              { hi: "ग्रामीण स्वास्थ्य जागरूकता कार्यक्रम", en: "Rural Health Outreach Programs", icon: <RuralOutreachIcon />, bg: "#EEF9EC" },
             ].map((act, i) => (
               <div
                 key={i}
@@ -449,7 +459,20 @@ export default function AboutPage() {
                   boxShadow: "0 2px 4px rgba(0,0,0,0.02)",
                 }}
               >
-                <span style={{ fontSize: 22, flexShrink: 0, marginTop: 2 }}>{act.icon}</span>
+                <span
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    background: act.bg,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  {act.icon}
+                </span>
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 800, color: "#1e293b", lineHeight: 1.4, marginBottom: 3 }}>
                     {act.hi}
@@ -747,10 +770,10 @@ export default function AboutPage() {
             HEALTH CHECKUP PACKAGES / स्वास्थ्य जांच पैकेज
           </h2>
           <div style={{ textAlign: "center", marginBottom: 16 }}>
-            <p style={{ fontSize: 13, color: "#64748b", fontStyle: "italic", margin: "0 0 2px 0" }}>
+            <p style={{ fontSize: 13, color: "#475569", fontStyle: "italic", margin: "0 0 2px 0" }}>
               जांच पैकेजों की वास्तविक उपलब्धता, जांच का दायरा एवं शुल्क संबंधित अधिकृत स्वास्थ्य सेवा प्रदाता से पुष्टि के अधीन होंगे।
             </p>
-            <p style={{ fontSize: 12, color: "#94a3b8", fontStyle: "italic", margin: 0 }}>
+            <p style={{ fontSize: 12, color: "#475569", fontStyle: "italic", margin: 0 }}>
               Actual availability, test parameters, and fees of health packages remain subject to confirmation from authorized healthcare service providers.
             </p>
           </div>

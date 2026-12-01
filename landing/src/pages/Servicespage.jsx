@@ -295,7 +295,7 @@ export default function ServicesPage() {
               marginBottom: 10,
             }}
           >
-            जन आरोग्य परियोजना • OFFICIAL HEALTH SERVICES
+            <span style={{ letterSpacing: "normal" }}>जन आरोग्य परियोजना</span> • OFFICIAL HEALTH SERVICES
           </div>
 
           <h1
@@ -494,7 +494,7 @@ export default function ServicesPage() {
               marginBottom: 14,
             }}
           >
-            स्वास्थ्य सबका अधिकार • HEALTH IS EVERYONE'S RIGHT
+            <span style={{ letterSpacing: "normal" }}>स्वास्थ्य सबका अधिकार</span> • HEALTH IS EVERYONE'S RIGHT
           </div>
 
           {/* Heading */}

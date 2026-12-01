@@ -224,17 +224,24 @@ const jobsCSS = `
 
   @media (min-width: 768px) and (max-width: 1180px) {
     .tb-topbar {
+      display: flex !important;
       height: auto !important;
       min-height: 48px !important;
-      flex-wrap: wrap !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
       justify-content: center !important;
-      gap: 8px 16px !important;
-      padding: 8px 16px !important;
+      gap: 8px !important;
+      padding: 0 16px 8px !important;
+      background: #ffffff !important;
       box-sizing: border-box !important;
     }
     .tb-left {
-      flex: 1 1 auto !important;
-      max-width: 100% !important;
+      flex: none !important;
+      width: fit-content !important;
+      max-width: calc(100% - 16px) !important;
+      margin: 0 auto !important;
+      padding: 9px 26px !important;
+      border-radius: 0 0 32px 32px !important;
       justify-content: center !important;
       flex-wrap: wrap !important;
       gap: 6px 18px !important;
@@ -303,23 +310,29 @@ const jobsCSS = `
     .nav-mobile-bar  { display: flex !important; }
 
     .tb-topbar {
-      flex-wrap: wrap !important;
-      padding: 6px 10px 8px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      padding: 0 10px 8px !important;
       justify-content: center !important;
-      gap: 6px 8px !important;
+      gap: 8px !important;
       height: auto !important;
       min-height: 30px !important;
-      border-bottom: 2px solid #077000 !important;
+      border-bottom: none !important;
+      background: #ffffff !important;
       width: 100% !important;
       box-sizing: border-box !important;
     }
     .tb-left {
       display: flex !important;
-      gap: 6px 14px !important;
+      gap: 4px 12px !important;
       flex-wrap: wrap !important;
       justify-content: center !important;
-      width: 100% !important;
-      margin-left: 0 !important;
+      width: fit-content !important;
+      max-width: calc(100% - 12px) !important;
+      margin: 0 auto !important;
+      padding: 8px 20px !important;
+      border-radius: 0 0 26px 26px !important;
       align-items: center !important;
     }
     .tb-phone,
@@ -438,19 +451,22 @@ const jobsCSS = `
       height: auto !important;
       min-height: 30px !important;
       gap: 8px !important;
-      padding: 8px 10px !important;
-      border-bottom: 2px solid #077000 !important;
+      padding: 0 8px 8px !important;
+      border-bottom: none !important;
+      background: #ffffff !important;
     }
     .tb-left {
       display: flex !important;
       flex-wrap: wrap !important;
       justify-content: center !important;
       align-items: center !important;
-      width: 100% !important;
-      max-width: 100% !important;
+      width: fit-content !important;
+      max-width: calc(100% - 8px) !important;
       flex: none !important;
       min-width: 0 !important;
-      margin-left: 0 !important;
+      margin: 0 auto !important;
+      padding: 7px 16px !important;
+      border-radius: 0 0 22px 22px !important;
       gap: 4px 12px !important;
     }
     .tb-actions {
@@ -829,26 +845,34 @@ function SharedLayout({ children, navigate }) {
       <div
         className="tb-topbar"
         style={{
-          background: GREEN,
-          display: "flex",
+          background: "#ffffff",
+          display: "grid",
+          gridTemplateColumns: "1fr auto 1fr",
           alignItems: "center",
-          justifyContent: "space-between",
-          padding: "8px 20px",
-          gap: 8,
-          height: 54,
-          flexWrap: "nowrap",
+          padding: "0 20px",
+          gap: 12,
+          minHeight: 54,
           position: "relative",
+          width: "100%",
+          boxSizing: "border-box",
         }}
       >
+        <div aria-hidden="true" />
         <div
           className="tb-left"
           style={{
+            background: GREEN,
+            borderRadius: "0 0 40px 40px",
+            width: "fit-content",
+            margin: "0 auto",
+            padding: "10px 30px",
+            alignSelf: "start",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             gap: 24,
-            flex: "0 1 calc(58% - 110px)",
             minWidth: 0,
+            boxSizing: "border-box",
           }}
         >
           <span
@@ -901,13 +925,11 @@ function SharedLayout({ children, navigate }) {
             support@janarogyapariyojana.com
           </span>
         </div>
-        <div className="tb-actions">
+        <div className="tb-actions" style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10 }}>
           <div
             className="tb-search"
             style={{
-              position: "absolute",
-              left: "58%",
-              transform: "translateX(-50%)",
+              position: "relative",
               display: "flex",
               alignItems: "center",
             }}
@@ -953,7 +975,7 @@ function SharedLayout({ children, navigate }) {
               whiteSpace: "nowrap",
               flexShrink: 0,
               height: 42,
-              marginRight: "12%",
+              marginRight: 0,
             }}
           >
             Download Document
@@ -990,7 +1012,7 @@ function SharedLayout({ children, navigate }) {
         className="hdr-desktop"
         style={{
           display: "grid",
-          gridTemplateColumns: "auto 1fr auto",
+          gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
           alignItems: "center",
           gap: 16,
           padding: "8px 36px",

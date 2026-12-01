@@ -62,7 +62,7 @@ export async function authenticate(req, res, next) {
           sessionTerminated: true
         });
       }
-      
+
       // Update last active timestamp (background)
       activeSession.lastActive = new Date();
       activeSession.save().catch(err => console.error("Failed to update session lastActive:", err));
@@ -72,11 +72,11 @@ export async function authenticate(req, res, next) {
     // Only apply if the user is an admin and the token contains an IP
     if (req.user.role === "admin" && decoded.ip) {
       const currentIp = req.ip;
-      
+
       // Basic IP comparison (ignoring IPv6/IPv4 prefix differences if possible)
       // Standardizing loopback for local testing
       const standardizeIp = (ip) => (ip === "::1" ? "127.0.0.1" : ip);
-      
+
       if (standardizeIp(currentIp) !== standardizeIp(decoded.ip)) {
         console.warn(`[AUTH] Admin session blocked: IP mismatch. Original: ${decoded.ip}, Current: ${currentIp}`);
         return res.status(401).json({

@@ -19,7 +19,10 @@ const DashboardLayout = ({ children }) => {
   return (
     <div>
       {/* Header */}
-      <Header />
+      <Header
+        sidebarOpen={sidebarOpen}
+        onSidebarToggle={() => setSidebarOpen((prev) => !prev)}
+      />
 
       {/* Announcement Banner for Employees */}
       <AnnouncementBanner />
@@ -38,9 +41,7 @@ const DashboardLayout = ({ children }) => {
 
       {/* Main Content */}
       <main
-        className={`mt-12 p-4 bg-white min-h-screen transition-all duration-300
-        ${sidebarOpen ? "ml-56" : "ml-0"} 
-        md:ml-56`}
+        className="mt-[56px] p-3 sm:p-4 bg-white min-h-[calc(100vh-56px)] transition-all duration-300 ml-0 md:ml-64"
       >
         {children}
       </main>

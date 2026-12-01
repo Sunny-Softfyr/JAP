@@ -439,11 +439,11 @@ router.post("/check-duplicate", async (req, res) => {
     const existingUser = await User.findOne(query);
 
     if (existingUser) {
-      const duplicateField = 
+      const duplicateField =
         (email && existingUser.email === email.toLowerCase()) ? "Email" : "Mobile Number";
-      return res.json({ 
-        isDuplicate: true, 
-        message: `This ${duplicateField} is already registered to another user.` 
+      return res.json({
+        isDuplicate: true,
+        message: `This ${duplicateField} is already registered to another user.`
       });
     }
 
@@ -559,14 +559,14 @@ router.put(
       if ((req.body.email && req.body.email !== oldEmail) || (req.body.mobile && req.body.mobile !== oldMobile)) {
         const query = { _id: { $ne: application.createdBy } };
         const orConditions = [];
-        
+
         if (req.body.email && req.body.email !== oldEmail) {
           orConditions.push({ email: req.body.email.toLowerCase() });
         }
         if (req.body.mobile && req.body.mobile !== oldMobile) {
           orConditions.push({ phone: normalizePhone(req.body.mobile) });
         }
-        
+
         if (orConditions.length > 0) {
           query.$or = orConditions;
           const existingUser = await User.findOne(query);

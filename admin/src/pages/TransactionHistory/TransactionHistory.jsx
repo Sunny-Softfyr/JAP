@@ -661,7 +661,7 @@ const TransactionHistory = () => {
                         </div>
                         <div className="flex">
                           <span className="w-40 flex-shrink-0">Address</span>
-                          <span className="flex-1 border-b border-dotted border-gray-400 pb-0.5">: {selectedTx.address}, {selectedTx.district}, {selectedTx.state}</span>
+                          <span className="flex-1 border-b border-dotted border-gray-400 pb-0.5">: {[selectedTx.address, selectedTx.district, selectedTx.state].filter(Boolean).join(", ")}</span>
                         </div>
                         <div className="flex">
                           <span className="w-40 flex-shrink-0">Mobile No.</span>
@@ -693,7 +693,7 @@ const TransactionHistory = () => {
                       </div>
 
                       <div className="mt-3 mb-2 flex flex-col items-start px-2">
-                        <p className="font-bold text-sm">B. Kumari</p>
+                        <p className="font-bold text-sm">Avinandan Kumar</p>
                         <p className="text-[11px] font-bold mb-1">Authorized Signatory</p>
                         <div className="mt-1">
                           <img src={sig_bkumari} alt="Signature" className="h-12 w-auto object-contain" />
@@ -850,7 +850,7 @@ const TransactionHistory = () => {
                     </div>
                     <div className="flex">
                       <span className="w-40 flex-shrink-0">Address</span>
-                      <span className="flex-1 border-b border-dotted border-gray-400 pb-0.5">: {tx.address}, {tx.district}, {tx.state}</span>
+                      <span className="flex-1 border-b border-dotted border-gray-400 pb-0.5">: {[tx.address, tx.district, tx.state].filter(Boolean).join(", ")}</span>
                     </div>
                     <div className="flex">
                       <span className="w-40 flex-shrink-0">Mobile No.</span>
@@ -882,7 +882,7 @@ const TransactionHistory = () => {
                   </div>
 
                   <div className="mt-3 mb-2 flex flex-col items-start px-2">
-                    <p className="font-bold text-sm">B. Kumari</p>
+                    <p className="font-bold text-sm">Avinanadan Kumar</p>
                     <p className="text-[11px] font-bold mb-1">Authorized Signatory</p>
                     <div className="mt-1">
                       <img src={sig_bkumari} alt="Signature" className="h-12 w-auto object-contain" />

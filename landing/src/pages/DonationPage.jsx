@@ -222,7 +222,13 @@ const TRANSLATIONS = {
 
 const DEFAULT_RECOMMENDED = [10, 20, 50, 100, 150, 200];
 
-export default function DonationPage() {
+export default function DonationPage({
+  apiClient = donationsAPI,
+  initialDonor = null,
+  requireAuthSession = false,
+  onAuthRequired = null,
+  hideNoLoginBadge = false,
+} = {}) {
 
   const [lang, setLang] = useState("en");
   const t = TRANSLATIONS[lang];
@@ -252,6 +258,23 @@ export default function DonationPage() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [isRefreshingStatus, setIsRefreshingStatus] = useState(false);
 
+  // Prefill donor fields when initialDonor is loaded (without overwriting manual edits)
+  useEffect(() => {
+    if (!initialDonor) return;
+    if (initialDonor.name) {
+      setDonorName((prev) => (prev ? prev : initialDonor.name));
+    }
+    if (initialDonor.email) {
+      setDonorEmail((prev) => (prev ? prev : initialDonor.email));
+    }
+    if (initialDonor.phone) {
+      setDonorPhone((prev) => (prev ? prev : initialDonor.phone));
+    }
+    if (initialDonor.address) {
+      setPermanentAddress((prev) => (prev ? prev : initialDonor.address));
+    }
+  }, [initialDonor]);
+
   // Track active order / retry ID to avoid duplicate donations
   const [pendingDonationId, setPendingDonationId] = useState(null);
   const [resultModal, setResultModal] = useState(null);
@@ -273,7 +296,9 @@ export default function DonationPage() {
     let mounted = true;
     const fetchPurposes = async () => {
       setLoadingPurposes(true);
-      const res = await donationsAPI.getPurposes();
+      const res = apiClient.getPublicPurposes
+        ? await apiClient.getPublicPurposes()
+        : await apiClient.getPurposes();
       if (!mounted) return;
       if (res?.success && res.data) {
         setPurposes(res.data.purposes || []);
@@ -413,10 +438,17 @@ export default function DonationPage() {
         amount: activeAmount,
         policyAccepted: true,
         preferredLanguage: lang,
+        ...(requireAuthSession ? { requireAuth: true } : {}),
         ...(retryId ? { retryDonationId: retryId } : {}),
       };
 
-      const orderRes = await donationsAPI.createOrder(payload);
+      const orderRes = await apiClient.createOrder(payload);
+      if (orderRes?.code === "AUTH_REQUIRED" || orderRes?.error === "Session expired") {
+        setSubmitError(orderRes?.message || "Your session has expired. Please log in again.");
+        setIsSubmitting(false);
+        if (onAuthRequired) onAuthRequired();
+        return;
+      }
       if (!orderRes?.success || !orderRes?.data?.orderId) {
         setSubmitError(orderRes?.error || t.errors.orderError);
         setIsSubmitting(false);
@@ -459,7 +491,7 @@ export default function DonationPage() {
         handler: async (response) => {
           setIsVerifying(true);
           try {
-            const verifyRes = await donationsAPI.verifyPayment({
+            const verifyRes = await apiClient.verifyPayment({
               donationId,
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
@@ -523,7 +555,7 @@ export default function DonationPage() {
         },
         modal: {
           ondismiss: async () => {
-            await donationsAPI.reportFailure({
+            await apiClient.reportFailure({
               donationId,
               orderId,
               status: "cancelled",
@@ -555,7 +587,7 @@ export default function DonationPage() {
           failResp?.error?.description ||
           failResp?.error?.reason ||
           "Payment declined at gateway";
-        await donationsAPI.reportFailure({
+        await apiClient.reportFailure({
           donationId,
           orderId,
           status: "failed",
@@ -590,7 +622,7 @@ export default function DonationPage() {
     if (!id) return;
     setIsRefreshingStatus(true);
     try {
-      const res = await donationsAPI.getStatus(id, oid);
+      const res = await apiClient.getStatus(id, oid);
       if (res?.success && res.data) {
         const st = res.data.paymentStatus;
         if (st === "paid") {
@@ -790,7 +822,7 @@ export default function DonationPage() {
           </p>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            {[t.trustLine1, t.trustLine2, t.trustLine3].map((pill, idx) => (
+            {(hideNoLoginBadge ? [t.trustLine1, t.trustLine2] : [t.trustLine1, t.trustLine2, t.trustLine3]).map((pill, idx) => (
               <div
                 key={idx}
                 style={{

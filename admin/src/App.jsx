@@ -106,6 +106,8 @@ import ForgotPassword from "./pages/ForgotPassword";
 import StudentRegistration from "./pages/StudentRegistration";
 import AdminDashboard from "./pages/AdminDashboard";
 import ApplicantDashboard from "./pages/ApplicantDashboard";
+import ApplicantDonate from "./pages/Applicant/ApplicantDonate";
+import MyDonations from "./pages/Applicant/MyDonations";
 import DashboardRedirect from "./pages/DashboardRedirect";
 import Settings from "./pages/Settings/Settings";
 import Gallery from "./pages/Gallery/Gallery";
@@ -265,6 +267,22 @@ function App() {
                 element={
                   <RequireRole allow={["applicant"]}>
                     <ApplicantJobs />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/applicant/donate"
+                element={
+                  <RequireRole allow={["applicant"]}>
+                    <ApplicantDonate />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/applicant/donations"
+                element={
+                  <RequireRole allow={["applicant"]}>
+                    <MyDonations />
                   </RequireRole>
                 }
               />

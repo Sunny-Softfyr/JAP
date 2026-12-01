@@ -24,6 +24,8 @@ import {
   recordDonationException,
   getAdminRazorpayStatus,
   getAdminAuditLogs,
+  getMyDonations,
+  downloadDonationCertificate,
 } from "../controllers/donationController.js";
 
 const router = express.Router();
@@ -75,6 +77,13 @@ router.get("/status/:donationId", publicReadLimiter, getPublicDonationStatus);
 
 // Razorpay server-to-server webhook
 router.post("/webhook/razorpay", handleDonationWebhook);
+
+/* ============================================================================
+ * APPLICANT PORTAL ROUTES (Authenticated applicants only)
+ * ==========================================================================*/
+const applicantGuard = [authenticate, authorize("applicant")];
+router.get("/my-donations", ...applicantGuard, getMyDonations);
+router.get("/my-donations/:id/certificate", ...applicantGuard, downloadDonationCertificate);
 
 /* ============================================================================
  * ADMIN ROUTES (Protected via existing JWT authentication & RBAC)

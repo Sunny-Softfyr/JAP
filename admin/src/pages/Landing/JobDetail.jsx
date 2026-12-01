@@ -2415,7 +2415,7 @@ export default function JobDetail() {
       try {
         setLoading(true);
         const response = await jobPostingsAPI.getById(id);
-        if (response.success && response.data.posting)
+        if (response.success && response.data?.posting)
           setJob(response.data.posting);
         else setError("Job posting not found");
       } catch (err) {
@@ -3244,7 +3244,9 @@ export default function JobDetail() {
 
   const rows = Math.max(rowsEn.length, rowsHi.length);
   const isActive = job.status === "Active";
-  const titleEn = job.postTitle?.en || job.post?.en || "";
+  const displayTitleEn =
+    job.title?.en || (typeof job.title === "string" ? job.title : null);
+  const titleEn = displayTitleEn || job.postTitle?.en || job.post?.en || "";
   const titleHi = pickHindiOrFallback(
     job.postTitle?.hi || job.post?.hi,
     job.postTitle?.en || job.post?.en || "",

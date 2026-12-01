@@ -2441,6 +2441,50 @@ export const pharmacyProductsAPI = {
  * Donation Management API (Admin / SuperAdmin / Authorized Staff)
  */
 export const donationsAPI = {
+  getPublicPurposes: async () => apiRequest("/donations/purposes", { method: "GET" }),
+  createOrder: async (data) =>
+    apiRequest("/donations/create-order", { method: "POST", body: JSON.stringify(data) }),
+  verifyPayment: async (data) =>
+    apiRequest("/donations/verify-payment", { method: "POST", body: JSON.stringify(data) }),
+  reportFailure: async (data) =>
+    apiRequest("/donations/report-failure", { method: "POST", body: JSON.stringify(data) }),
+  getStatus: async (donationId, orderId = "") =>
+    apiRequest(
+      `/donations/status/${encodeURIComponent(donationId)}${orderId ? `?orderId=${encodeURIComponent(orderId)}` : ""}`,
+      { method: "GET" },
+    ),
+  getMyDonations: async (params = {}) => {
+    const clean = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== "" && v !== undefined && v !== null),
+    );
+    const q = new URLSearchParams(clean).toString();
+    return apiRequest(`/donations/my-donations${q ? `?${q}` : ""}`, { method: "GET" });
+  },
+  downloadCertificate: async (donationId) => {
+    const { token } = resolveAuthInfo("applicant");
+    const response = await fetch(
+      `${API_BASE_URL}/donations/my-donations/${encodeURIComponent(donationId)}/certificate`,
+      {
+        method: "GET",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      },
+    );
+    if (!response.ok) {
+      let errMsg = "Failed to download certificate.";
+      try {
+        const data = await response.json();
+        errMsg = data?.message || data?.error || errMsg;
+      } catch {
+        // non-JSON error
+      }
+      throw new Error(errMsg);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || `Certificate-${donationId}.pdf`;
+    return { blob, filename };
+  },
   getOverview: async () => apiRequest("/donations/admin/overview", { method: "GET" }),
   getAnalytics: async (params = {}) => {
     const q = new URLSearchParams(params).toString();

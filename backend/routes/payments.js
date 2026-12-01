@@ -660,6 +660,7 @@ router.get("/transactions", authenticate, async (req, res) => {
 
     const applications = await Application.find(query)
       .populate("jobPostingId", "advtNo post title feeStructure")
+      .populate("createdBy", "phone email")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
@@ -668,6 +669,9 @@ router.get("/transactions", authenticate, async (req, res) => {
     const transactions = [];
 
     applications.forEach((app) => {
+      const applicantMobile = app.mobile || app.createdBy?.phone || "";
+      const applicantEmail = app.email || app.createdBy?.email || "";
+
       // 1. Regular Application Fee Transaction
       if (app.paymentStatus === 'paid') {
         let amount = app.amount || 0;
@@ -680,6 +684,12 @@ router.get("/transactions", authenticate, async (req, res) => {
           type: "Application Fee",
           applicationNumber: app.applicationNumber || "N/A",
           candidateName: app.candidateName || "N/A",
+          mobile: applicantMobile,
+          email: applicantEmail,
+          address: app.address || "",
+          district: app.district || "",
+          state: app.state || "",
+          method: app.paymentMethod || "",
           jobTitle: app.jobPostingId?.post?.en || app.jobPostingId?.post || "General",
           amount: amount,
           paymentStatus: "paid",
@@ -696,6 +706,12 @@ router.get("/transactions", authenticate, async (req, res) => {
           isMou: true,
           applicationNumber: app.applicationNumber || "N/A",
           candidateName: app.candidateName || "N/A",
+          mobile: applicantMobile,
+          email: applicantEmail,
+          address: app.address || "",
+          district: app.district || "",
+          state: app.state || "",
+          method: app.paymentMethod || "",
           jobTitle: app.jobPostingId?.post?.en || app.jobPostingId?.post || "General",
           amount: app.mouAmount || 0,
           paymentStatus: "paid",

@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Loader2,
+  HeartHandshake,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { dashboardAPI, applicationsAPI, jobPostingsAPI, notificationsAPI, createPaperAPI, noticesAPI } from "../utils/api";
@@ -636,6 +637,42 @@ export default function ApplicantDashboard() {
                         <div>
                           <h3 className="font-bold text-[#172033] text-sm">Browse Jobs</h3>
                           <p className="text-xs text-gray-600">Explore opportunities</p>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-5 h-5 text-gray-400" />
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => navigate("/applicant/donate")}
+                    className="w-full text-left p-4 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 transition shadow-sm hover:shadow-md cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-[#159447] flex items-center justify-center text-white">
+                          <HeartHandshake className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-[#172033] text-sm">Donate Now</h3>
+                          <p className="text-xs text-gray-600">Support community health camps</p>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-5 h-5 text-[#159447]" />
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => navigate("/applicant/donations")}
+                    className="w-full text-left p-4 rounded-xl border border-[#E6EAF0] bg-[#F7F9FC] hover:bg-white hover:border-emerald-300 transition shadow-sm hover:shadow-md cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#159447]">
+                          <Award className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-[#172033] text-sm">My Donations</h3>
+                          <p className="text-xs text-gray-600">View donation history &amp; status</p>
                         </div>
                       </div>
                       <ArrowRight className="w-5 h-5 text-gray-400" />

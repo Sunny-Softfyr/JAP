@@ -67,6 +67,11 @@ const donationPaymentSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    keyMode: {
+      type: String,
+      enum: ["test", "live", "unknown"],
+      default: "unknown",
+    },
   },
   {
     timestamps: true,

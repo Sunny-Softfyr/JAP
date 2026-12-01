@@ -48,6 +48,11 @@ const donationSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
     },
+    donorUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
     donorName: {
       type: String,
       required: [true, "Full name is required"],
@@ -152,6 +157,15 @@ const donationSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    isTestMode: {
+      type: Boolean,
+      default: null,
+    },
+    keyMode: {
+      type: String,
+      enum: ["test", "live", "unknown"],
+      default: "unknown",
+    },
     exceptionRecords: {
       type: [exceptionRecordSchema],
       default: [],
@@ -168,6 +182,7 @@ donationSchema.index({ razorpayPaymentId: 1 }, { unique: true, sparse: true });
 donationSchema.index({ paymentStatus: 1, createdAt: -1 });
 donationSchema.index({ purposeId: 1, paymentStatus: 1 });
 donationSchema.index({ donorEmail: 1, donorPhone: 1 });
+donationSchema.index({ donorUserId: 1, createdAt: -1 });
 
 const Donation = mongoose.model("Donation", donationSchema);
 

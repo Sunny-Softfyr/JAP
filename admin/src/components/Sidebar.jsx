@@ -124,8 +124,10 @@ function SidebarLogo() {
   );
 }
 
-const Sidebar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = {}) => {
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
+  const isOpen = typeof controlledIsOpen === "boolean" ? controlledIsOpen : internalIsOpen;
+  const setIsOpen = typeof controlledSetIsOpen === "function" ? controlledSetIsOpen : setInternalIsOpen;
   const [openMenus, setOpenMenus] = useState([]);
   const location = useLocation();
   const navigate = useNavigate();
@@ -176,7 +178,8 @@ const Sidebar = () => {
       base.splice(3, 0,
         { name: "My Exam & MOU", icon: Bell, path: "/my-exam" },
         // { name: "Refund Request", icon: Shield, path: "/applicant/refund" },
-        { name: "Transactions", icon: CreditCard, path: "/transactions" }
+        { name: "Transactions", icon: CreditCard, path: "/transactions" },
+        { name: "My Donations", icon: HeartHandshake, path: "/applicant/donations" }
       );
       base.push({ name: "Logout", icon: LogOut, path: "/logout?role=applicant" });
       return base;
@@ -500,22 +503,13 @@ const Sidebar = () => {
 
   return (
     <>
-      {/* Mobile Toggle Button */}
-      <button
-        className="fixed top-3 left-3 z-50 md:hidden text-white p-2.5 rounded-lg shadow-lg transition-colors"
-        style={{ background: BRAND_GREEN }}
-        onClick={() => setIsOpen((s) => !s)}
-      >
-        {isOpen ? <X size={20} /> : <Menu size={20} />}
-      </button>
-
       {/* Sidebar - Preserving Exact Width w-64 */}
       <aside
-        className={`sidebar-panel fixed top-0 left-0 h-screen w-64 text-[#172033] shadow-lg flex flex-col transition-transform duration-300 z-40 border-r border-[#DCE9F8]
+        className={`sidebar-panel fixed top-[56px] md:top-0 left-0 h-[calc(100vh-56px)] md:h-screen w-64 text-[#172033] shadow-lg flex flex-col transition-transform duration-300 z-40 border-r border-[#DCE9F8]
           ${isOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
       >
         {/* ── Header ── */}
-        <div className="px-4 pt-4 pb-6 mb-3 relative overflow-hidden bg-[#F8FBFF] border-b border-[#DCE9F8]">
+        <div className="px-4 pt-4 pb-6 mb-3 shrink-0 relative overflow-hidden bg-[#F8FBFF] border-b border-[#DCE9F8]">
           {/* Decorative 3-color brand top stripe */}
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#159447] via-[#F28C16] to-[#1762B5]" />
 
@@ -677,7 +671,7 @@ const Sidebar = () => {
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 md:hidden"
+          className="fixed inset-0 top-[56px] bg-black/40 backdrop-blur-xs z-30 md:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}

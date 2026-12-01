@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
   FiMenu,
+  FiX,
   FiGrid,
   FiMaximize,
   FiBell,
@@ -94,7 +95,7 @@ function DigitalClock() {
   );
 }
 
-const Header = ({ onSidebarToggle = () => { } }) => {
+const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
@@ -267,7 +268,7 @@ const Header = ({ onSidebarToggle = () => { } }) => {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 sm:left-64 h-[56px] flex items-center px-4 sm:px-6 lg:px-8 text-white border-b border-white/15 shadow-lg z-50"
+      className="fixed top-0 left-0 right-0 md:left-64 h-[56px] flex items-center px-3 sm:px-6 lg:px-8 text-white border-b border-white/15 shadow-lg z-50"
       style={{
         background: "linear-gradient(105deg, #075B32 0%, #0D713A 52%, #159447 100%)",
         borderBottomColor: "rgba(255, 255, 255, 0.18)",
@@ -280,11 +281,13 @@ const Header = ({ onSidebarToggle = () => { } }) => {
 
           {/* Mobile Menu Toggle */}
           <button
+            type="button"
             onClick={() => onSidebarToggle()}
-            className="sm:hidden p-1.5 rounded-lg text-white hover:bg-white/15 transition focus:outline-none"
+            className="md:hidden p-1.5 rounded-lg text-white hover:bg-white/15 transition focus:outline-none cursor-pointer"
             aria-label="Toggle Navigation Menu"
+            aria-expanded={sidebarOpen}
           >
-            <FiMenu size={20} />
+            {sidebarOpen ? <FiX size={20} /> : <FiMenu size={20} />}
           </button>
 
         </div>

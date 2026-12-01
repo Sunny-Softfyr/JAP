@@ -7,12 +7,18 @@ import DonationPurpose from "../models/DonationPurpose.js";
 import Donation from "../models/Donation.js";
 import DonationPayment from "../models/DonationPayment.js";
 import DonationAuditLog from "../models/DonationAuditLog.js";
+import User from "../models/User.js";
+import { verifyToken, extractToken } from "../utils/jwt.js";
 import {
   getRazorpayCredentials,
   getRazorpayInstance,
   getRazorpayKeyId,
   getWebhookSecret,
 } from "../utils/razorpay.js";
+import {
+  isCertificateTestPreviewEnabled,
+  generateDonationCertificatePdf,
+} from "../utils/donationCertificatePdf.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -171,7 +177,49 @@ export async function createDonationOrder(req, res) {
       policyAccepted,
       preferredLanguage,
       retryDonationId,
+      requireAuth,
     } = req.body || {};
+
+    // Optional / Portal-enforced session resolution (never trust donorUserId from req.body)
+    let donorUserId = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader || requireAuth === true) {
+      const token = extractToken(authHeader);
+      const decoded = token ? verifyToken(token) : null;
+      if (
+        !decoded ||
+        !decoded.id ||
+        !/^[0-9a-fA-F]{24}$/.test(String(decoded.id)) ||
+        decoded.purpose === "application_payment" ||
+        decoded.scope === "application_payment"
+      ) {
+        return res.status(401).json({
+          success: false,
+          code: "AUTH_REQUIRED",
+          error: "Session expired",
+          message: "Your session has expired. Please log in again before donating.",
+        });
+      }
+      const authUser = await User.findById(decoded.id).select("_id role").lean();
+      if (!authUser) {
+        return res.status(401).json({
+          success: false,
+          code: "AUTH_REQUIRED",
+          error: "Session expired",
+          message: "Your session has expired. Please log in again before donating.",
+        });
+      }
+      if (requireAuth === true && authUser.role !== "applicant") {
+        return res.status(403).json({
+          success: false,
+          error: "Access denied",
+          message: "Only applicant accounts can use the Applicant Portal donation flow.",
+        });
+      }
+      if (authUser.role === "applicant") {
+        donorUserId = authUser._id;
+      }
+    }
 
     const cleanName = typeof donorName === "string" ? donorName.trim().replace(/\s+/g, " ") : "";
     const cleanEmail = typeof donorEmail === "string" ? donorEmail.trim().toLowerCase() : "";
@@ -268,6 +316,10 @@ export async function createDonationOrder(req, res) {
       });
     }
 
+    const keyIdStr = String(credentials.keyId || "");
+    const isTestOrder = Boolean(credentials.isTestMode) || keyIdStr.startsWith("rzp_test_");
+    const keyMode = isTestOrder ? "test" : (keyIdStr.startsWith("rzp_live_") ? "live" : "unknown");
+
     const purposeSnapshot = {
       title: purpose.title,
       titleHi: purpose.titleHi || "",
@@ -289,8 +341,11 @@ export async function createDonationOrder(req, res) {
             message: "This donation has already been paid and verified.",
           });
         }
-        // Reuse unpaid donation only if same donor email/phone to prevent hijacking
-        if (existing.donorEmail === cleanEmail && existing.donorPhone === cleanPhone) {
+        // Reuse unpaid donation only if same donor email/phone and matching donorUserId to prevent hijacking
+        const ownerMatches =
+          (!existing.donorUserId && !donorUserId) ||
+          (existing.donorUserId && donorUserId && existing.donorUserId.toString() === donorUserId.toString());
+        if (ownerMatches && existing.donorEmail === cleanEmail && existing.donorPhone === cleanPhone) {
           existing.donorName = cleanName;
           existing.permanentAddress = cleanAddress;
           existing.purposeId = purpose._id;
@@ -302,6 +357,8 @@ export async function createDonationOrder(req, res) {
           existing.policyAccepted = true;
           existing.policyAcceptedAt = new Date();
           existing.preferredLanguage = lang;
+          existing.isTestMode = isTestOrder;
+          existing.keyMode = keyMode;
           donation = existing;
         }
       }
@@ -318,6 +375,7 @@ export async function createDonationOrder(req, res) {
 
       donation = await Donation.create({
         donationReference: ref,
+        donorUserId: donorUserId || null,
         donorName: cleanName,
         donorEmail: cleanEmail,
         donorPhone: cleanPhone,
@@ -332,6 +390,8 @@ export async function createDonationOrder(req, res) {
         policyAccepted: true,
         policyAcceptedAt: new Date(),
         preferredLanguage: lang,
+        isTestMode: isTestOrder,
+        keyMode,
       });
     }
 
@@ -361,7 +421,8 @@ export async function createDonationOrder(req, res) {
       paymentStatus: "created",
       signatureVerificationStatus: "pending",
       webhookVerificationStatus: "pending",
-      isTestMode: Boolean(credentials.isTestMode),
+      isTestMode: isTestOrder,
+      keyMode,
     });
 
     return res.status(201).json({
@@ -374,7 +435,7 @@ export async function createDonationOrder(req, res) {
         amountInRupees: parsedAmount,
         currency: "INR",
         keyId: credentials.keyId,
-        isTestMode: Boolean(credentials.isTestMode),
+        isTestMode: isTestOrder,
         purposeTitle: purpose.title,
         purposeTitleHi: purpose.titleHi || "",
       },
@@ -2211,4 +2272,241 @@ export async function getAdminAuditLogs(req, res) {
     return res.status(500).json({ success: false, error: "Failed to load audit logs" });
   }
 }
+
+/**
+ * Determine strict certificate eligibility from server-verified live payment records.
+ * Unknown/legacy records without positive live-key proof are ineligible.
+ */
+export function evaluateDonationCertificateEligibility(donation, paymentRecord = null) {
+  if (!donation) return { eligible: false, reason: "not_found" };
+
+  if (donation.paymentStatus !== "paid" || donation.donationStatus !== "completed" || !donation.verifiedAt) {
+    return { eligible: false, reason: "unverified_or_incomplete" };
+  }
+
+  if (Array.isArray(donation.exceptionRecords) && donation.exceptionRecords.length > 0) {
+    return { eligible: false, reason: "refund_or_exception" };
+  }
+
+  if (donation.isTestMode !== false || donation.keyMode !== "live") {
+    return { eligible: false, reason: "test_or_unknown_mode" };
+  }
+
+  if (
+    !paymentRecord ||
+    paymentRecord.paymentStatus !== "paid" ||
+    paymentRecord.isTestMode !== false ||
+    paymentRecord.keyMode !== "live" ||
+    paymentRecord.verifiedBy === "none"
+  ) {
+    return { eligible: false, reason: "payment_not_verified_live" };
+  }
+
+  return { eligible: true, reason: "eligible" };
+}
+
+/**
+ * Determine whether a test-mode donation is eligible for local test-preview PDF generation.
+ * Strictly gated behind NODE_ENV === "development" && CERTIFICATE_TEST_PREVIEW === "true".
+ */
+export function evaluateTestCertificatePreviewEligibility(donation, paymentRecord = null) {
+  if (!isCertificateTestPreviewEnabled()) {
+    return { available: false, reason: "preview_disabled" };
+  }
+  if (!donation) {
+    return { available: false, reason: "not_found" };
+  }
+  const isTestDonation = donation.isTestMode === true || donation.keyMode === "test";
+  if (!isTestDonation) {
+    return { available: false, reason: "live_mode_disabled" };
+  }
+  if (
+    donation.paymentStatus === "refunded" ||
+    donation.donationStatus === "exception_refunded" ||
+    (Array.isArray(donation.exceptionRecords) && donation.exceptionRecords.length > 0)
+  ) {
+    return { available: false, reason: "refund_or_exception" };
+  }
+  if (
+    donation.paymentStatus !== "paid" ||
+    donation.donationStatus !== "completed" ||
+    !donation.verifiedAt
+  ) {
+    return { available: false, reason: "unverified_or_incomplete" };
+  }
+  if (
+    !paymentRecord ||
+    paymentRecord.paymentStatus !== "paid" ||
+    paymentRecord.verifiedBy === "none"
+  ) {
+    return { available: false, reason: "payment_not_verified" };
+  }
+  return { available: true, reason: "test_preview_eligible" };
+}
+
+/**
+ * GET /api/donations/my-donations
+ * Applicant-only list of donations linked to the authenticated applicant's donorUserId.
+ */
+export async function getMyDonations(req, res) {
+  try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 10));
+    const skip = (page - 1) * limit;
+
+    const query = { donorUserId: req.user.id };
+    const totalCount = await Donation.countDocuments(query);
+    const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+
+    const donations = await Donation.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    const donationIds = donations.map((d) => d._id);
+    const payments = donationIds.length > 0
+      ? await DonationPayment.find({ donationId: { $in: donationIds } })
+          .sort({ createdAt: -1 })
+          .lean()
+      : [];
+
+    const paymentByDonationId = new Map();
+    for (const p of payments) {
+      const key = p.donationId.toString();
+      const existing = paymentByDonationId.get(key);
+      if (!existing || (p.paymentStatus === "paid" && existing.paymentStatus !== "paid")) {
+        paymentByDonationId.set(key, p);
+      }
+    }
+
+    const items = donations.map((d) => {
+      const payment = paymentByDonationId.get(d._id.toString()) || null;
+      const eligibility = evaluateDonationCertificateEligibility(d, payment);
+      const testPreview = evaluateTestCertificatePreviewEligibility(d, payment);
+      const hasRefundOrException =
+        d.paymentStatus === "refunded" ||
+        d.donationStatus === "exception_refunded" ||
+        (Array.isArray(d.exceptionRecords) && d.exceptionRecords.length > 0);
+
+      return {
+        id: d._id,
+        donationReference: d.donationReference,
+        amount: d.amount,
+        currency: d.currency || "INR",
+        donationStatus: d.donationStatus,
+        paymentStatus: d.paymentStatus,
+        purposeTitle: d.purposeSnapshot?.title || "",
+        purposeTitleHi: d.purposeSnapshot?.titleHi || "",
+        paymentMethod: payment?.paymentMethod || "",
+        razorpayPaymentId: d.razorpayPaymentId || "",
+        verifiedAt: d.verifiedAt || null,
+        createdAt: d.createdAt,
+        isTestMode: d.isTestMode !== false || d.keyMode !== "live",
+        hasRefundOrException,
+        certificateEligible: eligibility.eligible,
+        testCertificatePreviewAvailable: testPreview.available,
+        certificateStatus: testPreview.available
+          ? "test_preview_available"
+          : "disabled_pending_approval",
+        certificateReason: eligibility.reason,
+      };
+    });
+
+    return res.json({
+      success: true,
+      data: {
+        donations: items,
+        pagination: {
+          totalCount,
+          totalPages,
+          currentPage: page,
+          limit,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Get my donations error:", error.message);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to load donations",
+      message: "Unable to load your donations right now. Please try again.",
+    });
+  }
+}
+
+/**
+ * GET /api/donations/my-donations/:id/certificate
+ * Applicant-only certificate download endpoint (currently disabled pending official seal & approval).
+ */
+export async function downloadDonationCertificate(req, res) {
+  try {
+    res.set("Cache-Control", "private, no-store");
+    const { id } = req.params;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ success: false, error: "Donation not found" });
+    }
+
+    const donation = await Donation.findOne({ _id: id, donorUserId: req.user.id }).lean();
+    if (!donation) {
+      return res.status(404).json({ success: false, error: "Donation not found" });
+    }
+
+    if (!isCertificateTestPreviewEnabled()) {
+      return res.status(503).json({
+        success: false,
+        error: "Certificate download disabled",
+        message: "Donation certificate download is currently disabled pending official seal and organization approval.",
+      });
+    }
+
+    const isTestDonation = donation.isTestMode === true || donation.keyMode === "test";
+    if (!isTestDonation) {
+      return res.status(503).json({
+        success: false,
+        error: "Certificate download disabled",
+        message: "Live donation certificate download is currently disabled pending official seal and organization approval.",
+      });
+    }
+
+    const payments = await DonationPayment.find({ donationId: donation._id })
+      .sort({ createdAt: -1 })
+      .lean();
+    const paymentRecord =
+      payments.find((p) => p.paymentStatus === "paid") || payments[0] || null;
+
+    const previewCheck = evaluateTestCertificatePreviewEligibility(donation, paymentRecord);
+    if (!previewCheck.available) {
+      return res.status(400).json({
+        success: false,
+        error: "Certificate unavailable",
+        message: "Certificate is only available for paid and verified donations without refunds.",
+      });
+    }
+
+    const pdfBuffer = await generateDonationCertificatePdf(
+      {
+        ...donation,
+        paymentMethod: paymentRecord?.paymentMethod || donation.paymentMethod || "Online Payment",
+      },
+      { isTestPreview: true }
+    );
+
+    const safeRef = String(donation.donationReference || donation._id || "donation").replace(
+      /[^A-Za-z0-9_-]/g,
+      "_"
+    );
+    res.set("Content-Type", "application/pdf");
+    res.set("Content-Disposition", `attachment; filename="TEST-Certificate-${safeRef}.pdf"`);
+    res.set("Cache-Control", "private, no-store");
+    return res.status(200).send(pdfBuffer);
+  } catch (error) {
+    console.error("Download donation certificate error:", error.message);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to process certificate request",
+    });
+  }
+}
+
 

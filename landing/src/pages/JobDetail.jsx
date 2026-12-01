@@ -222,7 +222,43 @@ const jobsCSS = `
     color: #111827;
   }
 
-  @media (min-width: 769px) and (max-width: 1150px) {
+  @media (min-width: 768px) and (max-width: 1180px) {
+    .tb-topbar {
+      height: auto !important;
+      min-height: 48px !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      gap: 8px 16px !important;
+      padding: 8px 16px !important;
+      box-sizing: border-box !important;
+    }
+    .tb-left {
+      flex: 1 1 auto !important;
+      max-width: 100% !important;
+      justify-content: center !important;
+      flex-wrap: wrap !important;
+      gap: 6px 18px !important;
+    }
+    .tb-phone,
+    .tb-email {
+      font-size: 14.5px !important;
+    }
+    .tb-search {
+      position: relative !important;
+      left: auto !important;
+      transform: none !important;
+      flex: 0 1 200px !important;
+    }
+    .tb-search input {
+      width: 100% !important;
+      height: 36px !important;
+      box-sizing: border-box !important;
+    }
+    .tb-dl-btn {
+      margin-right: 0 !important;
+      height: 36px !important;
+      padding: 5px 16px !important;
+    }
     .hdr-desktop {
       padding: 8px 16px !important;
       gap: 12px !important;
@@ -368,6 +404,83 @@ const jobsCSS = `
     .ft-proposed-heading { font-size: 16.5px !important; line-height: 1.35 !important; margin: 4px 0 8px !important; }
     .ft-proposed-accent { width: 50px !important; height: 2px !important; }
     .ft-copyright { font-size: 11.5px !important; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important; line-height: 1.5 !important; margin-top: 0 !important; }
+
+    .floating-phone-wrap {
+      left: 12px !important;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .floating-whatsapp-wrap {
+      right: 12px !important;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .floating-action-btn {
+      width: 42px !important;
+      height: 42px !important;
+    }
+    .floating-action-btn svg {
+      width: 21px !important;
+      height: 21px !important;
+    }
+  }
+
+  .tb-actions {
+    display: contents;
+  }
+
+  @media (max-width: 550.98px) {
+    .tb-topbar {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      height: auto !important;
+      min-height: 30px !important;
+      gap: 8px !important;
+      padding: 8px 10px !important;
+      border-bottom: 2px solid #077000 !important;
+    }
+    .tb-left {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      align-items: center !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      flex: none !important;
+      min-width: 0 !important;
+      margin-left: 0 !important;
+      gap: 4px 12px !important;
+    }
+    .tb-actions {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      gap: 8px !important;
+    }
+    .tb-search {
+      position: relative !important;
+      left: auto !important;
+      transform: none !important;
+      display: flex !important;
+      flex: 1 1 120px !important;
+      min-width: 0 !important;
+    }
+    .tb-search input {
+      width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      height: 32px !important;
+    }
+    .tb-dl-btn {
+      flex-shrink: 0 !important;
+      max-width: 100% !important;
+      margin-right: 0 !important;
+      height: 32px !important;
+    }
   }
 `;
 
@@ -635,6 +748,61 @@ function AshokaChakra({ size = 44 }) {
 function SharedLayout({ children, navigate }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchParams] = useSearchParams();
+  const phoneWrapRef = useRef(null);
+  const whatsappWrapRef = useRef(null);
+
+  useEffect(() => {
+    let rafId = null;
+
+    const updateFloatingPosition = () => {
+      rafId = null;
+      const phoneEl = phoneWrapRef.current;
+      const waEl = whatsappWrapRef.current;
+      if (!phoneEl && !waEl) return;
+
+      const copyrightEl = document.querySelector(".ft-copyright");
+      if (!copyrightEl) {
+        if (phoneEl) phoneEl.style.transform = "";
+        if (waEl) waEl.style.transform = "";
+        return;
+      }
+
+      const copyrightTop = copyrightEl.getBoundingClientRect().top;
+      const viewportHeight = window.innerHeight;
+      const sampleEl = phoneEl || waEl;
+      const buttonBottomOffset = parseFloat(window.getComputedStyle(sampleEl).bottom) || 0;
+      const overlap = viewportHeight - buttonBottomOffset - (copyrightTop - 16);
+      const shift = overlap > 0 ? Math.ceil(overlap) : 0;
+      const transformValue = shift > 0 ? `translateY(-${shift}px)` : "";
+
+      if (phoneEl) phoneEl.style.transform = transformValue;
+      if (waEl) waEl.style.transform = transformValue;
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateFloatingPosition);
+    };
+
+    updateFloatingPosition();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("orientationchange", scheduleUpdate, { passive: true });
+
+    let ro;
+    if (typeof ResizeObserver !== "undefined" && document.body) {
+      ro = new ResizeObserver(scheduleUpdate);
+      ro.observe(document.body);
+    }
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("orientationchange", scheduleUpdate);
+      if (ro) ro.disconnect();
+    };
+  }, []);
 
   const handleNavClick = (page) => {
     setMobileMenuOpen(false);
@@ -677,9 +845,10 @@ function SharedLayout({ children, navigate }) {
           style={{
             display: "flex",
             alignItems: "center",
+            justifyContent: "center",
             gap: 24,
-            flexShrink: 0,
-            marginLeft: "10%",
+            flex: "0 1 calc(58% - 110px)",
+            minWidth: 0,
           }}
         >
           <span
@@ -732,62 +901,64 @@ function SharedLayout({ children, navigate }) {
             support@janarogyapariyojana.com
           </span>
         </div>
-        <div
-          className="tb-search"
-          style={{
-            position: "absolute",
-            left: "58%",
-            transform: "translateX(-50%)",
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <input
+        <div className="tb-actions">
+          <div
+            className="tb-search"
             style={{
-              borderRadius: 0,
-              padding: "4px 28px 4px 10px",
-              fontSize: 15,
-              fontWeight: 600,
-              border: "0.5px solid #000",
-              background: "#fff",
-              color: "#333",
-              width: 200,
-              height: 42,
+              position: "absolute",
+              left: "58%",
+              transform: "translateX(-50%)",
+              display: "flex",
+              alignItems: "center",
             }}
-            placeholder="Type and hit enter..."
-          />
-          <svg
-            style={{ position: "absolute", right: 8 }}
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#333"
-            strokeWidth="2.8"
           >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
+            <input
+              style={{
+                borderRadius: 0,
+                padding: "4px 28px 4px 10px",
+                fontSize: 15,
+                fontWeight: 600,
+                border: "0.5px solid #000",
+                background: "#fff",
+                color: "#333",
+                width: 200,
+                height: 42,
+              }}
+              placeholder="Type and hit enter..."
+            />
+            <svg
+              style={{ position: "absolute", right: 8 }}
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#333"
+              strokeWidth="2.8"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </div>
+          <button
+            className="tb-dl-btn"
+            style={{
+              background: "#e53e3e",
+              color: "#fff",
+              fontSize: 13,
+              fontWeight: 900,
+              padding: "5px 28px",
+              borderRadius: 4,
+              border: "none",
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              height: 42,
+              marginRight: "12%",
+            }}
+          >
+            Download Document
+          </button>
         </div>
-        <button
-          className="tb-dl-btn"
-          style={{
-            background: "#e53e3e",
-            color: "#fff",
-            fontSize: 13,
-            fontWeight: 900,
-            padding: "5px 28px",
-            borderRadius: 4,
-            border: "none",
-            cursor: "pointer",
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-            height: 42,
-            marginRight: "12%",
-          }}
-        >
-          Download Document
-        </button>
       </div>
 
       {/* Green Divider Bar */}
@@ -921,6 +1092,23 @@ function SharedLayout({ children, navigate }) {
             >
               स्वस्थ भारत
             </span>
+          </div>
+          <div
+            className="slogan-subtext"
+            style={{
+              fontSize: "clamp(10.5px, 1.05vw, 13.5px)",
+              fontWeight: 600,
+              color: "#14532D",
+              letterSpacing: "normal",
+              lineHeight: 1.3,
+              textAlign: "center",
+              fontFamily: "'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              wordBreak: "normal",
+              overflowWrap: "break-word",
+              maxWidth: "100%",
+            }}
+          >
+            संस्था केवल परियोजना की सह-संयोजक मात्र है।
           </div>
           <div
             style={{
@@ -1197,14 +1385,45 @@ function SharedLayout({ children, navigate }) {
             boxSizing: "border-box",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 6, flex: "1 1 auto", minWidth: 0, justifyContent: "center" }}>
-            <AshokaChakra size={20} />
-            <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10.5, fontWeight: 800, flexWrap: "wrap", justifyContent: "center", lineHeight: 1.25 }}>
-              <span style={{ color: "#FF9933", whiteSpace: "nowrap" }}>स्वस्थ नागरिक</span>
-              <span style={{ color: "#94A3B8" }}>–</span>
-              <span style={{ color: "#000080", whiteSpace: "nowrap" }}>सशक्त समाज</span>
-              <span style={{ color: "#94A3B8" }}>–</span>
-              <span style={{ color: "#138808", whiteSpace: "nowrap" }}>स्वस्थ भारत</span>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flex: "1 1 auto", minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "center", minWidth: 0 }}>
+              <AshokaChakra size={20} />
+              <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10.5, fontWeight: 800, flexWrap: "wrap", justifyContent: "center", lineHeight: 1.25 }}>
+                <span style={{ color: "#FF9933", whiteSpace: "nowrap" }}>स्वस्थ नागरिक</span>
+                <span style={{ color: "#94A3B8" }}>–</span>
+                <span style={{ color: "#000080", whiteSpace: "nowrap" }}>सशक्त समाज</span>
+                <span style={{ color: "#94A3B8" }}>–</span>
+                <span style={{ color: "#138808", whiteSpace: "nowrap" }}>स्वस्थ भारत</span>
+              </div>
+            </div>
+            <div
+              style={{
+                fontSize: "clamp(10px, 2.7vw, 11.5px)",
+                fontWeight: 600,
+                color: "#14532D",
+                letterSpacing: "normal",
+                lineHeight: 1.3,
+                textAlign: "center",
+                fontFamily: "'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                wordBreak: "normal",
+                overflowWrap: "break-word",
+                maxWidth: "100%",
+              }}
+            >
+              संस्था केवल परियोजना की सह-संयोजक मात्र है।
+            </div>
+            <div
+              style={{
+                display: "flex",
+                width: 90,
+                height: 2.5,
+                borderRadius: 2,
+                overflow: "hidden",
+              }}
+            >
+              <div style={{ flex: 1, background: "#FF9933" }} />
+              <div style={{ width: 10, background: "#000080" }} />
+              <div style={{ flex: 1, background: "#138808" }} />
             </div>
           </div>
           <a
@@ -1500,9 +1719,10 @@ function SharedLayout({ children, navigate }) {
       {children}
 
       {/* Floating buttons */}
-      <div style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
+      <div ref={phoneWrapRef} className="floating-phone-wrap" style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
         <a
           href="tel:9801060798"
+          className="floating-action-btn"
           style={{
             display: "flex",
             alignItems: "center",
@@ -1531,11 +1751,12 @@ function SharedLayout({ children, navigate }) {
           </svg>
         </a>
       </div>
-      <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
+      <div ref={whatsappWrapRef} className="floating-whatsapp-wrap" style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
         <a
           href="https://wa.me/919801060798"
           target="_blank"
           rel="noopener noreferrer"
+          className="floating-action-btn"
           style={{
             display: "flex",
             alignItems: "center",
@@ -1964,6 +2185,24 @@ function SharedLayout({ children, navigate }) {
               }}
             >
               JAN KALYAN EDUCATION AND HEALTH COUNCIL
+            </div>
+
+            <div
+              className="ft-proposed-sub"
+              style={{
+                fontSize: "clamp(13.5px, 2.2vw, 17px)",
+                fontWeight: 600,
+                color: "#15803D",
+                letterSpacing: "normal",
+                lineHeight: 1.45,
+                textAlign: "center",
+                margin: "0 0 10px",
+                padding: "0 8px",
+                wordBreak: "normal",
+                overflowWrap: "break-word",
+              }}
+            >
+              संस्था केवल परियोजना की सह-संयोजक मात्र है।
             </div>
 
             {/* Thin decorative green accent line below organisation name */}

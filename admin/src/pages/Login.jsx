@@ -49,8 +49,20 @@ export default function JSSAbhiyanLogin() {
   const [otpSent, setOtpSent] = useState(false);
   const [otpValue, setOtpValue] = useState("");
   const [phoneValue, setPhoneValue] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [isRoleMenuOpen, setIsRoleMenuOpen] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
+
+  const isPasswordlessRole =
+    formData.role === "applicant" || formData.role === "employee";
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   const handleInputChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -59,6 +71,10 @@ export default function JSSAbhiyanLogin() {
   useEffect(() => {
     if (queryRole && SUPPORTED_ROLES.includes(queryRole) && queryRole !== formData.role) {
       setFormData((prev) => ({ ...prev, role: queryRole }));
+      setOtpSent(false);
+      setOtpValue("");
+      setResendCooldown(0);
+      setError("");
     }
   }, [queryRole]);
 
@@ -131,6 +147,7 @@ export default function JSSAbhiyanLogin() {
   };
 
   const handleRequestOTP = async () => {
+    if (loading) return;
     if (!phoneValue || phoneValue.length !== 10) {
       setError("Please enter a valid 10-digit mobile number");
       return;
@@ -143,8 +160,13 @@ export default function JSSAbhiyanLogin() {
       const response = await authAPI.nimbusLoginRequest(phoneValue, formData.role);
       if (response.success) {
         setOtpSent(true);
+        setOtpValue("");
+        setResendCooldown(response.cooldownSeconds || 60);
       } else {
-        setError(response.error || response.message || "Failed to send OTP");
+        if (response.retryAfterSeconds) {
+          setResendCooldown(response.retryAfterSeconds);
+        }
+        setError(response.message || response.error || "Failed to send OTP");
       }
     } catch (err) {
       setError(err.message || "An error occurred while requesting OTP");
@@ -154,8 +176,9 @@ export default function JSSAbhiyanLogin() {
   };
 
   const handleVerifyOTP = async () => {
-    if (!otpValue || otpValue.length < 4) {
-      setError("Please enter the OTP sent to your mobile");
+    if (loading) return;
+    if (!otpValue || otpValue.length !== 6) {
+      setError("Please enter the 6-digit OTP sent to your mobile");
       return;
     }
 
@@ -173,6 +196,7 @@ export default function JSSAbhiyanLogin() {
           setPhoneValue("");
           setOtpValue("");
           setOtpSent(false);
+          setResendCooldown(0);
           return;
         }
 
@@ -186,7 +210,7 @@ export default function JSSAbhiyanLogin() {
         });
         navigate(roleHomePath(user.role), { replace: true });
       } else {
-        setError(response.error || response.message || "Verification failed");
+        setError(response.message || response.error || "Verification failed");
       }
     } catch (err) {
       setError(err.message || "An error occurred during verification");
@@ -322,6 +346,10 @@ export default function JSSAbhiyanLogin() {
                               setFormData(p => ({ ...p, role: opt.value }));
                               setSearchParams({ role: opt.value });
                               setIsRoleMenuOpen(false);
+                              setOtpSent(false);
+                              setOtpValue("");
+                              setResendCooldown(0);
+                              setError("");
                             }}
                             className="w-full px-4 py-3 flex items-center gap-3 transition-all duration-200 text-left group"
                             style={{
@@ -355,8 +383,108 @@ export default function JSSAbhiyanLogin() {
               </div>
             </div>
 
-            {/* Login Inputs: Mobile or Email */}
-            {loginMethod === "otp" ? (
+            {/* Login Inputs: Passwordless OTP for Applicant & Employee; Mobile/Email+Password for other roles */}
+            {isPasswordlessRole ? (
+              <div className="space-y-4">
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <label
+                      className="block text-xs font-bold uppercase tracking-wider"
+                      style={{ color: DARK_NAVY }}
+                    >
+                      Mobile Number / मोबाइल नंबर
+                    </label>
+                    {otpSent && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOtpSent(false);
+                          setOtpValue("");
+                          setResendCooldown(0);
+                          setError("");
+                        }}
+                        className="text-xs font-bold hover:underline"
+                        style={{ color: PRIMARY_GREEN }}
+                      >
+                        Change Number
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative group">
+                    <div className="absolute left-0 top-0 bottom-0 flex items-center gap-1.5 pl-3.5 pr-2.5 border-r-2 border-gray-100 h-full">
+                      <Phone size={15} className="text-gray-400" />
+                      <span className="text-xs font-bold" style={{ color: PRIMARY_GREEN }}>+91</span>
+                    </div>
+                    <input
+                      type="tel"
+                      maxLength={10}
+                      value={phoneValue}
+                      disabled={loading}
+                      onChange={(e) => {
+                        const nextPhone = e.target.value.replace(/\D/g, "").slice(0, 10);
+                        setPhoneValue(nextPhone);
+                        if (otpSent) {
+                          setOtpSent(false);
+                          setOtpValue("");
+                          setResendCooldown(0);
+                        }
+                        if (error) setError("");
+                      }}
+                      placeholder="Enter 10-digit mobile number"
+                      autoComplete="tel"
+                      className="w-full h-12 pl-24 pr-4 bg-white border-2 border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 transition-all focus:outline-none text-sm font-bold group-hover:border-gray-300"
+                      style={{ borderColor: "#e5e7eb" }}
+                      onFocus={(e) => { e.target.style.borderColor = PRIMARY_GREEN; }}
+                      onBlur={(e) => { e.target.style.borderColor = "#e5e7eb"; }}
+                    />
+                  </div>
+                </div>
+
+                {otpSent && (
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <label
+                        className="block text-xs font-bold uppercase tracking-wider"
+                        style={{ color: DARK_NAVY }}
+                      >
+                        Enter 6-digit OTP / ओटीपी दर्ज करें
+                      </label>
+                      <button
+                        type="button"
+                        disabled={loading || resendCooldown > 0}
+                        onClick={handleRequestOTP}
+                        className="text-xs font-bold hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+                        style={{ color: PRIMARY_GREEN }}
+                      >
+                        {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : "Resend OTP"}
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <MessageSquare className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={otpValue}
+                        disabled={loading}
+                        onChange={(e) => {
+                          setOtpValue(e.target.value.replace(/\D/g, "").slice(0, 6));
+                          if (error) setError("");
+                        }}
+                        placeholder="000000"
+                        className="w-full h-12 pl-10 pr-4 bg-white border-2 border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 transition-all focus:outline-none text-sm text-center tracking-[0.5em] font-bold"
+                        style={{ borderColor: "#e5e7eb" }}
+                        onFocus={(e) => { e.target.style.borderColor = PRIMARY_GREEN; }}
+                        onBlur={(e) => { e.target.style.borderColor = "#e5e7eb"; }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-1.5 font-medium">
+                      OTP sent to +91 {phoneValue}. Valid for 10 minutes.
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : loginMethod === "otp" ? (
               /* Mobile View */
               <div className="space-y-4">
                 {!otpSent ? (
@@ -568,8 +696,8 @@ export default function JSSAbhiyanLogin() {
               </div>
             )}
 
-            {/* Forgot Password */}
-            {formData.role !== "admin" && (
+            {/* Forgot Password (only for non-passwordless, non-admin roles) */}
+            {!isPasswordlessRole && formData.role !== "admin" && (
               <div className="text-right">
                 <Link
                   to="/forgot-password"
@@ -590,10 +718,13 @@ export default function JSSAbhiyanLogin() {
 
             {/* Primary Login Button */}
             <button
+              type="button"
               onClick={
-                (loginMethod === "otp" && !otpSent) || loginMethod === "password"
-                  ? handleLogin
-                  : handleVerifyOTP
+                isPasswordlessRole
+                  ? (otpSent ? handleVerifyOTP : handleRequestOTP)
+                  : ((loginMethod === "otp" && !otpSent) || loginMethod === "password"
+                      ? handleLogin
+                      : handleVerifyOTP)
               }
               disabled={loading}
               className="w-full h-12 text-white rounded-xl font-bold transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.99] text-sm sm:text-base disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
@@ -610,13 +741,15 @@ export default function JSSAbhiyanLogin() {
             >
               {loading
                 ? "Processing..."
-                : (loginMethod === "otp" && !otpSent) || loginMethod === "password"
-                  ? "Login"
-                  : "Verify & Login"}
+                : isPasswordlessRole
+                  ? (otpSent ? "Verify & Login" : "Send OTP")
+                  : ((loginMethod === "otp" && !otpSent) || loginMethod === "password"
+                      ? "Login"
+                      : "Verify & Login")}
             </button>
 
-            {/* OTP Login Secondary Button */}
-            {loginMethod === "otp" && !otpSent && formData.role !== 'admin' && (
+            {/* OTP Login Secondary Button (non-passwordless roles only) */}
+            {!isPasswordlessRole && loginMethod === "otp" && !otpSent && formData.role !== 'admin' && (
               <button
                 type="button"
                 onClick={handleRequestOTP}

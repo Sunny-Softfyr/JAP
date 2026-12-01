@@ -186,7 +186,10 @@ import { useAuth } from "./auth/AuthProvider";
 
 function GlobalPasswordModal() {
   const { session } = useAuth();
-  const isOpen = session && session.role !== 'admin' && session.role !== 'superadmin' && session.isPasswordSet === false;
+  const isOpen =
+    session &&
+    !["admin", "superadmin", "applicant", "employee"].includes(session.role) &&
+    session.isPasswordSet === false;
   return <CreatePasswordModal isOpen={isOpen} />;
 }
 
@@ -451,7 +454,7 @@ function App() {
                   </RequireRole>
                 }
               />
-              
+
               {/* Camp Reports */}
               <Route
                 path="/admin/camp-reports"
@@ -461,7 +464,7 @@ function App() {
                   </RequireRole>
                 }
               />
-              
+
               {/* Enquiries / Contacts */}
               <Route
                 path="/admin/enquiries"
@@ -471,7 +474,7 @@ function App() {
                   </RequireRole>
                 }
               />
-              
+
               {/* Doctor Management */}
               <Route
                 path="/admin/doctors"

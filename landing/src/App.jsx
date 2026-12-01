@@ -9,6 +9,7 @@ import JobDetail from "./pages/JobDetail";
 import Login from "./pages/Login";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import WhatsAppChannelFloatingIcon from "./components/WhatsAppChannelFloatingIcon";
+import GlobalDonationNotification from "./components/GlobalDonationNotification";
 
 // NOTE: BrowserRouter is in main.jsx — DO NOT add it here
 
@@ -109,6 +110,9 @@ function App() {
       
       {/* WhatsApp Channel Icon */}
       <WhatsAppChannelFloatingIcon />
+
+      {/* Global Floating Recent Donation Notification */}
+      <GlobalDonationNotification />
       
       <Routes>
         <Route path="/login" element={<Login />} />

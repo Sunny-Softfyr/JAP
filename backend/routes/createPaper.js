@@ -8,7 +8,7 @@ import BroadcastJob from "../models/BroadcastJob.js";
 import Student from "../models/Student.js";
 import Attempt from "../models/Attempt.js";
 import QuestionBank from "../models/QuestionBank.js";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, authorize } from "../middleware/auth.js";
 import { sendExamAssignmentSMS, sendExamPassSMS } from "../utils/smsService.js";
 import { sendMOUEmail, sendExamAssignmentEmail } from "../utils/emailService.js";
 import { sendMOUProcessWhatsApp, sendExamAssignmentWhatsApp } from "../utils/whatsappService.js";
@@ -406,7 +406,7 @@ async function runMOUBroadcastJob(jobId) {
  * Get all tests/papers (Default: Full details for compatibility)
  * Pass ?minimal=true to get only basic exam metadata
  */
-router.get("/", async (req, res) => {
+router.get("/", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { status, search, page = 1, limit = 100, minimal = "false" } = req.query;
     const isMinimal = minimal === "true";
@@ -638,7 +638,7 @@ router.get("/assigned", authenticate, async (req, res) => {
  * GET /api/create-paper/details/:id
  * Get ALL details for a specific test (full population)
  */
-router.get("/details/:id", async (req, res) => {
+router.get("/details/:id", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const test = await CreatePaper.findById(req.params.id)
       .populate("createdBy", "email role")
@@ -693,7 +693,7 @@ router.get("/details/:id", async (req, res) => {
  * Get attempts for a specific test with pagination.
  * Now returns ALL assigned students with their status (Pass, Fail, Missed, Pending).
  */
-router.get("/:id/attempts", async (req, res) => {
+router.get("/:id/attempts", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { page = 1, limit = 10, search = "", status = "all" } = req.query;
     const pageNum = parseInt(page, 10);
@@ -844,7 +844,7 @@ router.get("/:id/attempts", async (req, res) => {
  * Get all student IDs assigned to this test, filtered by status/search
  * Useful for "Select All" functionality across pagination
  */
-router.get("/:id/all-student-ids", async (req, res) => {
+router.get("/:id/all-student-ids", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { id } = req.params;
     const { search = "", status = "all" } = req.query;
@@ -916,7 +916,7 @@ router.get("/:id/all-student-ids", async (req, res) => {
  * POST /api/create-paper/:id/notify-manual
  * Send manual notifications to selected candidates
  */
-router.post("/:id/notify-manual", async (req, res) => {
+router.post("/:id/notify-manual", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { id } = req.params;
     const { studentIds, channels = { sms: true, email: false } } = req.body;
@@ -978,7 +978,7 @@ router.post("/:id/notify-manual", async (req, res) => {
  * GET /api/create-paper/all/global-unassigned
  * Get all students across the system who are NOT assigned to ANY exam.
  */
-router.get("/all/global-unassigned", async (req, res) => {
+router.get("/all/global-unassigned", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { page = 1, limit = 10, search = "", appliedFrom, appliedTo, jobPostingId } = req.query;
     const pageNum = Math.max(parseInt(page, 10) || 1, 1);
@@ -1064,7 +1064,7 @@ router.get("/all/global-unassigned", async (req, res) => {
  * GET /api/create-paper/all/global-candidates
  * Get all students across the system who have Failed or Missed any exam.
  */
-router.get("/all/global-candidates", async (req, res) => {
+router.get("/all/global-candidates", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { page = 1, limit = 10, search = "", appliedFrom, appliedTo, jobPostingId } = req.query;
     const pageNum = Math.max(parseInt(page, 10) || 1, 1);
@@ -1220,7 +1220,7 @@ router.get("/all/global-candidates", async (req, res) => {
  * GET /api/create-paper/all/referred-unassigned
  * Get all students across the system who are NOT assigned to ANY exam, and have been referred by an employee.
  */
-router.get("/all/referred-unassigned", async (req, res) => {
+router.get("/all/referred-unassigned", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { page = 1, limit = 10, search = "", appliedFrom, appliedTo, jobPostingId } = req.query;
     const pageNum = Math.max(parseInt(page, 10) || 1, 1);
@@ -1312,7 +1312,7 @@ router.get("/all/referred-unassigned", async (req, res) => {
  * DELETE /api/create-paper/:id/attempts/:applicationId
  * Delete attempts for a specific student to allow re-exam
  */
-router.delete("/:id/attempts/:applicationId", async (req, res) => {
+router.delete("/:id/attempts/:applicationId", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { id, applicationId } = req.params;
 
@@ -1348,7 +1348,7 @@ router.delete("/:id/attempts/:applicationId", async (req, res) => {
  * DELETE /api/create-paper/:id/attempts/bulk-reset
  * Reset attempts for all provided student IDs
  */
-router.delete("/:id/attempts/bulk-reset", async (req, res) => {
+router.delete("/:id/attempts/bulk-reset", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { id } = req.params;
     const { studentIds } = req.body;
@@ -1387,7 +1387,7 @@ router.delete("/:id/attempts/bulk-reset", async (req, res) => {
  * GET /api/create-paper/:id
  * Get single test/paper (standard population)
  */
-router.get("/:id", async (req, res) => {
+router.get("/:id", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const test = await CreatePaper.findById(req.params.id)
       .populate("createdBy", "email role")
@@ -1412,7 +1412,10 @@ router.get("/:id", async (req, res) => {
  * GET /api/create-paper/dev/migrate-reschedules
  * One-time script to group existing rescheduled exams correctly
  */
-router.get("/dev/migrate-reschedules", async (req, res) => {
+router.get("/dev/migrate-reschedules", authenticate, authorize("admin", "superadmin"), async (req, res) => {
+  if (process.env.NODE_ENV === "production") {
+    return res.status(403).json({ success: false, error: "Disabled in production" });
+  }
   try {
     const allExams = await CreatePaper.find();
     let migratedCount = 0;
@@ -2418,7 +2421,7 @@ router.get("/mou/global-ids", authenticate, async (req, res) => {
  * PATCH /api/create-paper/mou/update-status/:id
  * Update MOU status for a specific attempt
  */
-router.patch("/mou/update-status/:id", authenticate, async (req, res) => {
+router.patch("/mou/update-status/:id", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { status } = req.body;
     if (!["Pending", "Done", "Missed", "ConvertedEmployee"].includes(status)) {
@@ -2446,7 +2449,7 @@ router.patch("/mou/update-status/:id", authenticate, async (req, res) => {
  * POST /api/create-paper/mou/bulk-convert
  * Mark Done MOU attempts as ConvertedEmployee (status tracking only)
  */
-router.post("/mou/bulk-convert", authenticate, async (req, res) => {
+router.post("/mou/bulk-convert", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { attemptIds } = req.body;
 
@@ -2491,7 +2494,7 @@ router.post("/mou/bulk-convert", authenticate, async (req, res) => {
  * POST /api/create-paper/mou/notify
  * Send notifications (SMS/WhatsApp) to MOU candidates in bulk
  */
-router.post("/mou/notify", authenticate, async (req, res) => {
+router.post("/mou/notify", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { attemptIds, channels } = req.body;
 
@@ -2619,7 +2622,7 @@ router.post("/test/whatsapp", authenticate, async (req, res) => {
  * POST /api/create-paper/bulk-update-mou
  * Update MOU dates for multiple tests at once
  */
-router.post("/bulk-update-mou", authenticate, async (req, res) => {
+router.post("/bulk-update-mou", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { testIds, mouStartDate, mouEndDate } = req.body;
 
@@ -2801,7 +2804,7 @@ router.post("/search-candidate", authenticate, async (req, res) => {
  * POST /api/create-paper/:id/add-candidate
  * Manually add an existing candidate (applicationId) to this specific exam.
  */
-router.post("/:id/add-candidate", authenticate, async (req, res) => {
+router.post("/:id/add-candidate", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { id } = req.params;
     const { applicationId } = req.body;

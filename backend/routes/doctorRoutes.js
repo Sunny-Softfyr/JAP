@@ -1,6 +1,6 @@
 import express from "express";
 import Doctor from "../models/Doctor.js";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, authorize } from "../middleware/auth.js";
 import User from "../models/User.js";
 import BroadcastJob from "../models/BroadcastJob.js";
 import { sendSMS } from "../utils/smsService.js";
@@ -408,7 +408,7 @@ router.put("/onboarding", authenticate, async (req, res) => {
 });
 
 // Get all doctors (Used by Admin)
-router.get("/", async (req, res) => {
+router.get("/", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const doctors = await Doctor.find().sort({ createdAt: -1 });
     res.json({ success: true, data: doctors });
@@ -418,11 +418,16 @@ router.get("/", async (req, res) => {
 });
 
 // Get inactive doctors (Used by Employee/Cardholder 'Doctor List' tab)
-router.get("/inactive", async (req, res) => {
+router.get("/inactive", authenticate, async (req, res) => {
   try {
-    const doctors = await Doctor.find({
+    const isPrivileged = ["admin", "superadmin", "staff"].includes(req.user.role);
+    const query = Doctor.find({
       $or: [{ status: 'inactive' }, { status: { $exists: false } }]
     }).sort({ createdAt: -1 });
+    if (!isPrivileged) {
+      query.select("-personalMobile -email -userId -sessionHistory");
+    }
+    const doctors = await query;
     res.json({ success: true, data: doctors });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -492,9 +497,14 @@ router.get("/session-history", authenticate, async (req, res) => {
 });
 
 // Get single doctor
-router.get("/:id", async (req, res) => {
+router.get("/:id", authenticate, async (req, res) => {
   try {
-    const doctor = await Doctor.findById(req.params.id);
+    const isPrivileged = ["admin", "superadmin", "staff", "doctor"].includes(req.user.role);
+    const query = Doctor.findById(req.params.id);
+    if (!isPrivileged) {
+      query.select("-personalMobile -email -userId -sessionHistory");
+    }
+    const doctor = await query;
     if (!doctor) {
       return res.status(404).json({ success: false, error: "Doctor not found" });
     }

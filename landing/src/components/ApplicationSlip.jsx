@@ -74,6 +74,11 @@ const ApplicationSlip = ({
         />
       </div>
 
+      {/* ── Organization Coordination Disclaimer ───────────────────────── */}
+      <div style={styles.disclaimer}>
+        संस्था केवल परियोजना की सह-समन्वयक मात्र है।
+      </div>
+
       {/* ── Post title banner ─────────────────────────────────────────── */}
       <div style={styles.banner}>{postTitle} Recruitment</div>
 
@@ -260,13 +265,22 @@ const styles = {
   /* Big logo — full width, no text beside it */
   logoWrapper: {
     width: "100%",
-    marginBottom: "12px",
+    marginBottom: "8px",
   },
   logo: {
     width: "100%",
     height: "auto",
     objectFit: "contain",
     display: "block",
+  },
+  disclaimer: {
+    textAlign: "center",
+    fontFamily: "'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal', Arial, sans-serif",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "#1a4d2e",
+    marginBottom: "10px",
+    lineHeight: 1.4,
   },
 
   banner: {

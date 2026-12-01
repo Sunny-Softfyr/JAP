@@ -86,8 +86,8 @@ router.put("/:id/edit", authenticate, authorize(["admin", "superadmin", "staff"]
 
 // @desc    Self-healing trigger endpoint
 // @route   GET /api/employees/trigger-heal
-// @access  Public (for development/admin troubleshooting)
-router.get("/trigger-heal", async (req, res) => {
+// @access  Private (Admin / Superadmin)
+router.get("/trigger-heal", authenticate, authorize("admin", "superadmin"), async (req, res) => {
   try {
     console.log("🛠️ PUBLIC TRIGGER: RUNNING DB RECONCILIATION & SELF-HEALING HOOK...");
     const paidApps = await Application.find({ mouStatus: "paid" }).populate("jobPostingId");

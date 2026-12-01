@@ -1,6 +1,6 @@
 import express from "express";
 import Blog from "../models/Blog.js";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, authorize } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -30,13 +30,8 @@ router.get("/:id", async (req, res) => {
 });
 
 // Create a blog
-router.post("/", authenticate, async (req, res) => {
+router.post("/", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
-    // Only Admin or permitted roles should create
-    if (req.user.role !== "admin" && req.user.role !== "superadmin") {
-      // For now checking role. If specific permissions needed, check req.user
-      // We will let the frontend UI restrict access
-    }
 
     const { title, description, image, htmlContent } = req.body;
     
@@ -60,7 +55,7 @@ router.post("/", authenticate, async (req, res) => {
 });
 
 // Update a blog
-router.put("/:id", authenticate, async (req, res) => {
+router.put("/:id", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const updatedBlog = await Blog.findByIdAndUpdate(
       req.params.id,
@@ -77,7 +72,7 @@ router.put("/:id", authenticate, async (req, res) => {
 });
 
 // Delete a blog
-router.delete("/:id", authenticate, async (req, res) => {
+router.delete("/:id", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const deletedBlog = await Blog.findByIdAndDelete(req.params.id);
     if (!deletedBlog) {

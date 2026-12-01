@@ -1,6 +1,6 @@
 import express from "express";
 import FeeStructure from "../models/FeeStructure.js";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, authorize } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -15,7 +15,7 @@ router.get("/", authenticate, async (req, res) => {
 });
 
 // Create new fee structure
-router.post("/", authenticate, async (req, res) => {
+router.post("/", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { jobPost, trainingFee, idCardFee, softwareFee, mouFee } = req.body;
     const totalAmount = Number(trainingFee) + Number(idCardFee) + Number(softwareFee) + Number(mouFee);
@@ -43,7 +43,7 @@ router.post("/", authenticate, async (req, res) => {
 });
 
 // Update fee structure
-router.put("/:id", authenticate, async (req, res) => {
+router.put("/:id", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const { trainingFee, idCardFee, softwareFee, mouFee, status } = req.body;
     const totalAmount = Number(trainingFee) + Number(idCardFee) + Number(softwareFee) + Number(mouFee);
@@ -65,7 +65,7 @@ router.put("/:id", authenticate, async (req, res) => {
 });
 
 // Delete fee structure
-router.delete("/:id", authenticate, async (req, res) => {
+router.delete("/:id", authenticate, authorize("admin", "superadmin", "staff"), async (req, res) => {
   try {
     const deleted = await FeeStructure.findByIdAndDelete(req.params.id);
     if (!deleted) {

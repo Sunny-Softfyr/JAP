@@ -4183,6 +4183,23 @@ export default function JobDetail() {
               </div>
             </div>
 
+            {/* Organization Coordination Disclaimer */}
+            <div
+              style={{
+                textAlign: "center",
+                fontFamily: "'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal', Arial, sans-serif",
+                fontSize: 13,
+                fontWeight: 600,
+                color: "#1a4d2e",
+                background: "#fff",
+                padding: "6px 12px",
+                borderBottom: "1px solid #e0e0e0",
+                lineHeight: 1.4,
+              }}
+            >
+              संस्था केवल परियोजना की सह-समन्वयक मात्र है।
+            </div>
+
             {/* Black Recruitment Title Bar */}
             <div
               style={{

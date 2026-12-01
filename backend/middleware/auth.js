@@ -26,6 +26,13 @@ export async function authenticate(req, res, next) {
       });
     }
 
+    if (decoded.purpose === "application_payment") {
+      return res.status(401).json({
+        error: "Invalid token scope",
+        message: "Payment-scoped token cannot be used for general authentication",
+      });
+    }
+
     // Validate user ID format (must be a valid 24-hex MongoDB ObjectId)
     if (!decoded.id || !/^[0-9a-fA-F]{24}$/.test(decoded.id)) {
       return res.status(401).json({

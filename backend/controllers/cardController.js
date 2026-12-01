@@ -26,12 +26,21 @@ export const cardController = {
         config = { cardPrice: 150, commissions: { PE: 50, BS: 100, DM: 150 } };
       }
 
-      const CARD_PRICE = cardData.cardType === "Old Card" ? 0 : config.cardPrice;
+      const isPrivilegedIssuer = ["admin", "superadmin", "staff"].includes(req.user.role);
+      const CARD_PRICE = (cardData.cardType === "Old Card" && isPrivilegedIssuer) ? 0 : config.cardPrice;
       const employee = await Employee.findOne({ userId: req.user.id }).session(session);
       const staff = await AdministrativeStaff.findOne({ userId: req.user.id }).session(session);
 
       // Permission and Balance check
-      if (req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+      if (!isPrivilegedIssuer && req.user.role !== "employee") {
+        await session.abortTransaction();
+        return res.status(403).json({
+          success: false,
+          error: "Access denied. You are not authorized to issue cards."
+        });
+      }
+
+      if (!isPrivilegedIssuer) {
         // If employee role
         if (req.user.role === 'employee') {
           if (!employee || (employee.walletBalance || 0) < CARD_PRICE) {

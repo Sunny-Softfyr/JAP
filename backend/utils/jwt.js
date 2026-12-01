@@ -31,6 +31,16 @@ export function generateToken(payload) {
 }
 
 /**
+ * Generate a short-lived, purpose-scoped JWT (e.g. single-application payment)
+ * @param {Object} payload
+ * @param {string} expiresIn
+ * @returns {string}
+ */
+export function generateScopedToken(payload, expiresIn = "30m") {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn });
+}
+
+/**
  * Verify JWT token
  * @param {string} token
  * @returns {Object|null}

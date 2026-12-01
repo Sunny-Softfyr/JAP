@@ -796,7 +796,7 @@ const ApplicationView = () => {
           <div
             style={{
               width: "100%",
-              marginBottom: "12px",
+              marginBottom: "8px",
             }}
           >
             <img
@@ -809,6 +809,21 @@ const ApplicationView = () => {
                 display: "block",
               }}
             />
+          </div>
+
+          {/* Organization Coordination Disclaimer */}
+          <div
+            style={{
+              textAlign: "center",
+              fontFamily: "'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal', Arial, sans-serif",
+              fontSize: "13px",
+              fontWeight: 600,
+              color: "#1a4d2e",
+              marginBottom: "10px",
+              lineHeight: 1.4,
+            }}
+          >
+            संस्था केवल परियोजना की सह-समन्वयक मात्र है।
           </div>
 
           {/* Post Title Banner */}

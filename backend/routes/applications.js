@@ -1,11 +1,12 @@
 import express from "express";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { body, validationResult } from "express-validator";
 import Application from "../models/Application.js";
 import User from "../models/User.js";
 import JobPosting from "../models/JobPosting.js";
 import { authenticate } from "../middleware/auth.js";
-import { generateToken } from "../utils/jwt.js";
+import { generateScopedToken, verifyToken, extractToken } from "../utils/jwt.js";
 import { normalizePhone } from "../utils/validation.js";
 import { sendApplicationSuccessSMS } from "../utils/smsService.js";
 
@@ -111,36 +112,64 @@ router.post(
         }
       }
 
-      // Check if user exists by phone or email
-      let user = await User.findOne({
-        $or: [
-          { phone: normalizedPhone },
-          ...(email ? [{ email: email.toLowerCase() }] : []),
-        ],
-      });
+      // Optional verified session of caller (reject payment-scoped tokens)
+      const callerToken = extractToken(req.headers.authorization);
+      const callerDecoded = callerToken ? verifyToken(callerToken) : null;
+      const authenticatedUserId =
+        callerDecoded &&
+        callerDecoded.purpose !== "application_payment" &&
+        callerDecoded.id
+          ? String(callerDecoded.id)
+          : null;
 
-      // If user doesn't exist, create new user with default password
+      // Check phone and email matches separately to prevent cross-account linking
+      const normalizedEmail = email ? email.toLowerCase().trim() : null;
+      const [userByPhone, userByEmail] = await Promise.all([
+        User.findOne({ phone: normalizedPhone }),
+        normalizedEmail ? User.findOne({ email: normalizedEmail }) : Promise.resolve(null),
+      ]);
+
+      if (
+        userByPhone &&
+        userByEmail &&
+        userByPhone._id.toString() !== userByEmail._id.toString()
+      ) {
+        return res.status(409).json({
+          error: "Conflicting account details",
+          message: "Mobile number and email belong to different accounts. Please log in to your account to apply.",
+        });
+      }
+
+      let user = userByPhone || userByEmail;
+
       if (!user) {
-        const defaultPassword = "JSSA@123"; // Default password
-        const hashedPassword = await bcrypt.hash(defaultPassword, 10);
+        const randomPassword = crypto.randomBytes(24).toString("hex");
+        const hashedPassword = await bcrypt.hash(randomPassword, 10);
 
         user = await User.create({
           phone: normalizedPhone,
-          email: email ? email.toLowerCase() : null,
+          email: normalizedEmail,
           password: hashedPassword,
           role: "applicant",
         });
       } else {
-        // User exists, check if they already applied for this specific job
+        // Existing account requires verified authentication as that exact user
+        if (!authenticatedUserId || authenticatedUserId !== user._id.toString()) {
+          return res.status(401).json({
+            error: "Authentication required",
+            message: "An account already exists with this mobile number or email. Please log in to your account to apply.",
+          });
+        }
+
         const existingApplication = await Application.findOne({
           createdBy: user._id,
-          jobPostingId: jobPostingId
+          jobPostingId: jobPostingId,
         });
 
         if (existingApplication) {
           return res.status(400).json({
             error: "Duplicate Application",
-            message: "You have already applied for this job posting. Please login to your dashboard to view your status."
+            message: "You have already applied for this job posting. Please login to your dashboard to view your status.",
           });
         }
       }
@@ -179,14 +208,16 @@ router.post(
 
       const application = await Application.create(applicationData);
 
-      // Generate token for the user
-      const token = generateToken({
-        id: user._id.toString(),
-        email: user.email || user.phone,
-        role: user.role,
-      });
-
-      const defaultPassword = "JSSA@123";
+      // Issue ONLY a short-lived payment-scoped token (rejected by normal auth middleware)
+      const paymentToken = generateScopedToken(
+        {
+          id: user._id.toString(),
+          role: user.role,
+          purpose: "application_payment",
+          applicationId: application._id.toString(),
+        },
+        "30m"
+      );
 
       res.status(201).json({
         success: true,
@@ -199,8 +230,8 @@ router.post(
             email: user.email,
             role: user.role,
           },
-          token,
-          defaultPassword: defaultPassword,
+          token: paymentToken,
+          defaultPassword: null,
         },
       });
     } catch (error) {

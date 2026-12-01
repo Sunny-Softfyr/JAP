@@ -3194,97 +3194,167 @@ function MarqueeBand({ labelLine1, labelLine2, items = [], animId }) {
 const VACANCY_SCROLL_SPEED_PX_PER_SEC = 50;
 
 function VacanciesBand({ items = [] }) {
-  const deskViewportRef = useRef(null);
-  const mobViewportRef = useRef(null);
-  const [deskDuration, setDeskDuration] = useState(26);
-  const [mobDuration, setMobDuration] = useState(8);
+  const deskViewportRefs = useRef([]);
+  const deskSeqRefs = useRef([]);
+  const mobViewportRefs = useRef([]);
+  const mobSeqRefs = useRef([]);
+  const [deskDurations, setDeskDurations] = useState({});
+  const [mobDurations, setMobDurations] = useState({});
+  const [deskRepeats, setDeskRepeats] = useState({});
+  const [mobRepeats, setMobRepeats] = useState({});
+
+  const uniqueItems = [];
+  const seenIds = new Set();
+  for (const item of items || []) {
+    const id = item && typeof item === "object" ? (item.id || item._id || item.link) : item;
+    if (id && seenIds.has(id)) continue;
+    if (id) seenIds.add(id);
+    uniqueItems.push(item);
+  }
+
+  const rowGroups = [];
+  for (let i = 0; i < uniqueItems.length; i += 3) {
+    rowGroups.push(uniqueItems.slice(i, i + 3));
+  }
 
   useEffect(() => {
-    const updateDurations = () => {
-      if (deskViewportRef.current && deskViewportRef.current.clientWidth > 0) {
-        const dist = deskViewportRef.current.clientWidth;
-        setDeskDuration(Math.max(4, +(dist / VACANCY_SCROLL_SPEED_PX_PER_SEC).toFixed(2)));
-      }
-      if (mobViewportRef.current && mobViewportRef.current.clientWidth > 0) {
-        const dist = mobViewportRef.current.clientWidth;
-        setMobDuration(Math.max(4, +(dist / VACANCY_SCROLL_SPEED_PX_PER_SEC).toFixed(2)));
-      }
+    const updateLayout = () => {
+      const nextDeskDur = {};
+      const nextDeskRep = {};
+      const nextMobDur = {};
+      const nextMobRep = {};
+
+      rowGroups.forEach((group, rowIdx) => {
+        if (group.length < 2) return;
+
+        const dVwEl = deskViewportRefs.current[rowIdx];
+        const dSeqEl = deskSeqRefs.current[rowIdx];
+        if (dVwEl && dSeqEl) {
+          const vw = dVwEl.clientWidth;
+          const sw = dSeqEl.scrollWidth;
+          if (vw > 0 && sw > 0) {
+            const repeat = Math.max(1, Math.ceil(vw / sw));
+            nextDeskRep[rowIdx] = repeat;
+            nextDeskDur[rowIdx] = Math.max(4, +((sw * repeat) / VACANCY_SCROLL_SPEED_PX_PER_SEC).toFixed(2));
+          }
+        }
+
+        const mVwEl = mobViewportRefs.current[rowIdx];
+        const mSeqEl = mobSeqRefs.current[rowIdx];
+        if (mVwEl && mSeqEl) {
+          const vw = mVwEl.clientWidth;
+          const sw = mSeqEl.scrollWidth;
+          if (vw > 0 && sw > 0) {
+            const repeat = Math.max(1, Math.ceil(vw / sw));
+            nextMobRep[rowIdx] = repeat;
+            nextMobDur[rowIdx] = Math.max(4, +((sw * repeat) / VACANCY_SCROLL_SPEED_PX_PER_SEC).toFixed(2));
+          }
+        }
+      });
+
+      setDeskRepeats(nextDeskRep);
+      setDeskDurations(nextDeskDur);
+      setMobRepeats(nextMobRep);
+      setMobDurations(nextMobDur);
     };
 
-    updateDurations();
-    window.addEventListener("resize", updateDurations);
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
     let ro;
     if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateDurations);
-      if (deskViewportRef.current) ro.observe(deskViewportRef.current);
-      if (mobViewportRef.current) ro.observe(mobViewportRef.current);
+      ro = new ResizeObserver(updateLayout);
+      rowGroups.forEach((_, rowIdx) => {
+        if (deskViewportRefs.current[rowIdx]) ro.observe(deskViewportRefs.current[rowIdx]);
+        if (deskSeqRefs.current[rowIdx]) ro.observe(deskSeqRefs.current[rowIdx]);
+        if (mobViewportRefs.current[rowIdx]) ro.observe(mobViewportRefs.current[rowIdx]);
+        if (mobSeqRefs.current[rowIdx]) ro.observe(mobSeqRefs.current[rowIdx]);
+      });
     }
     return () => {
-      window.removeEventListener("resize", updateDurations);
+      window.removeEventListener("resize", updateLayout);
       if (ro) ro.disconnect();
     };
-  }, [items]);
+  }, [uniqueItems.length, items]);
 
-  if (!items || items.length === 0) return null;
+  if (uniqueItems.length === 0) return null;
 
-  const ROWS = 3;
-  const rows = items.slice(0, ROWS);
   const getText = (item) =>
     (item && typeof item === "object" ? item.english : item) || "";
+  const getAdvtNo = (item) =>
+    item && typeof item === "object" && item.advtNo ? String(item.advtNo).trim() : "";
   const getLink = (item) =>
     item && typeof item === "object" ? item.link || "#" : "#";
-  const getIsNew = (item) => !!(item && typeof item === "object" && item.isNew);
-  const getIncome = (item) => {
-    if (!item || typeof item !== "object") return "";
-    const raw =
-      (item.income && typeof item.income === "object"
-        ? item.income.en
-        : item.income) || "";
-    const trimmed = String(raw).trim();
-    if (!trimmed) return "";
-    return /month/i.test(trimmed) ? trimmed : `${trimmed}/month`;
-  };
-  const getEducation = (item) => {
-    if (!item || typeof item !== "object") return "";
-    const raw =
-      (item.education && typeof item.education === "object"
-        ? item.education.en
-        : item.education) || "";
-    return String(raw).trim();
-  };
-  const formatLastDateDDMMYYYY = (raw) => {
-    if (!raw) return "";
-    const str = String(raw).trim();
-    const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:T.*)?$/);
-    if (isoMatch) {
-      const [, y, m, d] = isoMatch;
-      return `${d.padStart(2, "0")}-${m.padStart(2, "0")}-${y}`;
-    }
-    const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
-    if (dmyMatch) {
-      const [, d, m, y] = dmyMatch;
-      return `${d.padStart(2, "0")}-${m.padStart(2, "0")}-${y}`;
-    }
-    return str;
-  };
-  const getLastDate = (item) =>
-    item && typeof item === "object" ? formatLastDateDDMMYYYY(item.lastDate) : "";
   const rowHeightD = 46;
-  const rowHeightM = 28;
+  const rowHeightM = 32;
   const animId = "vac";
+
+  const renderDeskCard = (item, key) => {
+    const advtNo = getAdvtNo(item);
+    return (
+      <a
+        key={key}
+        href={getLink(item)}
+        className="vac-item-link"
+      >
+        {advtNo && (
+          <span className="vac-advt-badge">{advtNo}</span>
+        )}
+        <span
+          className="vac-title-blink"
+          title={getText(item)}
+          style={{
+            color: "#1e293b",
+            fontSize: 13.5,
+            fontWeight: 600,
+            lineHeight: 1.3,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {getText(item)}
+        </span>
+      </a>
+    );
+  };
+
+  const renderMobCard = (item, key) => {
+    const advtNo = getAdvtNo(item);
+    return (
+      <a
+        key={key}
+        href={getLink(item)}
+        className="vac-item-link-mob"
+      >
+        {advtNo && (
+          <span className="vac-advt-badge-mob">{advtNo}</span>
+        )}
+        <span
+          className="vac-title-blink"
+          style={{
+            color: "#1e293b",
+            fontSize: 11,
+            fontWeight: 600,
+            lineHeight: 1.3,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {getText(item)}
+        </span>
+      </a>
+    );
+  };
 
   return (
     <>
       <style>{`
-        ${rows
+        ${rowGroups
           .map(
-            (_, i) => `
-          @keyframes mq-${animId}-${i}     { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-          @keyframes mq-${animId}-mob-${i} { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-          .mq-${animId}-${i}     { animation: mq-${animId}-${i}     ${deskDuration}s linear infinite; will-change:transform; display: inline-flex; align-items: center; }
-          .mq-${animId}-mob-${i} { animation: mq-${animId}-mob-${i} ${mobDuration}s linear infinite; will-change:transform; display: inline-flex; align-items: center; }
-          .mq-${animId}-${i}:hover,
-          .mq-${animId}-mob-${i}:hover { animation-play-state: paused; }
+            (_, rowIdx) => `
+          @keyframes mq-${animId}-${rowIdx}     { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+          @keyframes mq-${animId}-mob-${rowIdx} { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+          .mq-${animId}-${rowIdx}     { animation: mq-${animId}-${rowIdx}     ${deskDurations[rowIdx] || 26}s linear infinite; will-change:transform; display: inline-flex; align-items: center; }
+          .mq-${animId}-mob-${rowIdx} { animation: mq-${animId}-mob-${rowIdx} ${mobDurations[rowIdx] || 14}s linear infinite; will-change:transform; display: inline-flex; align-items: center; }
+          .mq-${animId}-${rowIdx}:hover,
+          .mq-${animId}-mob-${rowIdx}:hover { animation-play-state: paused; }
         `,
           )
           .join("")}
@@ -3331,10 +3401,9 @@ function VacanciesBand({ items = [] }) {
         .vac-item-link {
           display: inline-flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          width: calc(100cqi - 24px);
-          margin: 0 12px;
+          gap: 10px;
+          width: fit-content;
+          margin: 0 10px;
           box-sizing: border-box;
           background: #ffffff;
           color: #1e293b;
@@ -3342,8 +3411,8 @@ function VacanciesBand({ items = [] }) {
           font-size: 13.5px;
           text-decoration: none;
           border-radius: 8px;
-          padding: 6px 16px;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+          padding: 6px 14px;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
           border: 1px solid #dce8dc;
           white-space: nowrap;
           transition: all 0.2s ease;
@@ -3352,67 +3421,57 @@ function VacanciesBand({ items = [] }) {
         }
         .vac-item-link:hover {
           border-color: #077000 !important;
-          box-shadow: 0 4px 12px rgba(7, 112, 0, 0.14) !important;
+          box-shadow: 0 3px 10px rgba(7, 112, 0, 0.12) !important;
           transform: translateY(-1px);
           background-color: #fcfffc !important;
         }
-        .vac-item-link:hover .vac-bullet {
-          background-color: #077000 !important;
-          color: #ffffff !important;
-        }
-        .vac-item-link:hover .vac-action-text {
-          color: #055000 !important;
-          text-decoration: underline;
-        }
-        .vac-divider {
-          width: 1px;
-          height: 16px;
-          background: #cbd5e1;
-          flex-shrink: 0;
-        }
-        .vac-detail-chip {
+        .vac-advt-badge {
           display: inline-flex;
           align-items: center;
-          gap: 4px;
-          color: #334155;
-          font-size: 12.5px;
-          font-weight: 500;
-          flex-shrink: 0;
-        }
-        .vac-detail-label {
-          color: #077000;
+          padding: 2px 8px;
+          border-radius: 6px;
+          background: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          color: #15803d;
+          font-size: 11px;
           font-weight: 700;
-        }
-        .vac-detail-truncate {
-          min-width: 0;
-          max-width: 320px;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          letter-spacing: 0.02em;
           white-space: nowrap;
-          flex-shrink: 1;
-          display: inline-block;
+          flex-shrink: 0;
         }
 
         .vac-item-link-mob {
           display: inline-flex;
           align-items: center;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          gap: 4px 8px;
-          width: calc(100cqi - 16px);
-          margin: 0 8px;
+          gap: 6px;
+          width: fit-content;
+          margin: 0 6px;
           box-sizing: border-box;
           background: #ffffff;
           color: #1e293b;
           font-weight: 600;
-          font-size: 10px;
+          font-size: 11px;
           text-decoration: none;
-          border-radius: 5px;
-          padding: 3px 8px;
+          border-radius: 6px;
+          padding: 4px 10px;
           box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
           border: 1px solid #dce8dc;
-          white-space: normal;
+          white-space: nowrap;
           transition: all 0.2s ease;
+          flex-shrink: 0;
+        }
+        .vac-advt-badge-mob {
+          display: inline-flex;
+          align-items: center;
+          padding: 1.5px 6px;
+          border-radius: 4px;
+          background: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          color: #15803d;
+          font-size: 9.5px;
+          font-weight: 700;
+          letter-spacing: 0.02em;
+          white-space: nowrap;
           flex-shrink: 0;
         }
         .vac-item-link-mob:active {
@@ -3522,139 +3581,59 @@ function VacanciesBand({ items = [] }) {
             flexDirection: "column",
             justifyContent: "center",
             gap: 8,
-            WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)",
-            maskImage: "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)",
           }}
         >
-          {rows.map((item, i) => {
-            const income = getIncome(item);
-            const education = getEducation(item);
-            const lastDate = getLastDate(item);
+          {rowGroups.map((group, rowIdx) => {
+            const rowShouldScroll = group.length >= 2;
+            const repeat = deskRepeats[rowIdx] || 1;
             return (
               <div
-                key={i}
-                ref={i === 0 ? deskViewportRef : null}
+                key={rowIdx}
+                ref={(el) => { deskViewportRefs.current[rowIdx] = el; }}
                 className="vac-row-viewport"
                 style={{
                   height: rowHeightD - 8,
+                  justifyContent: rowShouldScroll ? "flex-start" : "center",
+                  WebkitMaskImage: rowShouldScroll
+                    ? "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)"
+                    : "none",
+                  maskImage: rowShouldScroll
+                    ? "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)"
+                    : "none",
                 }}
               >
-                <div
-                  className={`mq-${animId}-${i}`}
-                  style={{
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {[0, 1].map((copy) => (
-                    <a
-                      key={copy}
-                      href={getLink(item)}
-                      className="vac-item-link"
-                    >
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 10,
-                          minWidth: 0,
-                          overflow: "hidden",
-                        }}
+                {rowShouldScroll ? (
+                  <div
+                    className={`mq-${animId}-${rowIdx}`}
+                    style={{
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {[0, 1].map((half) => (
+                      <div
+                        key={half}
+                        style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
+                        aria-hidden={half === 1 ? "true" : undefined}
                       >
-                        <span
-                          className="vac-bullet"
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            width: 18,
-                            height: 18,
-                            borderRadius: "50%",
-                            background: "rgba(7, 112, 0, 0.1)",
-                            color: "#077000",
-                            fontSize: 10,
-                            fontWeight: 800,
-                            flexShrink: 0,
-                            transition: "all 0.2s ease",
-                          }}
-                        >
-                          ›
-                        </span>
-                        <span
-                          className="vac-title-blink"
-                          title={getText(item)}
-                          style={{
-                            color: "#1e293b",
-                            fontSize: 13.5,
-                            fontWeight: 600,
-                            lineHeight: 1.3,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {getText(item)}
-                        </span>
-                        {getIsNew(item) && (
-                          <span
-                            style={{
-                              marginLeft: 4,
-                              background: "#e53e3e",
-                              color: "#ffffff",
-                              fontSize: 9.5,
-                              fontWeight: 800,
-                              padding: "2px 6px",
-                              borderRadius: 4,
-                              verticalAlign: "middle",
-                              letterSpacing: "0.04em",
-                              flexShrink: 0,
-                            }}
+                        {Array.from({ length: repeat }).map((_, rIdx) => (
+                          <div
+                            key={rIdx}
+                            ref={half === 0 && rIdx === 0 ? (el) => { deskSeqRefs.current[rowIdx] = el; } : null}
+                            style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
                           >
-                            NEW
-                          </span>
-                        )}
-                      </span>
-                      {income && (
-                        <>
-                          <span className="vac-divider" />
-                          <span className="vac-detail-chip" title={income}>
-                            <span className="vac-detail-label">Income:</span> {income}
-                          </span>
-                        </>
-                      )}
-                      {education && (
-                        <>
-                          <span className="vac-divider" />
-                          <span className="vac-detail-chip vac-detail-truncate" title={education}>
-                            <span className="vac-detail-label">Qualification:</span> {education}
-                          </span>
-                        </>
-                      )}
-                      {lastDate && (
-                        <>
-                          <span className="vac-divider" />
-                          <span className="vac-detail-chip" title={`Last Date: ${lastDate}`}>
-                            <span className="vac-detail-label">Last Date:</span> {lastDate}
-                          </span>
-                        </>
-                      )}
-                      <span className="vac-divider" />
-                      <span
-                        className="vac-action-text"
-                        style={{
-                          color: "#077000",
-                          fontSize: 12,
-                          fontWeight: 700,
-                          display: "inline-flex",
-                          alignItems: "center",
-                          transition: "color 0.2s ease",
-                          flexShrink: 0,
-                        }}
-                      >
-                        View Details →
-                      </span>
-                    </a>
-                  ))}
-                </div>
+                            {group.map((item, idx) => renderDeskCard(item, `${rowIdx}-${half}-${rIdx}-${idx}`))}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
+                  >
+                    {group.map((item, idx) => renderDeskCard(item, `${rowIdx}-s-${idx}`))}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -3747,113 +3726,59 @@ function VacanciesBand({ items = [] }) {
             gap: 4,
             padding: "0 10px",
             boxSizing: "border-box",
-            WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)",
-            maskImage: "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)",
           }}
         >
-          {rows.map((item, i) => {
-            const income = getIncome(item);
-            const education = getEducation(item);
-            const lastDate = getLastDate(item);
+          {rowGroups.map((group, rowIdx) => {
+            const rowShouldScroll = group.length >= 2;
+            const repeat = mobRepeats[rowIdx] || 1;
             return (
               <div
-                key={i}
-                ref={i === 0 ? mobViewportRef : null}
+                key={rowIdx}
+                ref={(el) => { mobViewportRefs.current[rowIdx] = el; }}
                 className="vac-row-viewport-mob"
                 style={{
                   minHeight: rowHeightM - 4,
+                  justifyContent: rowShouldScroll ? "flex-start" : "center",
+                  WebkitMaskImage: rowShouldScroll
+                    ? "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)"
+                    : "none",
+                  maskImage: rowShouldScroll
+                    ? "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)"
+                    : "none",
                 }}
               >
-                <div className={`mq-${animId}-mob-${i}`}>
-                  {[0, 1].map((copy) => (
-                    <a
-                      key={copy}
-                      href={getLink(item)}
-                      className="vac-item-link-mob"
-                    >
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          flexWrap: "wrap",
-                          gap: "2px 6px",
-                          minWidth: 0,
-                          flex: 1,
-                        }}
+                {rowShouldScroll ? (
+                  <div
+                    className={`mq-${animId}-mob-${rowIdx}`}
+                    style={{
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {[0, 1].map((half) => (
+                      <div
+                        key={half}
+                        style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
+                        aria-hidden={half === 1 ? "true" : undefined}
                       >
-                        <span
-                          style={{
-                            color: "#077000",
-                            fontSize: 8,
-                            fontWeight: 800,
-                          }}
-                        >
-                          ›
-                        </span>
-                        <span className="vac-title-blink">{getText(item)}</span>
-                        {getIsNew(item) && (
-                          <span
-                            style={{
-                              marginLeft: 2,
-                              background: "#e53e3e",
-                              color: "#ffffff",
-                              fontSize: 7,
-                              fontWeight: 800,
-                              padding: "1px 3px",
-                              borderRadius: 2,
-                            }}
+                        {Array.from({ length: repeat }).map((_, rIdx) => (
+                          <div
+                            key={rIdx}
+                            ref={half === 0 && rIdx === 0 ? (el) => { mobSeqRefs.current[rowIdx] = el; } : null}
+                            style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
                           >
-                            NEW
-                          </span>
-                        )}
-                        {(income || education || lastDate) && (
-                          <span
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              flexWrap: "wrap",
-                              gap: "2px 6px",
-                              color: "#475569",
-                              fontSize: 9,
-                              fontWeight: 500,
-                            }}
-                          >
-                            {income && (
-                              <span>
-                                <strong style={{ color: "#077000" }}>Income:</strong> {income}
-                              </span>
-                            )}
-                            {income && education && <span style={{ color: "#cbd5e1" }}>|</span>}
-                            {education && (
-                              <span title={education}>
-                                <strong style={{ color: "#077000" }}>Qualification:</strong> {education}
-                              </span>
-                            )}
-                            {(income || education) && lastDate && (
-                              <span style={{ color: "#cbd5e1" }}>|</span>
-                            )}
-                            {lastDate && (
-                              <span>
-                                <strong style={{ color: "#077000" }}>Last Date:</strong> {lastDate}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                      </span>
-                      <span
-                        style={{
-                          marginLeft: "auto",
-                          color: "#077000",
-                          fontSize: 8.5,
-                          fontWeight: 700,
-                          flexShrink: 0,
-                        }}
-                      >
-                        View Details →
-                      </span>
-                    </a>
-                  ))}
-                </div>
+                            {group.map((item, idx) => renderMobCard(item, `${rowIdx}-${half}-${rIdx}-${idx}`))}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
+                  >
+                    {group.map((item, idx) => renderMobCard(item, `${rowIdx}-s-${idx}`))}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -8277,7 +8202,7 @@ export default function JSSAbhiyan() {
             padding: "6px 28px",
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between",
+            justifyContent: "center",
             gap: 12,
             minHeight: 34,
             boxSizing: "border-box",
@@ -8290,6 +8215,7 @@ export default function JSSAbhiyan() {
             style={{
               display: "flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: 24,
               flexWrap: "wrap",
             }}
@@ -8474,6 +8400,23 @@ export default function JSSAbhiyan() {
               </span>
             </div>
             <div
+              className="slogan-subtext"
+              style={{
+                fontSize: "clamp(10.5px, 1.05vw, 13.5px)",
+                fontWeight: 600,
+                color: "#14532D",
+                letterSpacing: "normal",
+                lineHeight: 1.3,
+                textAlign: "center",
+                fontFamily: "'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                wordBreak: "normal",
+                overflowWrap: "break-word",
+                maxWidth: "100%",
+              }}
+            >
+              संस्था केवल परियोजना की सह-संयोजक मात्र है।
+            </div>
+            <div
               style={{
                 display: "flex",
                 width: 130,
@@ -8546,7 +8489,7 @@ export default function JSSAbhiyan() {
               <img
                 src={swachhBharat}
                 alt="Swachh Bharat"
-                style={{ height: 42, width: "auto", objectFit: "contain", display: "block" }}
+                style={{ height: 52, width: "auto", objectFit: "contain", display: "block" }}
               />
               <div
                 className="social-group"
@@ -8658,14 +8601,45 @@ export default function JSSAbhiyan() {
             boxSizing: "border-box",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 6, flex: "1 1 auto", minWidth: 0, justifyContent: "center" }}>
-            <AshokaChakra size={20} />
-            <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10.5, fontWeight: 800, flexWrap: "wrap", justifyContent: "center", lineHeight: 1.25 }}>
-              <span style={{ color: "#FF9933", whiteSpace: "nowrap" }}>स्वस्थ नागरिक</span>
-              <span style={{ color: "#94A3B8" }}>–</span>
-              <span style={{ color: "#000080", whiteSpace: "nowrap" }}>सशक्त समाज</span>
-              <span style={{ color: "#94A3B8" }}>–</span>
-              <span style={{ color: "#138808", whiteSpace: "nowrap" }}>स्वस्थ भारत</span>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flex: "1 1 auto", minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "center", minWidth: 0 }}>
+              <AshokaChakra size={20} />
+              <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10.5, fontWeight: 800, flexWrap: "wrap", justifyContent: "center", lineHeight: 1.25 }}>
+                <span style={{ color: "#FF9933", whiteSpace: "nowrap" }}>स्वस्थ नागरिक</span>
+                <span style={{ color: "#94A3B8" }}>–</span>
+                <span style={{ color: "#000080", whiteSpace: "nowrap" }}>सशक्त समाज</span>
+                <span style={{ color: "#94A3B8" }}>–</span>
+                <span style={{ color: "#138808", whiteSpace: "nowrap" }}>स्वस्थ भारत</span>
+              </div>
+            </div>
+            <div
+              style={{
+                fontSize: "clamp(10px, 2.7vw, 11.5px)",
+                fontWeight: 600,
+                color: "#14532D",
+                letterSpacing: "normal",
+                lineHeight: 1.3,
+                textAlign: "center",
+                fontFamily: "'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                wordBreak: "normal",
+                overflowWrap: "break-word",
+                maxWidth: "100%",
+              }}
+            >
+              संस्था केवल परियोजना की सह-संयोजक मात्र है।
+            </div>
+            <div
+              style={{
+                display: "flex",
+                width: 90,
+                height: 2.5,
+                borderRadius: 2,
+                overflow: "hidden",
+              }}
+            >
+              <div style={{ flex: 1, background: "#FF9933" }} />
+              <div style={{ width: 10, background: "#000080" }} />
+              <div style={{ flex: 1, background: "#138808" }} />
             </div>
           </div>
           <a
@@ -9392,6 +9366,24 @@ export default function JSSAbhiyan() {
               JAN KALYAN EDUCATION AND HEALTH COUNCIL
             </div>
 
+            <div
+              className="ft-proposed-sub"
+              style={{
+                fontSize: "clamp(13.5px, 2.2vw, 17px)",
+                fontWeight: 600,
+                color: "#15803D",
+                letterSpacing: "normal",
+                lineHeight: 1.45,
+                textAlign: "center",
+                margin: "0 0 10px",
+                padding: "0 8px",
+                wordBreak: "normal",
+                overflowWrap: "break-word",
+              }}
+            >
+              संस्था केवल परियोजना की सह-संयोजक मात्र है।
+            </div>
+
             {/* Thin decorative green accent line below organisation name */}
             <div
               className="ft-proposed-accent"
@@ -9824,7 +9816,7 @@ export default function JSSAbhiyan() {
             padding: 7px 14px !important;
           }
           .header-right-area img[alt="Swachh Bharat"] {
-            height: 36px !important;
+            height: 52px !important;
           }
           .social-group a {
             width: 26px !important;
@@ -9902,7 +9894,7 @@ export default function JSSAbhiyan() {
             gap: 5px !important;
           }
           .header-right-area img[alt="Swachh Bharat"] {
-            height: 24px !important;
+            height: 52px !important;
           }
           .social-group { gap: 4px !important; }
           .social-group a {

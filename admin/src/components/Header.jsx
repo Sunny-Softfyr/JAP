@@ -63,60 +63,31 @@ function DigitalClock() {
 
   return (
     <div
-      className="flex items-center gap-2 px-3 py-1 rounded-lg select-none bg-[#F7F9FC] border border-[#E6EAF0] shadow-2xs"
-      style={{
-        fontFamily: "'Courier New', Courier, monospace",
-      }}
+      className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full select-none bg-white/10 backdrop-blur-md border border-white/20 shadow-sm"
     >
-      {/* Time */}
-      <div className="flex items-center gap-0.5">
-        <span
-          className="text-[#172033] font-bold text-lg leading-none"
-          style={{ letterSpacing: 2 }}
-        >
-          {hours}
-        </span>
-
-        <span
-          className="text-[#159447] font-bold text-lg leading-none animate-pulse"
-          style={{ letterSpacing: 1 }}
-        >
-          :
-        </span>
-
-        <span
-          className="text-[#172033] font-bold text-lg leading-none"
-          style={{ letterSpacing: 2 }}
-        >
-          {minutes}
-        </span>
-
-        <span
-          className="text-[#159447] font-bold text-lg leading-none animate-pulse"
-          style={{ letterSpacing: 1 }}
-        >
-          :
-        </span>
-
-        <span
-          className="text-[#1762B5] font-bold text-base leading-none"
-          style={{ letterSpacing: 2 }}
-        >
-          {seconds}
-        </span>
+      {/* Live indicator + Time */}
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#7CFFB0] shadow-[0_0_6px_#7CFFB0] animate-pulse shrink-0" />
+        <div className="flex items-baseline tabular-nums tracking-tight">
+          <span className="text-white font-semibold text-xs sm:text-sm leading-none">
+            {hours}:{minutes}
+          </span>
+          <span className="text-[#FDE68A] font-medium text-[10px] sm:text-xs leading-none ml-0.5">
+            :{seconds}
+          </span>
+        </div>
       </div>
 
       {/* Divider */}
-      <div className="w-px h-6 bg-[#E6EAF0]" />
+      <div className="w-px h-3.5 sm:h-4 bg-white/25" />
 
       {/* Date */}
-      <div className="flex flex-col leading-none">
-        <span className="text-[#159447] text-[10px] font-bold tracking-widest">
+      <div className="flex items-center gap-1.5 leading-none tabular-nums">
+        <span className="text-[#FDE68A] text-[10px] sm:text-[11px] font-bold tracking-wider">
           {dayName}
         </span>
-
-        <span className="text-[#687386] text-[10px] font-semibold">
-          {dateNum} {monthStr} {year}
+        <span className="hidden xs:inline sm:inline text-white/85 text-[10px] sm:text-[11px] font-medium tracking-wide">
+          {dateNum} {monthStr} <span className="hidden md:inline">{year}</span>
         </span>
       </div>
     </div>
@@ -322,7 +293,7 @@ const Header = ({ onSidebarToggle = () => { } }) => {
         <div className="flex items-center gap-1 sm:gap-3">
 
           {/* Clock */}
-          <div className="hidden sm:block">
+          <div className="flex items-center">
             <DigitalClock />
           </div>
 

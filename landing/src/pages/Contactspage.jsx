@@ -483,6 +483,7 @@ export default function ContactsPage() {
           position: relative;
           border-radius: 16px;
           overflow: hidden;
+          background: #0f2212;
           border: 1.5px solid #d9e6d9;
           box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
           display: flex;
@@ -497,15 +498,16 @@ export default function ContactsPage() {
           top: 0;
           left: 0;
           width: 100%;
-          height: 100%;
-          object-fit: cover;
-          object-position: center 25%;
+          height: auto;
+          object-position: center top;
+          transform: none;
           z-index: 1;
           transition: transform 0.6s ease;
         }
 
         .image-brand-card:hover .brand-bg-image {
           transform: scale(1.02);
+          transform-origin: center top;
         }
 
         .brand-overlay-gradient {
@@ -600,7 +602,7 @@ export default function ContactsPage() {
           font-size: 0.95rem;
           font-weight: 700;
           color: #86efac;
-          letter-spacing: 0.08em;
+          letter-spacing: normal;
           margin-top: 4px;
           text-transform: uppercase;
         }
@@ -830,7 +832,7 @@ export default function ContactsPage() {
       {/* ── TOP SECTION: GET IN TOUCH & OFFICES ── */}
       <div className="touch-container">
         <div className="touch-header">
-          <span className="touch-eyebrow">Get In Touch • संपर्क करें</span>
+          <span className="touch-eyebrow">Get In Touch • <span style={{ letterSpacing: "normal" }}>संपर्क करें</span></span>
           <h1 className="touch-title">Our Offices & Administrative Reach</h1>
           <p className="touch-subtitle">
             Reach out to our offices across India for assistance, program enquiries, or official communications.

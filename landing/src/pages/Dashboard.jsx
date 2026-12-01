@@ -4539,10 +4539,64 @@ function FloatingButtons() {
   const { landingConfig } = useLandingConfig();
   const phoneNumber = landingConfig?.floatingIcon?.phone || "9801060798";
   const whatsappNumber = landingConfig?.floatingIcon?.whatsapp || "919801060798";
+  const phoneWrapRef = useRef(null);
+  const whatsappWrapRef = useRef(null);
+
+  useEffect(() => {
+    let rafId = null;
+
+    const updatePosition = () => {
+      rafId = null;
+      const phoneEl = phoneWrapRef.current;
+      const waEl = whatsappWrapRef.current;
+      if (!phoneEl && !waEl) return;
+
+      if (window.innerWidth > 767) {
+        if (phoneEl) phoneEl.style.transform = "";
+        if (waEl) waEl.style.transform = "";
+        return;
+      }
+
+      const copyrightEl = document.querySelector(".ft-copyright");
+      if (!copyrightEl) {
+        if (phoneEl) phoneEl.style.transform = "";
+        if (waEl) waEl.style.transform = "";
+        return;
+      }
+
+      const copyrightTop = copyrightEl.getBoundingClientRect().top;
+      const viewportHeight = window.innerHeight;
+      const sampleEl = phoneEl || waEl;
+      const buttonBottomOffset = parseFloat(window.getComputedStyle(sampleEl).bottom) || 0;
+      const overlap = viewportHeight - buttonBottomOffset - (copyrightTop - 16);
+      const shift = overlap > 0 ? Math.ceil(overlap) : 0;
+      const transformValue = shift > 0 ? `translateY(-${shift}px)` : "";
+
+      if (phoneEl) phoneEl.style.transform = transformValue;
+      if (waEl) waEl.style.transform = transformValue;
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updatePosition);
+    };
+
+    updatePosition();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("orientationchange", scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("orientationchange", scheduleUpdate);
+    };
+  }, []);
 
   return (
     <>
-      <div className="floating-phone-wrap" style={{ position: "fixed", left: 20, bottom: 20, zIndex: 990 }}>
+      <div ref={phoneWrapRef} className="floating-phone-wrap" style={{ position: "fixed", left: 20, bottom: 20, zIndex: 990 }}>
         <a
           href={`tel:${phoneNumber.replace(/[^\d+]/g, '')}`}
           className="floating-action-btn"
@@ -4575,7 +4629,7 @@ function FloatingButtons() {
           </svg>
         </a>
       </div>
-      <div className="floating-whatsapp-wrap" style={{ position: "fixed", right: 20, bottom: 20, zIndex: 990 }}>
+      <div ref={whatsappWrapRef} className="floating-whatsapp-wrap" style={{ position: "fixed", right: 20, bottom: 20, zIndex: 990 }}>
         <a
           href={`https://wa.me/${whatsappNumber.replace(/[^\d+]/g, '')}`}
           target="_blank"

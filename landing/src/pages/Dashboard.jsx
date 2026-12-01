@@ -8191,26 +8191,28 @@ export default function JSSAbhiyan() {
       <div
         className="tb-topbar"
         style={{
-          background: GREEN,
-          borderBottom: "2px solid #077000",
+          background: "#ffffff",
           boxSizing: "border-box",
           position: "relative",
           width: "100%",
+          padding: 0,
+          margin: 0,
         }}
       >
         <div
           className="tb-topbar-inner"
           style={{
-            maxWidth: 1400,
+            background: GREEN,
+            borderRadius: "0 0 40px 40px",
+            width: "fit-content",
+            maxWidth: "calc(100% - 16px)",
             margin: "0 auto",
-            padding: "6px 28px",
+            padding: "10px 30px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             gap: 12,
-            minHeight: 34,
             boxSizing: "border-box",
-            width: "100%",
           }}
         >
           {/* Phone + Email */}
@@ -8299,7 +8301,7 @@ export default function JSSAbhiyan() {
           className="hdr-desktop-inner"
           style={{
             display: "grid",
-            gridTemplateColumns: "auto 1fr auto",
+            gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
             alignItems: "center",
             gap: 3,
             maxWidth: 1400,
@@ -9799,12 +9801,12 @@ export default function JSSAbhiyan() {
         /* ── Small Laptop (1024px - 1199px) ── */
         @media (max-width: 1199px) and (min-width: 1024px) {
           .tb-topbar-inner {
-            padding: 5px 20px !important;
+            padding: 9px 28px !important;
           }
           .hdr-desktop-inner {
             padding: 8px 20px !important;
             gap: 12px !important;
-            grid-template-columns: auto 1fr auto !important;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
           }
           .header-brand-logo {
             height: 110px !important;
@@ -9863,7 +9865,7 @@ export default function JSSAbhiyan() {
         /* ── Tablet Portrait (768px - 1023px) ── */
         @media (max-width: 1023px) and (min-width: 768px) {
           .tb-topbar-inner {
-            padding: 5px 16px !important;
+            padding: 8px 26px !important;
           }
           .hdr-desktop {
             display: block !important;
@@ -9874,7 +9876,7 @@ export default function JSSAbhiyan() {
           .hdr-desktop-inner {
             padding: 8px 16px !important;
             gap: 14px !important;
-            grid-template-columns: minmax(185px, 1.15fr) auto minmax(175px, 1fr) !important;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
           }
           .header-brand-logo {
             height: 80px !important;
@@ -9983,15 +9985,20 @@ export default function JSSAbhiyan() {
           .nav-mobile-bar  { display: flex !important; }
 
           .tb-topbar-inner {
-            padding: 6px 12px !important;
+            padding: 8px 22px !important;
+            border-radius: 0 0 28px 28px !important;
+            width: fit-content !important;
+            max-width: calc(100% - 16px) !important;
+            margin: 0 auto !important;
             justify-content: center !important;
             min-height: 30px !important;
           }
           .tb-left {
-            gap: 6px 14px !important;
+            gap: 4px 14px !important;
             flex-wrap: wrap !important;
             justify-content: center !important;
-            width: 100% !important;
+            width: auto !important;
+            max-width: 100% !important;
           }
           .tb-phone,
           .tb-email {
@@ -10194,7 +10201,7 @@ export default function JSSAbhiyan() {
 
         /* ── Compact Phone Sizing (<= 400px, including 360px & 390px) ── */
         @media (max-width: 400px) {
-          .tb-topbar-inner { padding: 5px 8px !important; }
+          .tb-topbar-inner { padding: 7px 16px !important; border-radius: 0 0 24px 24px !important; }
           .tb-left { gap: 4px 10px !important; }
           .tb-phone, .tb-email { font-size: 10.5px !important; }
           .tb-phone svg, .tb-email svg { width: 11px !important; height: 11px !important; }

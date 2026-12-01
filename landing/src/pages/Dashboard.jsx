@@ -2762,6 +2762,7 @@ import { jobPostingsAPI, scrollerAPI, notificationsAPI } from "../utils/api.js";
 import brochurePDF from "../assets/broucher.pdf";
 import NoticeDisplay from "../components/NoticeDisplay.jsx";
 import DonationBanner from "../components/DonationBanner.jsx";
+import RecentContributionsStrip from "../components/RecentContributionsStrip.jsx";
 import DonationPage from "./DonationPage.jsx";
 import { CampSlider } from "./Verificationpage";
 import apiRequest from "../utils/api";
@@ -6533,241 +6534,241 @@ function HomePage({ onNavigate }) {
 
       {/* TEMP-DISABLED: portal-section */}
       {false && (
-      <div
-        className="app-process-wrap notice-app-wrap"
-        style={{
-          background: "#F3F8F4",
-          borderTop: "1px solid #dce8dc",
-          borderBottom: "1px solid #dce8dc",
-          padding: "36px 0",
-          marginTop: 24,
-          boxSizing: "border-box",
-        }}
-      >
         <div
-          className="app-process-inner notice-app-inner"
+          className="app-process-wrap notice-app-wrap"
           style={{
-            padding: "0 80px",
-            maxWidth: 1400,
-            margin: "0 auto",
+            background: "#F3F8F4",
+            borderTop: "1px solid #dce8dc",
+            borderBottom: "1px solid #dce8dc",
+            padding: "36px 0",
+            marginTop: 24,
             boxSizing: "border-box",
           }}
         >
-          {/* Dynamic Notice Display */}
-          <NoticeDisplay />
-
-          {/* Three-Column Application Process Layout */}
           <div
-            className="app-process-grid"
+            className="app-process-inner notice-app-inner"
             style={{
-              display: "grid",
-              gridTemplateColumns: "1.15fr 2fr",
-              gap: 28,
-              alignItems: "center",
-              width: "100%",
+              padding: "0 80px",
+              maxWidth: 1400,
+              margin: "0 auto",
+              boxSizing: "border-box",
             }}
           >
-            {/* Left Column — Application Steps (~33%) */}
+            {/* Dynamic Notice Display */}
+            <NoticeDisplay />
+
+            {/* Three-Column Application Process Layout */}
             <div
-              className="app-process-steps"
+              className="app-process-grid"
               style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 14,
+                display: "grid",
+                gridTemplateColumns: "1.15fr 2fr",
+                gap: 28,
+                alignItems: "center",
                 width: "100%",
               }}
             >
-              {[
-                {
-                  step: "01",
-                  title: "01 — AUTHORIZED ACCESS",
-                  desc: "Officer & Employee Portal Login",
-                  icon: (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#077000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                  ),
-                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
-                },
-                {
-                  step: "02",
-                  title: "02 — ONLINE ASSESSMENT",
-                  desc: "Candidate Test & Interview System",
-                  icon: (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#077000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M9 11l3 3L22 4"></path>
-                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                    </svg>
-                  ),
-                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
-                },
-                {
-                  step: "03",
-                  title: "03 — MOU & CONSENT PORTAL",
-                  desc: "Agreement Execution & Verification",
-                  icon: (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#077000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                      <polyline points="14 2 14 8 20 8"></polyline>
-                      <line x1="16" y1="13" x2="8" y2="13"></line>
-                      <line x1="16" y1="17" x2="8" y2="17"></line>
-                      <polyline points="10 9 9 9 8 9"></polyline>
-                    </svg>
-                  ),
-                  link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
-                },
-              ].map((item, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className="app-step-card"
-                  onClick={() => item.link && (window.location.href = item.link)}
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    background: "#ffffff",
-                    border: "1px solid rgba(7, 112, 0, 0.18)",
-                    borderLeft: "4px solid #077000",
-                    borderRadius: 10,
-                    padding: "16px 18px",
-                    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-                    cursor: "pointer",
-                    textAlign: "left",
-                    transition: "all 0.25s ease",
-                    boxSizing: "border-box",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              {/* Left Column — Application Steps (~33%) */}
+              <div
+                className="app-process-steps"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 14,
+                  width: "100%",
+                }}
+              >
+                {[
+                  {
+                    step: "01",
+                    title: "01 — AUTHORIZED ACCESS",
+                    desc: "Officer & Employee Portal Login",
+                    icon: (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#077000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      </svg>
+                    ),
+                    link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
+                  },
+                  {
+                    step: "02",
+                    title: "02 — ONLINE ASSESSMENT",
+                    desc: "Candidate Test & Interview System",
+                    icon: (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#077000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                      </svg>
+                    ),
+                    link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
+                  },
+                  {
+                    step: "03",
+                    title: "03 — MOU & CONSENT PORTAL",
+                    desc: "Agreement Execution & Verification",
+                    icon: (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#077000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                      </svg>
+                    ),
+                    link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
+                  },
+                ].map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className="app-step-card"
+                    onClick={() => item.link && (window.location.href = item.link)}
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      background: "#ffffff",
+                      border: "1px solid rgba(7, 112, 0, 0.18)",
+                      borderLeft: "4px solid #077000",
+                      borderRadius: 10,
+                      padding: "16px 18px",
+                      boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+                      cursor: "pointer",
+                      textAlign: "left",
+                      transition: "all 0.25s ease",
+                      boxSizing: "border-box",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                      <div
+                        className="step-icon-wrap"
+                        style={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 8,
+                          background: "rgba(7, 112, 0, 0.08)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          transition: "transform 0.2s ease, background 0.2s ease",
+                        }}
+                      >
+                        {item.icon}
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column" }}>
+                        <span
+                          style={{
+                            fontSize: 14,
+                            fontWeight: 800,
+                            color: "#0f172a",
+                            letterSpacing: "0.02em",
+                            textTransform: "uppercase",
+                            fontFamily: "'Inter', system-ui, sans-serif",
+                            lineHeight: 1.25,
+                          }}
+                        >
+                          {item.title}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 500,
+                            color: "#64748b",
+                            marginTop: 3,
+                          }}
+                        >
+                          {item.desc}
+                        </span>
+                      </div>
+                    </div>
                     <div
-                      className="step-icon-wrap"
+                      className="step-arrow"
                       style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 8,
-                        background: "rgba(7, 112, 0, 0.08)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
+                        color: "#077000",
                         flexShrink: 0,
-                        transition: "transform 0.2s ease, background 0.2s ease",
+                        marginLeft: 8,
+                        transition: "transform 0.2s ease",
                       }}
                     >
-                      {item.icon}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column" }}>
-                      <span
-                        style={{
-                          fontSize: 14,
-                          fontWeight: 800,
-                          color: "#0f172a",
-                          letterSpacing: "0.02em",
-                          textTransform: "uppercase",
-                          fontFamily: "'Inter', system-ui, sans-serif",
-                          lineHeight: 1.25,
-                        }}
-                      >
-                        {item.title}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 500,
-                          color: "#64748b",
-                          marginTop: 3,
-                        }}
-                      >
-                        {item.desc}
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    className="step-arrow"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "#077000",
-                      flexShrink: 0,
-                      marginLeft: 8,
-                      transition: "transform 0.2s ease",
-                    }}
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                      <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {/* Right Columns — Two Illustrations (~67%) */}
-            <div
-              className="app-process-imgs-wrapper"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: 20,
-                alignItems: "center",
-                justifyItems: "center",
-                width: "100%",
-              }}
-            >
-              <div
-                className="app-process-img-col"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                  height: "100%",
-                }}
-              >
-                <img
-                  src={img1}
-                  alt="JAP Healthcare Illustration 1"
-                  className="app-process-img"
-                  style={{
-                    width: "100%",
-                    maxWidth: 320,
-                    height: "auto",
-                    maxHeight: 250,
-                    objectFit: "contain",
-                    display: "block",
-                  }}
-                />
+                  </button>
+                ))}
               </div>
+
+              {/* Right Columns — Two Illustrations (~67%) */}
               <div
-                className="app-process-img-col"
+                className="app-process-imgs-wrapper"
                 style={{
-                  display: "flex",
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 20,
                   alignItems: "center",
-                  justifyContent: "center",
+                  justifyItems: "center",
                   width: "100%",
-                  height: "100%",
                 }}
               >
-                <img
-                  src={img2b}
-                  alt="JAP Healthcare Illustration 2"
-                  className="app-process-img"
+                <div
+                  className="app-process-img-col"
                   style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                     width: "100%",
-                    maxWidth: 320,
-                    height: "auto",
-                    maxHeight: 250,
-                    objectFit: "contain",
-                    display: "block",
+                    height: "100%",
                   }}
-                />
+                >
+                  <img
+                    src={img1}
+                    alt="JAP Healthcare Illustration 1"
+                    className="app-process-img"
+                    style={{
+                      width: "100%",
+                      maxWidth: 320,
+                      height: "auto",
+                      maxHeight: 250,
+                      objectFit: "contain",
+                      display: "block",
+                    }}
+                  />
+                </div>
+                <div
+                  className="app-process-img-col"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "100%",
+                    height: "100%",
+                  }}
+                >
+                  <img
+                    src={img2b}
+                    alt="JAP Healthcare Illustration 2"
+                    className="app-process-img"
+                    style={{
+                      width: "100%",
+                      maxWidth: 320,
+                      height: "auto",
+                      maxHeight: 250,
+                      objectFit: "contain",
+                      display: "block",
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
       )}
 
       {/* Results Band */}
@@ -6783,6 +6784,9 @@ function HomePage({ onNavigate }) {
 
       {/* Premium Healthcare Donation Campaign Banner */}
       <DonationBanner />
+
+      {/* Recent Donations / हाल ही में मिला सहयोग */}
+      <RecentContributionsStrip />
 
       {/* ── Notification + Membership Card Preview — Desktop ── */}
       <div
@@ -6927,9 +6931,9 @@ function HomePage({ onNavigate }) {
                   // cursor: "pointer",
                 }}
                 className="membership-card-frame"
-                // TEMP-DISABLED: membership
-                // onClick={() => onNavigate("membership")}
-                // title="Click to view Membership & Benefits"
+              // TEMP-DISABLED: membership
+              // onClick={() => onNavigate("membership")}
+              // title="Click to view Membership & Benefits"
               >
                 <img
                   src={cardImg1}
@@ -7091,8 +7095,8 @@ function HomePage({ onNavigate }) {
                 // TEMP-DISABLED: membership
                 // cursor: "pointer",
               }}
-              // TEMP-DISABLED: membership
-              // onClick={() => onNavigate("membership")}
+            // TEMP-DISABLED: membership
+            // onClick={() => onNavigate("membership")}
             >
               <img
                 src={cardImg1}
@@ -8489,7 +8493,7 @@ export default function JSSAbhiyan() {
               <img
                 src={swachhBharat}
                 alt="Swachh Bharat"
-                style={{ height: 52, width: "auto", objectFit: "contain", display: "block" }}
+                style={{ height: 68, width: "auto", objectFit: "contain", display: "block" }}
               />
               <div
                 className="social-group"
@@ -8688,7 +8692,7 @@ export default function JSSAbhiyan() {
             src={swachhBharat}
             alt="Swachh Bharat"
             style={{
-              height: 28,
+              height: 36,
               width: "auto",
               objectFit: "contain",
               flexShrink: 0,
@@ -9816,7 +9820,7 @@ export default function JSSAbhiyan() {
             padding: 7px 14px !important;
           }
           .header-right-area img[alt="Swachh Bharat"] {
-            height: 52px !important;
+            height: 68px !important;
           }
           .social-group a {
             width: 26px !important;
@@ -9894,7 +9898,7 @@ export default function JSSAbhiyan() {
             gap: 5px !important;
           }
           .header-right-area img[alt="Swachh Bharat"] {
-            height: 52px !important;
+            height: 60px !important;
           }
           .social-group { gap: 4px !important; }
           .social-group a {

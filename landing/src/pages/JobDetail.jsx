@@ -1212,7 +1212,7 @@ function SharedLayout({ children, navigate }) {
               <img
                 src={swachhBharat}
                 alt="Swachh Bharat"
-                style={{ height: 52, width: "auto", objectFit: "contain", display: "block" }}
+                style={{ height: 68, width: "auto", objectFit: "contain", display: "block" }}
               />
             </div>
             <div
@@ -1472,7 +1472,7 @@ function SharedLayout({ children, navigate }) {
             src={swachhBharat}
             alt="Swachh Bharat"
             style={{
-              height: 28,
+              height: 36,
               width: "auto",
               objectFit: "contain",
               flexShrink: 0,

@@ -2449,11 +2449,6 @@ function FormFields({
                       <strong style={{ color: "#0f172a" }}>District:</strong> {pincodePreview.district}
                     </span>
                   )}
-                  {pincodePreview.block && (
-                    <span>
-                      <strong style={{ color: "#0f172a" }}>Block:</strong> {pincodePreview.block}
-                    </span>
-                  )}
                   {pincodePreview.panchayat && (
                     <span>
                       <strong style={{ color: "#0f172a" }}>Panchayat:</strong> {pincodePreview.panchayat}

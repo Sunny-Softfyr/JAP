@@ -31,7 +31,12 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required: [
+        function () {
+          return !["applicant", "employee"].includes(this.role);
+        },
+        "Password is required",
+      ],
       minlength: [6, "Password must be at least 6 characters"],
     },
     role: {
@@ -49,6 +54,31 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
     otpExpiry: {
+      type: Date,
+      default: null,
+    },
+    // Passwordless login OTP fields (isolated from forgot-password / set-password OTPs)
+    loginOtpHash: {
+      type: String,
+      default: null,
+    },
+    loginOtpExpiry: {
+      type: Date,
+      default: null,
+    },
+    loginOtpPurpose: {
+      type: String,
+      default: null,
+    },
+    loginOtpRole: {
+      type: String,
+      default: null,
+    },
+    loginOtpAttempts: {
+      type: Number,
+      default: 0,
+    },
+    loginOtpSentAt: {
       type: Date,
       default: null,
     },

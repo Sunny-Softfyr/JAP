@@ -284,8 +284,11 @@ export function getSession(role) {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
 
-    // Force logout old sessions that don't have isPasswordSet (except admin/superadmin)
-    if (parsed.role !== "admin" && parsed.role !== "superadmin" && typeof parsed.isPasswordSet === "undefined") {
+    // Force logout old sessions that don't have isPasswordSet (except admin/superadmin/applicant/employee)
+    if (
+      !["admin", "superadmin", "applicant", "employee"].includes(parsed.role) &&
+      typeof parsed.isPasswordSet === "undefined"
+    ) {
       localStorage.removeItem(storageKey);
       return null;
     }

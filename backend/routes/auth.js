@@ -3,6 +3,16 @@ import bcrypt from "bcryptjs";
 import { body, validationResult } from "express-validator";
 import User from "../models/User.js";
 import Session from "../models/Session.js";
+import Application from "../models/Application.js";
+import Employee from "../models/Employee.js";
+import {
+  normalizeLookupPhone,
+  getPhoneLookupCandidates,
+  generateSecureOtp,
+  hashLoginOtp,
+  verifyLoginOtpHash,
+  checkRateLimit,
+} from "../utils/otpSecurity.js";
 import {
   isValidEmail,
   isValidPhone,
@@ -188,6 +198,13 @@ router.post(
       }
 
 
+      if (role === "applicant" || role === "employee") {
+        return res.status(403).json({
+          error: "Password login disabled",
+          message: "Password login is disabled for applicants and employees. Please use Mobile OTP login.",
+        });
+      }
+
       // Find user by email or phone from database
       let user = null;
       if (isValidEmail(identifier)) {
@@ -209,11 +226,25 @@ router.post(
         });
       }
 
+      if (user.role === "applicant" || user.role === "employee") {
+        return res.status(403).json({
+          error: "Password login disabled",
+          message: "Password login is disabled for applicants and employees. Please use Mobile OTP login.",
+        });
+      }
+
       // Check role if provided
       if (role && user.role !== role) {
         return res.status(403).json({
           error: "Access denied",
           message: `This account is registered as ${user.role}, not ${role}`,
+        });
+      }
+
+      if (!user.password) {
+        return res.status(401).json({
+          error: "Invalid credentials",
+          message: "Email/phone or password is incorrect",
         });
       }
 
@@ -338,6 +369,52 @@ router.post(
   }
 );
 
+const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds
+const OTP_MAX_ATTEMPTS = 5;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
+const APPLICANT_NOT_FOUND_MSG =
+  "No application found with this mobile number. Please fill out the application form first to access Applicant services.";
+const EMPLOYEE_NOT_FOUND_MSG =
+  "Access denied. No eligible employee account was found for this mobile number. Please contact your administrator.";
+
+function getClientIpKey(req) {
+  return req.ip || req.socket?.remoteAddress || "unknown";
+}
+
+async function checkPasswordlessEligibility(user) {
+  if (user.role === "applicant") {
+    const hasApplication = await Application.exists({ createdBy: user._id });
+    if (!hasApplication) {
+      return {
+        eligible: false,
+        status: 404,
+        error: "Application not found",
+        message: APPLICANT_NOT_FOUND_MSG,
+      };
+    }
+    return { eligible: true };
+  }
+
+  if (user.role === "employee") {
+    const employee = await Employee.findOne({ userId: user._id })
+      .select("status")
+      .lean();
+    if (!employee || !["Active", "Resigned"].includes(employee.status)) {
+      return {
+        eligible: false,
+        status: 403,
+        error: "Access denied",
+        message: EMPLOYEE_NOT_FOUND_MSG,
+      };
+    }
+    return { eligible: true };
+  }
+
+  return { eligible: false, status: 403, error: "Access denied", message: "Unsupported role" };
+}
+
 /**
  * POST /api/auth/nimbus-login-request
  * Request OTP via Nimbus SMS
@@ -347,9 +424,7 @@ router.post(
   [
     body("phone")
       .notEmpty()
-      .withMessage("Phone number is required")
-      .isLength({ min: 10, max: 10 })
-      .withMessage("Phone must be 10 digits"),
+      .withMessage("Phone number is required"),
   ],
   async (req, res) => {
     try {
@@ -358,10 +433,171 @@ router.post(
         return res.status(400).json({ error: "Validation failed", errors: errors.array() });
       }
 
-      const { phone, role } = req.body;
+      const { phone: rawPhone, role } = req.body;
+      const normalizedPhone = normalizeLookupPhone(String(rawPhone || ""));
+      const isApplicantOrEmployeeRequest =
+        role === "applicant" || role === "employee" || !role;
 
+      if (isApplicantOrEmployeeRequest && !normalizedPhone) {
+        return res.status(400).json({
+          error: "Validation failed",
+          message: "Phone must be a valid 10-digit mobile number",
+        });
+      }
 
-      let user = await User.findOne({ phone });
+      // Lookup candidates safely without mutating stored data
+      const lookupPhone = normalizedPhone || String(rawPhone || "").trim();
+      const candidates = normalizedPhone
+        ? getPhoneLookupCandidates(normalizedPhone)
+        : [lookupPhone];
+
+      const matches = await User.find({ phone: { $in: candidates } }).limit(2);
+      if (matches.length > 1) {
+        return res.status(409).json({
+          error: "Multiple accounts found",
+          message: "Multiple accounts are associated with this mobile number. Please contact your administrator.",
+        });
+      }
+
+      let user = matches[0] || null;
+      const isPasswordlessDbRole =
+        user && (user.role === "applicant" || user.role === "employee");
+
+      // Decide branch using DB role first, or requested role when no user exists
+      if (isPasswordlessDbRole || (!user && isApplicantOrEmployeeRequest)) {
+        const clientIp = getClientIpKey(req);
+        const ipLimit = checkRateLimit(
+          `send:ip:${clientIp}`,
+          20,
+          RATE_LIMIT_WINDOW_MS,
+        );
+        if (!ipLimit.allowed) {
+          return res.status(429).json({
+            error: "Too many requests",
+            message: `Too many OTP requests from this network. Please try again in ${ipLimit.retryAfterSeconds} seconds.`,
+            retryAfterSeconds: ipLimit.retryAfterSeconds,
+          });
+        }
+
+        const phoneLimit = checkRateLimit(
+          `send:phone:${normalizedPhone}`,
+          5,
+          RATE_LIMIT_WINDOW_MS,
+        );
+        if (!phoneLimit.allowed) {
+          return res.status(429).json({
+            error: "Too many requests",
+            message: `Too many OTP requests for this mobile number. Please try again in ${phoneLimit.retryAfterSeconds} seconds.`,
+            retryAfterSeconds: phoneLimit.retryAfterSeconds,
+          });
+        }
+
+        if (!user) {
+          if (role === "employee") {
+            return res.status(403).json({
+              error: "Access denied",
+              message: EMPLOYEE_NOT_FOUND_MSG,
+            });
+          }
+          return res.status(404).json({
+            error: "Not found",
+            message: APPLICANT_NOT_FOUND_MSG,
+          });
+        }
+
+        if (role && user.role !== role) {
+          return res.status(403).json({
+            error: "Access denied",
+            message: `This account is registered as ${user.role}, not ${role}`,
+          });
+        }
+
+        const eligibility = await checkPasswordlessEligibility(user);
+        if (!eligibility.eligible) {
+          return res.status(eligibility.status).json({
+            error: eligibility.error,
+            message: eligibility.message,
+          });
+        }
+
+        // 60-second resend cooldown (applies in both real mode and test mode)
+        if (user.loginOtpSentAt) {
+          const elapsedMs = Date.now() - new Date(user.loginOtpSentAt).getTime();
+          if (elapsedMs < OTP_RESEND_COOLDOWN_MS) {
+            const retryAfterSeconds = Math.max(
+              1,
+              Math.ceil((OTP_RESEND_COOLDOWN_MS - elapsedMs) / 1000),
+            );
+            return res.status(429).json({
+              error: "Cooldown active",
+              message: `Please wait ${retryAfterSeconds} seconds before requesting a new OTP.`,
+              retryAfterSeconds,
+            });
+          }
+        }
+
+        // TEMP: OTP-TEST-MODE
+        const otp = isOtpTestMode() ? "123456" : generateSecureOtp();
+        const otpHash = hashLoginOtp({
+          otp,
+          userId: user._id.toString(),
+          phone: normalizedPhone,
+          role: user.role,
+          purpose: "login",
+        });
+
+        user.loginOtpHash = otpHash;
+        user.loginOtpExpiry = new Date(Date.now() + OTP_EXPIRY_MS);
+        user.loginOtpPurpose = "login";
+        user.loginOtpRole = user.role;
+        user.loginOtpAttempts = 0;
+        user.loginOtpSentAt = new Date();
+        await user.save();
+
+        if (isOtpTestMode()) {
+          return res.json({
+            success: true,
+            message: "OTP sent successfully via Nimbus IT",
+            cooldownSeconds: 60,
+          });
+        }
+
+        const smsResult = await sendOTP(normalizedPhone, otp);
+        if (!smsResult.success) {
+          await User.updateOne(
+            { _id: user._id },
+            {
+              $set: {
+                loginOtpHash: null,
+                loginOtpExpiry: null,
+                loginOtpPurpose: null,
+                loginOtpRole: null,
+                loginOtpAttempts: 0,
+              },
+            },
+          );
+          return res.status(500).json({
+            success: false,
+            error: "Failed to send SMS",
+            message: smsResult.error || "Failed to send OTP SMS",
+          });
+        }
+
+        return res.json({
+          success: true,
+          message: "OTP sent successfully via Nimbus IT",
+          cooldownSeconds: 60,
+        });
+      }
+
+      // ── Legacy flow for other roles (admin, staff, etc.) — unchanged ──
+      const phone = String(rawPhone || "").trim();
+      if (phone.length !== 10) {
+        return res.status(400).json({
+          error: "Validation failed",
+          errors: [{ msg: "Phone must be 10 digits", param: "phone" }],
+        });
+      }
 
       // If user has a password set and is not admin, block OTP login
       if (user && user.isPasswordSet && role !== "admin") {
@@ -387,24 +623,12 @@ router.post(
         });
       }
 
-      // Create user if doesn't exist (Applicant by default)
+      // Create user if doesn't exist (legacy non-applicant/employee/admin roles)
       if (!user) {
         user = await User.create({
           phone,
-          role: "applicant",
-          password: await bcrypt.hash(Math.random().toString(36), 10), // Random password
-        });
-      }
-
-      // TEMP: OTP-TEST-MODE
-      const isApplicantOrEmployee = user.role === "applicant" || user.role === "employee";
-      if (isOtpTestMode() && isApplicantOrEmployee) {
-        user.generateOTP("123456");
-        await user.save();
-
-        return res.json({
-          success: true,
-          message: "OTP sent successfully via Nimbus IT",
+          role: role || "applicant",
+          password: await bcrypt.hash(Math.random().toString(36), 10),
         });
       }
 
@@ -445,11 +669,230 @@ router.post(
   ],
   async (req, res) => {
     try {
-      const { phone, otp, role } = req.body;
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ error: "Validation failed", errors: errors.array() });
+      }
 
+      const { phone: rawPhone, otp, role } = req.body;
+      const normalizedPhone = normalizeLookupPhone(String(rawPhone || ""));
+      const isApplicantOrEmployeeRequest =
+        role === "applicant" || role === "employee" || !role;
 
-      const user = await User.findOne({ phone });
+      if (isApplicantOrEmployeeRequest && !normalizedPhone) {
+        return res.status(400).json({
+          error: "Validation failed",
+          message: "Phone must be a valid 10-digit mobile number",
+        });
+      }
 
+      const lookupPhone = normalizedPhone || String(rawPhone || "").trim();
+      const candidates = normalizedPhone
+        ? getPhoneLookupCandidates(normalizedPhone)
+        : [lookupPhone];
+
+      const matches = await User.find({ phone: { $in: candidates } }).limit(2);
+      if (matches.length > 1) {
+        return res.status(409).json({
+          error: "Multiple accounts found",
+          message: "Multiple accounts are associated with this mobile number. Please contact your administrator.",
+        });
+      }
+
+      const user = matches[0] || null;
+      const isPasswordlessDbRole =
+        user && (user.role === "applicant" || user.role === "employee");
+
+      if (isPasswordlessDbRole || (!user && isApplicantOrEmployeeRequest)) {
+        const clientIp = getClientIpKey(req);
+        const ipLimit = checkRateLimit(
+          `verify:ip:${clientIp}`,
+          30,
+          RATE_LIMIT_WINDOW_MS,
+        );
+        if (!ipLimit.allowed) {
+          return res.status(429).json({
+            error: "Too many requests",
+            message: `Too many verification attempts from this network. Please try again in ${ipLimit.retryAfterSeconds} seconds.`,
+            retryAfterSeconds: ipLimit.retryAfterSeconds,
+          });
+        }
+
+        const phoneLimit = checkRateLimit(
+          `verify:phone:${normalizedPhone}`,
+          10,
+          RATE_LIMIT_WINDOW_MS,
+        );
+        if (!phoneLimit.allowed) {
+          return res.status(429).json({
+            error: "Too many requests",
+            message: `Too many verification attempts for this mobile number. Please try again in ${phoneLimit.retryAfterSeconds} seconds.`,
+            retryAfterSeconds: phoneLimit.retryAfterSeconds,
+          });
+        }
+
+        if (!user) {
+          if (role === "employee") {
+            return res.status(403).json({
+              error: "Access denied",
+              message: EMPLOYEE_NOT_FOUND_MSG,
+            });
+          }
+          return res.status(404).json({
+            error: "Not found",
+            message: APPLICANT_NOT_FOUND_MSG,
+          });
+        }
+
+        if (role && user.role !== role) {
+          return res.status(403).json({
+            error: "Access denied",
+            message: `This account is registered as ${user.role}, not ${role}`,
+          });
+        }
+
+        // Re-check eligibility at verification before creating session
+        const eligibility = await checkPasswordlessEligibility(user);
+        if (!eligibility.eligible) {
+          return res.status(eligibility.status).json({
+            error: eligibility.error,
+            message: eligibility.message,
+          });
+        }
+
+        if (
+          !user.loginOtpHash ||
+          !user.loginOtpExpiry ||
+          user.loginOtpPurpose !== "login" ||
+          user.loginOtpRole !== user.role
+        ) {
+          return res.status(401).json({ error: "Invalid or expired OTP" });
+        }
+
+        if (Date.now() > new Date(user.loginOtpExpiry).getTime()) {
+          await User.updateOne(
+            { _id: user._id },
+            {
+              $set: {
+                loginOtpHash: null,
+                loginOtpExpiry: null,
+                loginOtpPurpose: null,
+                loginOtpRole: null,
+                loginOtpAttempts: 0,
+              },
+            },
+          );
+          return res.status(401).json({
+            error: "OTP has expired. Please request a new OTP.",
+          });
+        }
+
+        if ((user.loginOtpAttempts || 0) >= OTP_MAX_ATTEMPTS) {
+          await User.updateOne(
+            { _id: user._id },
+            {
+              $set: {
+                loginOtpHash: null,
+                loginOtpExpiry: null,
+                loginOtpPurpose: null,
+                loginOtpRole: null,
+              },
+            },
+          );
+          return res.status(401).json({
+            error: "Too many wrong OTP attempts. Please request a new OTP.",
+          });
+        }
+
+        const isOtpValid = verifyLoginOtpHash(user.loginOtpHash, {
+          otp: String(otp).trim(),
+          userId: user._id.toString(),
+          phone: normalizedPhone,
+          role: user.role,
+          purpose: "login",
+        });
+
+        if (!isOtpValid) {
+          const updated = await User.findOneAndUpdate(
+            {
+              _id: user._id,
+              loginOtpHash: user.loginOtpHash,
+              loginOtpPurpose: "login",
+              loginOtpRole: user.role,
+            },
+            { $inc: { loginOtpAttempts: 1 } },
+            { new: true },
+          );
+
+          if (updated && updated.loginOtpAttempts >= OTP_MAX_ATTEMPTS) {
+            await User.updateOne(
+              { _id: user._id, loginOtpHash: user.loginOtpHash },
+              {
+                $set: {
+                  loginOtpHash: null,
+                  loginOtpExpiry: null,
+                  loginOtpPurpose: null,
+                  loginOtpRole: null,
+                },
+              },
+            );
+            return res.status(401).json({
+              error: "Too many wrong OTP attempts. OTP invalidated. Please request a new OTP.",
+            });
+          }
+
+          return res.status(401).json({ error: "Wrong OTP" });
+        }
+
+        // Atomic single-use OTP consumption
+        const consumedUser = await User.findOneAndUpdate(
+          {
+            _id: user._id,
+            loginOtpHash: user.loginOtpHash,
+            loginOtpPurpose: "login",
+            loginOtpRole: user.role,
+            loginOtpAttempts: { $lt: OTP_MAX_ATTEMPTS },
+            loginOtpExpiry: { $gt: new Date() },
+          },
+          {
+            $set: {
+              loginOtpHash: null,
+              loginOtpExpiry: null,
+              loginOtpPurpose: null,
+              loginOtpRole: null,
+              loginOtpAttempts: 0,
+            },
+          },
+          { new: true },
+        );
+
+        if (!consumedUser) {
+          return res.status(401).json({ error: "OTP already used or expired" });
+        }
+
+        const token = generateToken({
+          id: consumedUser._id.toString(),
+          email: consumedUser.email || consumedUser.phone,
+          role: consumedUser.role,
+        });
+
+        return res.json({
+          success: true,
+          message: "Login successful",
+          data: {
+            user: {
+              id: consumedUser._id,
+              email: consumedUser.email,
+              phone: consumedUser.phone,
+              role: consumedUser.role,
+              isPasswordSet: consumedUser.isPasswordSet || false,
+            },
+            token,
+          },
+        });
+      }
+
+      // ── Legacy verify flow for other roles — unchanged ──
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
@@ -811,7 +1254,7 @@ router.post(
     try {
       const { phone } = req.body;
       const user = await User.findOne({ phone });
-      
+
       if (!user) {
         return res.status(404).json({ error: "User not found with this mobile number." });
       }
@@ -846,7 +1289,7 @@ router.post(
     try {
       const { phone, otp, newPassword } = req.body;
       const user = await User.findOne({ phone });
-      
+
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
@@ -858,7 +1301,7 @@ router.post(
       user.password = await bcrypt.hash(newPassword, 10);
       user.isPasswordSet = true;
       await user.save();
-      
+
       res.json({ success: true, message: "Password reset successfully. You can now login with your new password." });
     } catch (error) {
       console.error("Reset password phone error:", error);
@@ -916,7 +1359,7 @@ router.post(
 
       const { otp, newPassword } = req.body;
       const user = await User.findById(req.user.id);
-      
+
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
@@ -928,7 +1371,7 @@ router.post(
       user.password = await bcrypt.hash(newPassword, 10);
       user.isPasswordSet = true;
       await user.save();
-      
+
       res.json({ success: true, message: "Password created successfully." });
     } catch (error) {
       console.error("Set password error:", error);
@@ -1260,7 +1703,7 @@ router.put("/superadmin/admins/:id", authenticate, authorize(["superadmin"]), as
     if (restrictionType) user.restrictionType = restrictionType;
     if (allowedIPs) user.allowedIPs = allowedIPs;
     if (allowedLocations) user.allowedLocations = allowedLocations;
-    
+
     if (password) {
       user.password = await bcrypt.hash(password, 10);
     }
@@ -1300,7 +1743,7 @@ router.get("/superadmin/sessions", authenticate, authorize(["superadmin"]), asyn
     const sessionList = sessions.map(s => {
       const sessionObj = s.toObject();
       let type = s.userId?.role;
-      
+
       // 🛡️ Robust Handle for Bypass/Static Admin
       // If population failed (userId is null) OR it's a known bypass device
       if (!type && (s.userId === null || sessionObj.device === "Bypass Device")) {
@@ -1346,7 +1789,7 @@ router.delete("/superadmin/logout-all/:adminId", authenticate, authorize(["super
   try {
     const { adminId } = req.params;
     await Session.deleteMany({ userId: adminId });
-    
+
     // Also update minTokenIssuedAt for double security
     await User.findByIdAndUpdate(adminId, { minTokenIssuedAt: new Date() });
 

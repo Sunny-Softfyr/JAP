@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { HeartHandshake } from "lucide-react";
+import { Heart, HeartHandshake } from "lucide-react";
 import { donationsAPI } from "../utils/api";
 
 const SCROLL_SPEED_PX_PER_SEC = 45;
@@ -143,7 +143,6 @@ export default function RecentContributionsStrip() {
         : isHi
           ? "अज्ञात दानदाता"
           : "Anonymous Donor";
-    const initial = displayName.trim().charAt(0).toUpperCase() || (isHi ? "अ" : "A");
     const purposeText = isHi
       ? item.purposeTitleHi || item.purposeTitle
       : item.purposeTitle || item.purposeTitleHi;
@@ -157,7 +156,7 @@ export default function RecentContributionsStrip() {
         className="rc-bubble"
       >
         <span className="rc-avatar" aria-hidden="true">
-          {initial}
+          <Heart size={13} strokeWidth={2.4} fill="currentColor" />
         </span>
         <span className="rc-bubble-body">
           <span className="rc-donor-name">{displayName}</span>

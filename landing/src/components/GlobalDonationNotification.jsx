@@ -4,9 +4,9 @@ import { HeartHandshake, X } from "lucide-react";
 import { donationsAPI } from "../utils/api";
 
 const INITIAL_DELAY_MS = 3000;   // 3s after website loads
-const VISIBLE_DURATION_MS = 5000; // 5s visible
+const VISIBLE_DURATION_MS = 3000; // 3s visible
 const EXIT_ANIMATION_MS = 450;    // smooth upward fade-out
-const BETWEEN_DELAY_MS = 8000;    // 8s wait before next notification
+const BETWEEN_DELAY_MS = 5000;    // 5s wait before next notification
 const REFRESH_INTERVAL_MS = 30000;
 
 const HIDDEN_PATHS = new Set(["/login", "/topbar-notifications", "/mail"]);

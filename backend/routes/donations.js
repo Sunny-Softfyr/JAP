@@ -4,6 +4,7 @@ import { authenticate, authorize } from "../middleware/auth.js";
 import { createRateLimiter } from "../middleware/rateLimit.js";
 import {
   getPublicPurposes,
+  getRecentPublicDonations,
   createDonationOrder,
   verifyDonationPayment,
   reportDonationFailure,
@@ -70,6 +71,7 @@ const publicVerifyLimiter = createRateLimiter({
  * PUBLIC ROUTES (No login required)
  * ==========================================================================*/
 router.get("/purposes", publicReadLimiter, getPublicPurposes);
+router.get("/recent", publicReadLimiter, getRecentPublicDonations);
 router.post("/create-order", publicOrderLimiter, createDonationOrder);
 router.post("/verify-payment", publicVerifyLimiter, verifyDonationPayment);
 router.post("/report-failure", publicVerifyLimiter, reportDonationFailure);

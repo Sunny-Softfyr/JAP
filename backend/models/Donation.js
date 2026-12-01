@@ -149,6 +149,18 @@ const donationSchema = new mongoose.Schema(
       enum: ["hi", "en"],
       default: "hi",
     },
+    showDonorNamePublic: {
+      type: Boolean,
+      default: true,
+    },
+    showAmountPublic: {
+      type: Boolean,
+      default: true,
+    },
+    isAnonymous: {
+      type: Boolean,
+      default: false,
+    },
     verifiedAt: {
       type: Date,
       default: null,

@@ -210,6 +210,10 @@ export const donationsAPI = {
     return apiRequest("/donations/purposes", { method: "GET" });
   },
 
+  getRecent: async () => {
+    return apiRequest("/donations/recent", { method: "GET" });
+  },
+
   createOrder: async (payload) => {
     return apiRequest("/donations/create-order", {
       method: "POST",

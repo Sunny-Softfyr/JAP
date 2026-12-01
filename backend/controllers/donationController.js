@@ -161,6 +161,61 @@ export async function getPublicPurposes(req, res) {
 }
 
 /**
+ * GET /api/donations/recent
+ * Public endpoint returning latest successful donations with privacy controls.
+ */
+export async function getRecentPublicDonations(req, res) {
+  try {
+    const records = await Donation.find({
+      paymentStatus: "paid",
+      donationStatus: "completed",
+    })
+      .sort({ verifiedAt: -1, createdAt: -1 })
+      .limit(15)
+      .select(
+        "donorName amount purposeSnapshot.title purposeSnapshot.titleHi showDonorNamePublic showAmountPublic isAnonymous verifiedAt updatedAt createdAt"
+      )
+      .lean();
+
+    const contributions = records.map((doc) => {
+      const trimmedName = doc.donorName ? String(doc.donorName).trim() : "";
+      const isAnonymous =
+        doc.isAnonymous === true ||
+        doc.showDonorNamePublic === false ||
+        !trimmedName;
+      const canShowName = !isAnonymous;
+      const canShowAmount =
+        doc.showAmountPublic !== false &&
+        typeof doc.amount === "number" &&
+        doc.amount > 0;
+
+      return {
+        id: String(doc._id),
+        donorName: canShowName ? trimmedName : null,
+        isAnonymous,
+        amount: canShowAmount ? doc.amount : null,
+        purposeTitle: doc.purposeSnapshot?.title || "",
+        purposeTitleHi: doc.purposeSnapshot?.titleHi || "",
+        donatedAt: doc.verifiedAt || doc.updatedAt || doc.createdAt,
+      };
+    });
+
+    return res.json({
+      success: true,
+      data: {
+        contributions,
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching recent public donations:", error.message);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to load recent contributions",
+    });
+  }
+}
+
+/**
  * POST /api/donations/create-order
  * Validates donor input, active purpose, server amount bounds, policy acceptance,
  * creates/updates pending Donation + DonationPayment and creates Razorpay order.

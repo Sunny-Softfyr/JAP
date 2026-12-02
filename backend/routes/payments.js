@@ -161,7 +161,11 @@ router.post("/webhook", async (req, res) => {
               }
 
               if (application.mobile) {
-                await sendApplicationSuccessSMS(application.mobile, application.applicationNumber).catch(console.error);
+                await sendApplicationSuccessSMS(
+                  application.mobile,
+                  application.candidateName,
+                  application.applicationNumber
+                ).catch(console.error);
               }
             }
           }
@@ -560,6 +564,7 @@ router.post(
           try {
             const smsResult = await sendApplicationSuccessSMS(
               application.mobile,
+              application.candidateName,
               application.applicationNumber
             );
 

@@ -682,8 +682,11 @@ router.put(
       if (oldPaymentStatus !== "paid" && application.paymentStatus === "paid" && ["admin", "superadmin", "staff"].includes(req.user.role)) {
         console.log("📱 Admin manually updated status to 'paid'. Triggering SMS...");
         if (application.mobile) {
-          sendApplicationSuccessSMS(application.mobile, application.applicationNumber)
-            .catch(err => console.error("❌ Failed to send manual success SMS:", err));
+          sendApplicationSuccessSMS(
+            application.mobile,
+            application.candidateName,
+            application.applicationNumber
+          ).catch(err => console.error("❌ Failed to send manual success SMS:", err));
         }
       }
 
@@ -745,8 +748,11 @@ router.patch(
       if (oldStatus !== "paid" && application.paymentStatus === "paid") {
         console.log("📱 Admin updated status to 'paid' via PATCH. Triggering SMS...");
         if (application.mobile) {
-          sendApplicationSuccessSMS(application.mobile, application.applicationNumber)
-            .catch(err => console.error("❌ Failed to send manual success SMS (PATCH):", err));
+          sendApplicationSuccessSMS(
+            application.mobile,
+            application.candidateName,
+            application.applicationNumber
+          ).catch(err => console.error("❌ Failed to send manual success SMS (PATCH):", err));
         }
       }
 

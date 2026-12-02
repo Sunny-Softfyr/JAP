@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
@@ -145,9 +146,8 @@ userSchema.pre("save", function (next) {
 });
 
 // Generate and set OTP
-// TEMP: OTP-TEST-MODE
-userSchema.methods.generateOTP = function (customOtp = null) {
-  const otpCode = customOtp || Math.floor(100000 + Math.random() * 900000).toString(); // 6 digit OTP
+userSchema.methods.generateOTP = function () {
+  const otpCode = String(crypto.randomInt(100000, 1000000)); // Cryptographically secure 6-digit OTP
   this.otp = otpCode;
   this.otpExpiry = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
   return otpCode;

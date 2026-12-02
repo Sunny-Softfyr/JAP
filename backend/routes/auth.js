@@ -21,8 +21,7 @@ import {
 } from "../utils/validation.js";
 import { generateToken, extractToken } from "../utils/jwt.js";
 import { authenticate, authorize } from "../middleware/auth.js";
-// TEMP: OTP-TEST-MODE
-import { sendOTP, isOtpTestMode } from "../utils/smsService.js";
+import { sendOTP } from "../utils/smsService.js";
 import { isDBConnected } from "../config/database.js";
 import { calculateDistance } from "../utils/geo.js";
 
@@ -536,8 +535,7 @@ router.post(
           }
         }
 
-        // TEMP: OTP-TEST-MODE
-        const otp = isOtpTestMode() ? "123456" : generateSecureOtp();
+        const otp = generateSecureOtp();
         const otpHash = hashLoginOtp({
           otp,
           userId: user._id.toString(),
@@ -553,14 +551,6 @@ router.post(
         user.loginOtpAttempts = 0;
         user.loginOtpSentAt = new Date();
         await user.save();
-
-        if (isOtpTestMode()) {
-          return res.json({
-            success: true,
-            message: "OTP sent successfully via Nimbus IT",
-            cooldownSeconds: 60,
-          });
-        }
 
         const smsResult = await sendOTP(normalizedPhone, otp);
         if (!smsResult.success) {

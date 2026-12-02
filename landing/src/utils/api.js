@@ -241,6 +241,31 @@ export const donationsAPI = {
       method: "GET",
     });
   },
+
+  downloadPublicCertificate: async (donationId, downloadToken) => {
+    if (!API_BASE_URL) {
+      throw new Error("API base URL is not configured.");
+    }
+    const response = await fetch(
+      `${API_BASE_URL}/donations/public/${encodeURIComponent(donationId)}/certificate?token=${encodeURIComponent(downloadToken)}`,
+      { method: "GET" }
+    );
+    if (!response.ok) {
+      let errMsg = "Failed to download donation certificate.";
+      try {
+        const data = await response.json();
+        errMsg = data?.message || data?.error || errMsg;
+      } catch {
+        // non-JSON
+      }
+      throw new Error(errMsg);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || `Certificate-${donationId}.pdf`;
+    return { blob, filename };
+  },
 };
 
 export default apiRequest;

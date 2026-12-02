@@ -7,28 +7,28 @@ import { useAuth } from "../../auth/AuthProvider";
 
 export default function ApplicantDonate() {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { user: authContextUser, logout } = useAuth();
   const [initialDonor, setInitialDonor] = useState(null);
 
   useEffect(() => {
     let mounted = true;
     const loadProfile = async () => {
       try {
-        const [appsRes, meRes] = await Promise.allSettled([
+        const [meRes, appsRes] = await Promise.allSettled([
+          authAPI.getMe(),
           applicationsAPI.getAll({ limit: 1 }),
-          authAPI.getProfile(),
         ]);
 
         if (!mounted) return;
 
-        const latestApp =
-          appsRes.status === "fulfilled" && appsRes.value?.success
-            ? appsRes.value?.data?.applications?.[0] || null
-            : null;
-
         const authUser =
           meRes.status === "fulfilled" && meRes.value?.success
             ? meRes.value?.data?.user || null
+            : authContextUser || null;
+
+        const latestApp =
+          appsRes.status === "fulfilled" && appsRes.value?.success
+            ? appsRes.value?.data?.applications?.[0] || null
             : null;
 
         const addressParts = [
@@ -39,9 +39,9 @@ export default function ApplicantDonate() {
         ].filter(Boolean);
 
         setInitialDonor({
-          name: latestApp?.candidateName || authUser?.name || "",
-          email: latestApp?.email || authUser?.email || "",
-          phone: latestApp?.mobile || authUser?.phone || "",
+          name: authUser?.name || latestApp?.candidateName || "",
+          email: authUser?.email || latestApp?.email || "",
+          phone: authUser?.phone || latestApp?.mobile || "",
           address: addressParts.join(", "),
         });
       } catch {
@@ -52,7 +52,7 @@ export default function ApplicantDonate() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [authContextUser]);
 
   const handleAuthRequired = () => {
     logout("applicant");

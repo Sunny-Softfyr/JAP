@@ -53,6 +53,7 @@ export async function authenticate(req, res, next) {
     // Attach user to request (password is automatically excluded by toJSON)
     req.user = {
       id: user._id.toString(),
+      name: user.name || "",
       email: user.email,
       phone: user.phone,
       role: user.role,

@@ -2485,6 +2485,103 @@ export const donationsAPI = {
     const filename = match?.[1] || `Certificate-${donationId}.pdf`;
     return { blob, filename };
   },
+  downloadMyConsolidatedCertificate: async () => {
+    const { token } = resolveAuthInfo("applicant");
+    const response = await fetch(`${API_BASE_URL}/donations/my-certificate/download`, {
+      method: "GET",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) {
+      let errMsg = "Failed to download certificate.";
+      try {
+        const data = await response.json();
+        errMsg = data?.message || data?.error || errMsg;
+      } catch {
+        // non-JSON
+      }
+      throw new Error(errMsg);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || "JAP-Consolidated-Certificate.pdf";
+    return { blob, filename };
+  },
+  downloadApplicationCertificate: async (applicationId) => {
+    const { token } = resolveAuthInfo("applicant");
+    const response = await fetch(
+      `${API_BASE_URL}/donations/my-applications/${encodeURIComponent(applicationId)}/certificate`,
+      {
+        method: "GET",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      },
+    );
+    if (!response.ok) {
+      let errMsg = "Failed to download application certificate.";
+      try {
+        const data = await response.json();
+        errMsg = data?.message || data?.error || errMsg;
+      } catch {
+        // non-JSON
+      }
+      throw new Error(errMsg);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || `Certificate-APP-${applicationId}.pdf`;
+    return { blob, filename };
+  },
+  downloadPublicCertificate: async (donationId, downloadToken) => {
+    const response = await fetch(
+      `${API_BASE_URL}/donations/public/${encodeURIComponent(donationId)}/certificate?token=${encodeURIComponent(downloadToken)}`,
+      { method: "GET" },
+    );
+    if (!response.ok) {
+      let errMsg = "Failed to download donation certificate.";
+      try {
+        const data = await response.json();
+        errMsg = data?.message || data?.error || errMsg;
+      } catch {
+        // non-JSON
+      }
+      throw new Error(errMsg);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || `Certificate-${donationId}.pdf`;
+    return { blob, filename };
+  },
+  downloadAdminIndividualCertificate: async (sourceType, id) => {
+    const { token } = resolveAuthInfo();
+    const response = await fetch(
+      `${API_BASE_URL}/donations/admin/certificate/${encodeURIComponent(sourceType)}/${encodeURIComponent(id)}/download`,
+      {
+        method: "GET",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      },
+    );
+    if (!response.ok) {
+      let errMsg = "Failed to download certificate.";
+      try {
+        const data = await response.json();
+        errMsg = data?.message || data?.error || errMsg;
+      } catch {
+        // non-JSON
+      }
+      throw new Error(errMsg);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || `JAP-Certificate-${id}.pdf`;
+    return { blob, filename };
+  },
+  verifyCertificate: async (certificateNumber) =>
+    apiRequest(`/donations/verify-certificate/${encodeURIComponent(certificateNumber)}`, {
+      method: "GET",
+    }),
   getOverview: async () => apiRequest("/donations/admin/overview", { method: "GET" }),
   getAnalytics: async (params = {}) => {
     const q = new URLSearchParams(params).toString();

@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import JobDetail from "./pages/JobDetail";
 import Login from "./pages/Login";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import CertificateVerify from "./pages/CertificateVerify";
 import WhatsAppChannelFloatingIcon from "./components/WhatsAppChannelFloatingIcon";
 import GlobalDonationNotification from "./components/GlobalDonationNotification";
 
@@ -120,6 +121,7 @@ function App() {
         <Route path="/mail" element={<TopBarMail />} />
         <Route path="/job-postings/view/:id" element={<JobDetail />} />
         <Route path="/payment-success" element={<PaymentSuccess />} />
+        <Route path="/verify-certificate/:certificateNumber" element={<CertificateVerify />} />
 
         {/* All JSS Abhiyan pages — Dashboard reads URL and shows correct page */}
         <Route path="/" element={<Dashboard />} />

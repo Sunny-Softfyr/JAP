@@ -18,6 +18,7 @@ import {
   FileCheck2,
   X,
   ArrowRight,
+  Download,
 } from "lucide-react";
 import { donationsAPI } from "../utils/api";
 import healthcareImg from "../assets/h.png";
@@ -117,6 +118,8 @@ const TRANSLATIONS = {
       statusFailed: "असफल / रद्द (FAILED)",
       refreshStatusBtn: "भुगतान स्थिति जांचें",
       retryPaymentBtn: "पुनः भुगतान प्रयास करें",
+      downloadCertBtn: "दान प्रमाणपत्र डाउनलोड करें",
+      downloadingCertBtn: "प्रमाणपत्र तैयार हो रहा है...",
       newDonationBtn: "नया दान करें",
       closeBtn: "बंद करें",
     },
@@ -214,6 +217,8 @@ const TRANSLATIONS = {
       statusFailed: "FAILED / CANCELLED",
       refreshStatusBtn: "Refresh Payment Status",
       retryPaymentBtn: "Retry Payment Safely",
+      downloadCertBtn: "Download Donation Certificate",
+      downloadingCertBtn: "Preparing Certificate...",
       newDonationBtn: "Make Another Donation",
       closeBtn: "Close",
     },
@@ -278,6 +283,8 @@ export default function DonationPage({
   // Track active order / retry ID to avoid duplicate donations
   const [pendingDonationId, setPendingDonationId] = useState(null);
   const [resultModal, setResultModal] = useState(null);
+  const [downloadingCert, setDownloadingCert] = useState(false);
+  const [certDownloadError, setCertDownloadError] = useState("");
   // resultModal shape: { type: "paid" | "pending" | "failed", data: {...}, message?: string }
 
   // Load Razorpay Checkout script
@@ -395,16 +402,41 @@ export default function DonationPage({
   const resetForNewDonation = () => {
     setResultModal(null);
     setPendingDonationId(null);
+    setCertDownloadError("");
     setPurposeId("");
-    setDonorName("");
-    setDonorEmail("");
-    setDonorPhone("");
-    setPermanentAddress("");
+    setDonorName(initialDonor?.name || "");
+    setDonorEmail(initialDonor?.email || "");
+    setDonorPhone(initialDonor?.phone || "");
+    setPermanentAddress(initialDonor?.address || "");
     setSelectedPresetAmount(null);
     setCustomAmount("");
     setPolicyAccepted(false);
     setFormErrors({});
     setSubmitError("");
+  };
+
+  const handleDownloadGuestCertificate = async () => {
+    const donId = resultModal?.data?.donationId;
+    const dlToken = resultModal?.data?.certificateDownloadToken;
+    if (!donId || !dlToken || downloadingCert) return;
+
+    setDownloadingCert(true);
+    setCertDownloadError("");
+    try {
+      const { blob, filename } = await apiClient.downloadPublicCertificate(donId, dlToken);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setCertDownloadError(err?.message || "Failed to download certificate. Please try again.");
+    } finally {
+      setDownloadingCert(false);
+    }
   };
 
   const startRazorpayCheckout = async (retryId = null) => {
@@ -1607,7 +1639,54 @@ export default function DonationPage({
                 </div>
               </div>
 
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              {certDownloadError && resultModal.type === "paid" && (
+                <div
+                  style={{
+                    background: "#FEF2F2",
+                    border: "1px solid #FECACA",
+                    color: "#991B1B",
+                    borderRadius: 8,
+                    padding: "8px 12px",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    marginBottom: 12,
+                  }}
+                >
+                  {certDownloadError}
+                </div>
+              )}
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {resultModal.type === "paid" &&
+                  resultModal.data?.donationId &&
+                  resultModal.data?.certificateDownloadToken && (
+                    <button
+                      type="button"
+                      disabled={downloadingCert}
+                      onClick={handleDownloadGuestCertificate}
+                      style={{
+                        width: "100%",
+                        padding: "12px 16px",
+                        borderRadius: 8,
+                        border: "none",
+                        background: "#15803D",
+                        color: "#FFFFFF",
+                        fontWeight: 800,
+                        fontSize: 14,
+                        cursor: downloadingCert ? "not-allowed" : "pointer",
+                        opacity: downloadingCert ? 0.7 : 1,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 8,
+                      }}
+                    >
+                      <Download size={16} />
+                      {downloadingCert ? t.modals.downloadingCertBtn : t.modals.downloadCertBtn}
+                    </button>
+                  )}
+
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 {resultModal.type === "pending" && (
                   <button
                     type="button"
@@ -1675,6 +1754,7 @@ export default function DonationPage({
                 >
                   {resultModal.type === "paid" ? t.modals.newDonationBtn : t.modals.closeBtn}
                 </button>
+                </div>
               </div>
             </div>
           </div>

@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import puppeteer from "puppeteer";
+import { generateQrDataUri } from "./qrCode.js";
+import { getCertificateOrgConfig } from "./certificateConfig.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,7 +33,7 @@ function readAssetAsDataUri(relativePathFromRepoRoot) {
     const fullPath = path.join(REPO_ROOT, relativePathFromRepoRoot);
     if (!fs.existsSync(fullPath)) return null;
     const ext = path.extname(fullPath).toLowerCase().replace(".", "") || "png";
-    const mime = ext === "jpg" ? "image/jpeg" : `image/${ext}`;
+    const mime = ext === "jpg" || ext === "jpeg" ? "image/jpeg" : `image/${ext}`;
     const base64 = fs.readFileSync(fullPath).toString("base64");
     return `data:${mime};base64,${base64}`;
   } catch {
@@ -91,6 +93,12 @@ function threeDigitsToWords(n) {
   return parts.join(" ");
 }
 
+function amountToIndianWordsRaw(n) {
+  if (n < 100) return twoDigitsToWords(n);
+  if (n < 1000) return threeDigitsToWords(n);
+  return String(n);
+}
+
 export function amountToIndianWords(amount) {
   const num = Number(amount);
   if (!Number.isFinite(num) || num < 0) return "Rupees Zero Only";
@@ -124,12 +132,6 @@ export function amountToIndianWords(amount) {
   return `${result} Only`;
 }
 
-function amountToIndianWordsRaw(n) {
-  if (n < 100) return twoDigitsToWords(n);
-  if (n < 1000) return threeDigitsToWords(n);
-  return String(n);
-}
-
 function formatIndianCurrency(amount) {
   const num = Number(amount || 0);
   if (!Number.isFinite(num)) return "0";
@@ -148,16 +150,6 @@ function formatLongDate(dateValue) {
   });
 }
 
-function formatShortDate(dateValue) {
-  const d = dateValue ? new Date(dateValue) : new Date();
-  if (Number.isNaN(d.getTime())) return "N/A";
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 function formatPaymentMode(method) {
   const raw = String(method || "").trim().toLowerCase();
   if (!raw || raw === "online" || raw === "razorpay") return "Online Payment";
@@ -168,47 +160,109 @@ function formatPaymentMode(method) {
   return String(method).trim();
 }
 
-export function buildDonationCertificateHtml(donation, options = {}) {
+function buildAshokaWatermarkSvg() {
+  const spokes = [];
+  for (let i = 0; i < 24; i++) {
+    const angle = (i * 15 * Math.PI) / 180;
+    const x2 = (100 + 82 * Math.cos(angle)).toFixed(2);
+    const y2 = (100 + 82 * Math.sin(angle)).toFixed(2);
+    spokes.push(`<line x1="100" y1="100" x2="${x2}" y2="${y2}" stroke="#14532d" stroke-width="2"/>`);
+  }
+  return `<svg viewBox="0 0 200 200" width="240" height="240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="100" cy="100" r="88" fill="none" stroke="#14532d" stroke-width="5"/>
+    <circle cx="100" cy="100" r="78" fill="none" stroke="#14532d" stroke-width="1.5"/>
+    <circle cx="100" cy="100" r="14" fill="none" stroke="#14532d" stroke-width="3"/>
+    ${spokes.join("")}
+  </svg>`;
+}
+
+/**
+ * Unified landscape certificate template shared across Normal Donations,
+ * Application Form Payments, and Consolidated Certificates (Admin & Applicant portals).
+ * Never displays a category-wise breakup of Application Fee vs Normal Donation.
+ */
+export function buildDonationCertificateHtml(certData, options = {}) {
   const isTestPreview = Boolean(options.isTestPreview);
-  const logoDataUri =
-    readAssetAsDataUri("admin/src/assets/JSSAogo.png") ||
-    readAssetAsDataUri("admin/src/assets/img0.png");
+  const orgConfig = getCertificateOrgConfig();
+
   const signatureDataUri =
+    readAssetAsDataUri("backend/assets/authorized_signature.png") ||
     readAssetAsDataUri("admin/src/assets/bKumari.png") ||
     readAssetAsDataUri("admin/src/assets/mainSign.png");
 
-  const donorName = String(donation?.donorName || "Valued Donor").trim();
-  const amount = Number(donation?.amount || 0);
+  const applicantName = String(
+    certData?.applicantName || certData?.donorName || "Valued Contributor"
+  ).trim();
+  const amount = Number(
+    certData?.acknowledgedAmount ?? certData?.amount ?? 0
+  );
   const amountFormatted = formatIndianCurrency(amount);
   const amountWords = amountToIndianWords(amount);
-  const donationDate = formatLongDate(donation?.verifiedAt || donation?.createdAt);
-  const issueDate = formatShortDate(
-    isTestPreview ? new Date() : donation?.certificateIssuedAt || new Date()
+
+  const paymentDate = formatLongDate(
+    certData?.latestPaymentDate || certData?.verifiedAt || certData?.createdAt
   );
-  const certificateNo = isTestPreview
-    ? `TEST-${donation?.donationReference || donation?._id || "PREVIEW"}`
-    : String(donation?.certificateNumber || donation?.donationReference || "N/A");
-  const paymentMode = formatPaymentMode(donation?.paymentMethod);
+  const paymentMode = formatPaymentMode(
+    certData?.latestPaymentMode || certData?.paymentMethod
+  );
   const transactionId = String(
-    donation?.razorpayPaymentId || donation?.donationReference || "N/A"
-  );
-  const purposeTitle = String(
-    donation?.purposeSnapshot?.title || "General Welfare & Healthcare Initiatives"
+    certData?.latestTransactionId ||
+      certData?.razorpayPaymentId ||
+      certData?.donationReference ||
+      "N/A"
   );
 
-  // Scale down donor name font slightly for very long names to avoid clipping or 2-page overflow
-  const donorFontSize =
-    donorName.length > 48 ? "22px" : donorName.length > 32 ? "26px" : "32px";
+  const rawCertNo = String(
+    certData?.certificateNumber || certData?.donationReference || "PREVIEW"
+  ).trim();
+  const certificateNo =
+    isTestPreview && !rawCertNo.startsWith("TEST-")
+      ? `TEST-${rawCertNo}`
+      : rawCertNo;
+
+  const verifyUrl =
+    options.verifyUrl ||
+    `${orgConfig.publicVerifyBaseUrl}/verify-certificate/${encodeURIComponent(certificateNo)}`;
+  const qrDataUri = generateQrDataUri(verifyUrl, { pixelSize: 128, quietZone: 2 });
+
+  // Strict 80G wording: never claim 80G tax deduction unless explicitly verified & permitted
+  const hasMandatoryAppFee = Number(certData?.applicationFeeTotal || 0) > 0;
+  const eightyGEligibleForCert =
+    orgConfig.eightyGVerified &&
+    (!hasMandatoryAppFee || orgConfig.eightyGIncludesAppFee);
+
+  const bannerTitle = eightyGEligibleForCert
+    ? "DONATION & TAX DEDUCTION CERTIFICATE"
+    : "CONTRIBUTION & ACKNOWLEDGEMENT CERTIFICATE";
+  const bannerSubtitle = eightyGEligibleForCert
+    ? "(Under Section 80G of the Income Tax Act, 1961)"
+    : "(Official Contribution & Acknowledgement Receipt)";
+  const contributionVerb = eightyGEligibleForCert
+    ? "has made a generous donation of"
+    : "has made a verified contribution of";
+  const detailsBoxHeading = eightyGEligibleForCert
+    ? "Donation Details"
+    : "Contribution Details";
+  const eligibleDeductionText = eightyGEligibleForCert
+    ? "50% of the donated amount (u/s 80G)"
+    : "Subject to CA / IT 80G Verification";
+
+  const nameFontSize =
+    applicantName.length > 48
+      ? "24px"
+      : applicantName.length > 32
+      ? "28px"
+      : "34px";
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Donation Certificate</title>
+  <title>Contribution Certificate - ${escapeHtml(certificateNo)}</title>
   <style>
     @page {
-      size: A4 portrait;
-      margin: 10mm;
+      size: A4 landscape;
+      margin: 8mm;
     }
     * {
       box-sizing: border-box;
@@ -219,520 +273,445 @@ export function buildDonationCertificateHtml(donation, options = {}) {
       width: 100%;
       height: 100%;
       background: #ffffff;
-      font-family: "Kohinoor Devanagari", "Devanagari Sangam MN", "Arial Unicode MS", "Helvetica Neue", Arial, sans-serif;
+      font-family: Georgia, "Times New Roman", "Noto Serif", serif;
       color: #111827;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .page-frame {
+    .cert-outer {
       position: relative;
       width: 100%;
-      min-height: 277mm;
-      max-height: 277mm;
-      border: 2.5px solid #0b5d1e;
-      background: linear-gradient(180deg, #ffffff 0%, #f5faf2 50%, #ffffff 100%);
-      padding: 18px 22px 16px;
+      min-height: 193mm;
+      max-height: 193mm;
+      border: 2.5px solid #14532d;
+      padding: 5px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .cert-inner {
+      position: relative;
+      width: 100%;
+      height: 189mm;
+      border: 1px solid #86b87a;
+      background: linear-gradient(180deg, #ffffff 0%, #f9fcf7 55%, #ffffff 100%);
+      padding: 14px 28px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
     }
-    .watermark {
+    .ashoka-watermark {
+      position: absolute;
+      right: 18px;
+      top: 46%;
+      transform: translateY(-50%);
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .test-watermark {
       position: absolute;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%) rotate(-32deg);
+      transform: translate(-50%, -50%) rotate(-24deg);
+      font-family: "Helvetica Neue", Arial, sans-serif;
       font-size: 56px;
       font-weight: 800;
       letter-spacing: 5px;
-      color: rgba(185, 28, 28, 0.13);
-      border: 4px solid rgba(185, 28, 28, 0.14);
-      padding: 10px 28px;
-      border-radius: 12px;
+      color: rgba(185, 28, 28, 0.14);
+      border: 4px solid rgba(185, 28, 28, 0.16);
+      padding: 8px 28px;
+      border-radius: 10px;
       white-space: nowrap;
       pointer-events: none;
       z-index: 30;
-      user-select: none;
     }
-    .header {
+    .content-layer {
+      position: relative;
+      z-index: 10;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      padding-bottom: 10px;
+      flex-direction: column;
+      height: 100%;
+      justify-content: space-between;
     }
-    .logo-wrap {
-      width: 88px;
-      height: 88px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .logo-wrap img {
-      width: 88px;
-      height: 88px;
-      object-fit: contain;
-    }
-    .header-divider {
-      width: 2px;
-      height: 82px;
-      background-color: #0b5d1e;
-      flex-shrink: 0;
-    }
-    .org-titles {
+    .org-header {
       text-align: center;
     }
-    .org-hindi {
-      font-family: "Kohinoor Devanagari", "Devanagari Sangam MN", "ITF Devanagari", "Arial Unicode MS", sans-serif;
-      font-size: 32px;
+    .org-name {
+      font-size: 23px;
       font-weight: 700;
-      color: #094f19;
-      line-height: 1.25;
+      color: #0b3b1e;
+      letter-spacing: 0.6px;
+      line-height: 1.15;
     }
-    .org-english {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 27px;
+    .project-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 3px;
+    }
+    .project-line {
+      width: 90px;
+      height: 1px;
+      background: #4b5563;
+    }
+    .project-name {
+      font-size: 13.5px;
       font-weight: 700;
-      color: #094f19;
-      line-height: 1.18;
-      margin-top: 2px;
+      letter-spacing: 2.2px;
+      color: #1f2937;
     }
     .org-sub {
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
       color: #1f2937;
-      margin-top: 4px;
-      letter-spacing: 0.2px;
+      margin-top: 3px;
     }
-    .info-strip {
-      background-color: #e4f1dc;
-      border-radius: 8px;
-      padding: 7px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+    .reg-strip {
+      font-family: "Helvetica Neue", Arial, sans-serif;
       font-size: 10.5px;
       color: #1f2937;
-      flex-wrap: wrap;
-    }
-    .info-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .info-sep {
-      color: #5b8c51;
-      font-weight: 700;
-    }
-    .banner-section {
-      text-align: center;
-      margin-top: 14px;
-    }
-    .main-banner {
-      display: inline-block;
-      background-color: #084c17;
-      color: #ffffff;
-      font-size: 24px;
-      font-weight: 700;
-      padding: 8px 68px;
-      border-radius: 12px;
-      letter-spacing: 0.5px;
-    }
-    .sub-banner-wrap {
-      margin-top: 8px;
-    }
-    .sub-banner {
-      display: inline-block;
-      background-color: #f4faf0;
-      border: 1.2px solid #7fb073;
-      color: #111827;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 4px 20px;
-      border-radius: 8px;
-    }
-    .meta-row {
+      margin-top: 4px;
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      gap: 12px;
-      margin-top: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .meta-pill {
-      background-color: #e4f1dc;
-      border-radius: 8px;
-      padding: 6px 14px;
-      font-size: 12px;
-      color: #111827;
+    .reg-sep {
+      color: #6b7280;
     }
-    .meta-pill strong {
-      font-weight: 700;
-    }
-    .presented-section {
+    .banner-wrap {
       text-align: center;
-      margin-top: 18px;
+      margin-top: 6px;
     }
-    .presented-label-row {
+    .banner-pill {
+      display: inline-block;
+      min-width: 72%;
+      padding: 6px 32px;
+      background: linear-gradient(90deg, rgba(226,239,219,0.2) 0%, #dbead3 18%, #dbead3 82%, rgba(226,239,219,0.2) 100%);
+      border-top: 1px solid #b5d2a8;
+      border-bottom: 1px solid #b5d2a8;
+      font-size: 20px;
+      font-weight: 700;
+      color: #0b3b1e;
+      letter-spacing: 0.8px;
+    }
+    .banner-sub-row {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 14px;
+      margin-top: 4px;
     }
-    .fade-line-left {
+    .banner-sub-line {
+      width: 120px;
       height: 1px;
-      width: 90px;
-      background: linear-gradient(90deg, rgba(11,93,30,0) 0%, #6ba368 100%);
+      background: #9ca3af;
     }
-    .fade-line-right {
-      height: 1px;
-      width: 90px;
-      background: linear-gradient(90deg, #6ba368 0%, rgba(11,93,30,0) 100%);
-    }
-    .presented-label {
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: 15px;
+    .banner-sub {
+      font-size: 12px;
+      font-weight: 700;
       color: #1f2937;
     }
-    .donor-name-box {
-      margin: 12px auto 10px;
-      padding: 8px 28px;
-      max-width: 92%;
-      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, #edf6e7 16%, #edf6e7 84%, rgba(255,255,255,0) 100%);
-      border-radius: 10px;
+    .certify-block {
+      text-align: center;
+      margin-top: 4px;
+    }
+    .certify-italic {
+      font-style: italic;
+      font-size: 13.5px;
+      color: #1f2937;
+    }
+    .donor-name-wrap {
+      display: inline-block;
+      min-width: 48%;
+      max-width: 86%;
+      border-bottom: 1.5px solid #4b5563;
+      padding: 2px 24px 3px;
+      margin: 2px auto 4px;
     }
     .donor-name {
-      font-size: ${donorFontSize};
+      font-size: ${nameFontSize};
       font-weight: 700;
-      color: #084c17;
-      line-height: 1.25;
+      font-style: italic;
+      color: #0b3b1e;
+      line-height: 1.15;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .appreciation-text {
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #1f2937;
-      max-width: 88%;
-      margin: 0 auto;
-    }
-    .amount-card {
-      margin: 16px auto 0;
-      width: 340px;
-      max-width: 92%;
-      background-color: #e8f4e1;
-      border: 1.2px solid #96bf8a;
-      border-radius: 16px;
-      padding: 12px 24px 14px;
-      text-align: center;
-    }
-    .amount-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #084c17;
-    }
-    .amount-figure {
-      font-size: 36px;
+    .amount-pill {
+      display: inline-block;
+      background: #e2efdb;
+      border-radius: 8px;
+      padding: 4px 28px;
+      margin: 5px auto 3px;
+      font-family: "Kohinoor Devanagari", "Arial Unicode MS", "Helvetica Neue", Arial, sans-serif;
+      font-size: 26px;
       font-weight: 800;
-      color: #084c17;
-      margin: 2px 0 4px;
-      line-height: 1.15;
+      color: #0b3b1e;
+      letter-spacing: 0.5px;
     }
     .amount-words {
-      font-size: 13.5px;
-      font-weight: 500;
+      font-style: italic;
+      font-size: 13px;
+      font-weight: 600;
       color: #111827;
+      margin-bottom: 3px;
+    }
+    .purpose-note {
+      font-style: italic;
+      font-size: 12.5px;
+      color: #1f2937;
+      max-width: 78%;
+      margin: 0 auto;
       line-height: 1.35;
     }
-    .details-table {
-      width: 100%;
-      margin-top: 18px;
-      border-collapse: separate;
-      border-spacing: 0;
-      border: 1.2px solid #5c9658;
-      border-radius: 12px;
-      background-color: #f4faf0;
-      overflow: hidden;
-      table-layout: fixed;
+    .boxes-grid {
+      display: flex;
+      gap: 18px;
+      margin-top: 8px;
+      align-items: stretch;
     }
-    .details-table td {
-      padding: 10px 12px;
-      font-size: 12.5px;
+    .info-box {
+      flex: 1;
+      border: 1px solid #96bf8a;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .info-box-header {
+      background: #e2efdb;
+      border-bottom: 1px solid #96bf8a;
+      text-align: center;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0b3b1e;
+    }
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+    }
+    .info-table tr:not(:last-child) td {
+      border-bottom: 1px solid #eef3ea;
+    }
+    .info-table td {
+      padding: 4.5px 10px;
       vertical-align: middle;
-      border-bottom: 1px solid #9ec494;
+    }
+    .info-table td.lbl {
+      width: 39%;
+      font-weight: 700;
+      color: #111827;
+    }
+    .info-table td.col {
+      width: 4%;
+      text-align: center;
+      font-weight: 700;
+      padding: 4px 0;
+    }
+    .info-table td.val {
+      width: 57%;
+      color: #1f2937;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .details-table tr:last-child td {
-      border-bottom: none;
-    }
-    .details-table td.label-cell {
-      width: 21%;
-      font-weight: 700;
-      color: #111827;
-    }
-    .details-table td.colon-cell {
-      width: 3%;
-      text-align: center;
-      font-weight: 700;
-      padding-left: 0;
-      padding-right: 0;
-    }
-    .details-table td.value-cell {
-      width: 26%;
-      color: #1f2937;
-    }
-    .details-table td.right-border {
-      border-right: 1px solid #9ec494;
-    }
-    .closing-text {
-      text-align: center;
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #1f2937;
-      margin-top: 14px;
-      padding: 0 20px;
-    }
-    .org-note-group {
-      width: 100%;
-      margin: 10px auto;
-      text-align: center;
-    }
-    .org-note-divider {
+    .footer-row {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .org-note-line-left {
-      height: 1px;
-      width: 90px;
-      background: linear-gradient(90deg, rgba(134, 184, 122, 0) 0%, #86b87a 100%);
-    }
-    .org-note-line-right {
-      height: 1px;
-      width: 90px;
-      background: linear-gradient(90deg, #86b87a 0%, rgba(134, 184, 122, 0) 100%);
-    }
-    .org-note-diamond {
-      width: 7px;
-      height: 7px;
-      background-color: #15803d;
-      transform: rotate(45deg);
-      flex-shrink: 0;
-    }
-    .org-note-box {
-      width: 75%;
-      margin: 0 auto;
-      background-color: #e8f4e1;
-      border: 1px solid #96bf8a;
-      border-radius: 12px;
-      padding: 10px 18px;
-    }
-    .org-note-text {
-      font-family: "Kohinoor Devanagari", "Devanagari Sangam MN", "ITF Devanagari", "Arial Unicode MS", sans-serif;
-      font-size: 14.5px;
-      font-weight: 600;
-      color: #084c17;
-      line-height: 1.45;
-      letter-spacing: normal;
-      text-align: center;
-    }
-    .footer {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 12px 36px 4px;
-      margin-top: 10px;
+      align-items: flex-end;
+      margin-top: 6px;
+      padding: 0 6px;
+    }
+    .qr-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .qr-img {
+      width: 66px;
+      height: 66px;
+      border: 1px solid #d1d5db;
+      padding: 2px;
+      background: #ffffff;
+    }
+    .qr-divider {
+      width: 1px;
+      height: 50px;
+      background: #6b7280;
+    }
+    .qr-caption {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      color: #1f2937;
+      line-height: 1.35;
     }
     .sign-block {
-      width: 200px;
+      width: 240px;
       text-align: center;
     }
     .sign-img-wrap {
-      height: 52px;
+      height: 44px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     .sign-img-wrap img {
-      max-height: 50px;
-      max-width: 160px;
+      max-height: 42px;
+      max-width: 190px;
       object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: contrast(1.45) brightness(1.12);
     }
     .sign-line {
-      border-top: 1.5px solid #4c8c4a;
-      padding-top: 5px;
+      border-top: 1px solid #374151;
+      padding-top: 3px;
     }
     .sign-title {
-      font-size: 13px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 11.5px;
       font-weight: 700;
-      color: #084c17;
+      color: #111827;
     }
     .sign-org {
-      font-size: 12px;
-      color: #111827;
-      margin-top: 2px;
-    }
-    .footer-divider {
-      width: 1.5px;
-      height: 76px;
-      background-color: #79ab75;
-    }
-    .seal-block {
-      width: 200px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .seal-placeholder {
-      width: 104px;
-      height: 104px;
-      border-radius: 50%;
-      border: 2px dashed #1e3a8a;
-      background: rgba(239, 246, 255, 0.55);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: #1e3a8a;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.3;
-      padding: 8px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 10.5px;
+      color: #374151;
     }
   </style>
 </head>
 <body>
-  <div class="page-frame">
-    ${isTestPreview ? `<div class="watermark">TEST – NOT VALID</div>` : ""}
+  <div class="cert-outer">
+    <div class="cert-inner">
+      <div class="ashoka-watermark">${buildAshokaWatermarkSvg()}</div>
+      ${isTestPreview ? `<div class="test-watermark">TEST – NOT VALID</div>` : ""}
 
-    <div>
-      <div class="header">
-        <div class="logo-wrap">
-          ${logoDataUri ? `<img src="${logoDataUri}" alt="Jan Arogya Pariyojana Logo" />` : ""}
-        </div>
-        <div class="header-divider"></div>
-        <div class="org-titles">
-          <div class="org-hindi">जन आरोग्य परियोजना</div>
-          <div class="org-english">Jan Arogya Pariyojana</div>
-          <div class="org-sub">— A Project of Healthcare Research &amp; Development Board -</div>
-        </div>
-      </div>
+      <div class="content-layer">
+        <div>
+          <div class="org-header">
+            <div class="org-name">${escapeHtml(orgConfig.organizationName)}</div>
+            <div class="project-row">
+              <span class="project-line"></span>
+              <span class="project-name">(${escapeHtml(orgConfig.projectName)})</span>
+              <span class="project-line"></span>
+            </div>
+            <div class="org-sub">${escapeHtml(orgConfig.orgSubtitle)}</div>
+            <div class="reg-strip">
+              <span><strong>Reg. Type :</strong> ${escapeHtml(orgConfig.regType)}</span>
+              <span class="reg-sep">|</span>
+              <span><strong>PAN :</strong> ${escapeHtml(orgConfig.panNumber)}</span>
+              <span class="reg-sep">|</span>
+              <span><strong>80G Reg. No. :</strong> ${escapeHtml(orgConfig.eightyGNumber)}</span>
+              <span class="reg-sep">|</span>
+              <span><strong>12A Reg. No. :</strong> ${escapeHtml(orgConfig.twelveANumber)}</span>
+            </div>
+          </div>
 
-      <div class="info-strip">
-        <span class="info-item">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="#094f19" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/></svg>
-          Reg. Off.: 1, Red Cross Road, New Delhi – 110001, India
-        </span>
-        <span class="info-sep">|</span>
-        <span class="info-item">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#094f19" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          www.janarogyapariyojana.com
-        </span>
-        <span class="info-sep">|</span>
-        <span class="info-item">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#094f19" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
-          support@janarogyapariyojana.com
-        </span>
-      </div>
+          <div class="banner-wrap">
+            <div class="banner-pill">${escapeHtml(bannerTitle)}</div>
+            <div class="banner-sub-row">
+              <span class="banner-sub-line"></span>
+              <span class="banner-sub">${escapeHtml(bannerSubtitle)}</span>
+              <span class="banner-sub-line"></span>
+            </div>
+          </div>
 
-      <div class="banner-section">
-        <div class="main-banner">Donation Certificate</div>
-        <div class="sub-banner-wrap">
-          <div class="sub-banner">Certificate of Appreciation &amp; Donation Receipt</div>
-        </div>
-      </div>
-
-      <div class="meta-row">
-        <div class="meta-pill"><strong>Certificate No. :</strong> ${escapeHtml(certificateNo)}</div>
-        <div class="meta-pill"><strong>Date of Issue :</strong> ${escapeHtml(issueDate)}</div>
-      </div>
-
-      <div class="presented-section">
-        <div class="presented-label-row">
-          <span class="fade-line-left"></span>
-          <span class="presented-label">This certificate is proudly presented to</span>
-          <span class="fade-line-right"></span>
-        </div>
-
-        <div class="donor-name-box">
-          <div class="donor-name">${escapeHtml(donorName)}</div>
+          <div class="certify-block">
+            <div class="certify-italic">This is to certify that</div>
+            <div>
+              <div class="donor-name-wrap">
+                <div class="donor-name">${escapeHtml(applicantName)}</div>
+              </div>
+            </div>
+            <div class="certify-italic">${escapeHtml(contributionVerb)}</div>
+            <div>
+              <div class="amount-pill">₹ ${escapeHtml(amountFormatted)}/-</div>
+            </div>
+            <div class="amount-words">(${escapeHtml(amountWords)})</div>
+            <div class="purpose-note">
+              to ${escapeHtml(orgConfig.organizationNameTitleCase)} in support of its social welfare, healthcare<br />
+              and community development initiatives.
+            </div>
+          </div>
         </div>
 
-        <p class="appreciation-text">
-          In recognition of your valuable contribution and generous donation towards<br />
-          the healthcare and community welfare initiatives of Jan Arogya Pariyojana.
-        </p>
-      </div>
+        <div class="boxes-grid">
+          <div class="info-box">
+            <div class="info-box-header">${escapeHtml(detailsBoxHeading)}</div>
+            <table class="info-table">
+              <tr>
+                <td class="lbl">Payment Date</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(paymentDate)}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Payment Mode</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(paymentMode)}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Transaction ID</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(transactionId)}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Certificate No.</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(certificateNo)}</td>
+              </tr>
+            </table>
+          </div>
 
-      <div class="amount-card">
-        <div class="amount-title">Donation Amount</div>
-        <div class="amount-figure">₹ ${escapeHtml(amountFormatted)}/-</div>
-        <div class="amount-words">(${escapeHtml(amountWords)})</div>
-      </div>
-
-      <table class="details-table">
-        <tr>
-          <td class="label-cell">Donation Date</td>
-          <td class="colon-cell">:</td>
-          <td class="value-cell right-border">${escapeHtml(donationDate)}</td>
-          <td class="label-cell">Payment Mode</td>
-          <td class="colon-cell">:</td>
-          <td class="value-cell">${escapeHtml(paymentMode)}</td>
-        </tr>
-        <tr>
-          <td class="label-cell">Transaction ID</td>
-          <td class="colon-cell">:</td>
-          <td class="value-cell right-border">${escapeHtml(transactionId)}</td>
-          <td class="label-cell">Purpose of Donation</td>
-          <td class="colon-cell">:</td>
-          <td class="value-cell">${escapeHtml(purposeTitle)}</td>
-        </tr>
-      </table>
-
-      <p class="closing-text">
-        We sincerely appreciate your contribution towards supporting our initiatives<br />
-        for accessible, affordable and quality healthcare for all.
-      </p>
-    </div>
-
-    <div class="org-note-group">
-      <div class="org-note-divider">
-        <span class="org-note-line-left"></span>
-        <span class="org-note-diamond"></span>
-        <span class="org-note-line-right"></span>
-      </div>
-      <div class="org-note-box">
-        <p class="org-note-text">संस्था केवल परियोजना की सह-समन्वयक मात्र है।</p>
-      </div>
-    </div>
-
-    <div class="footer">
-      <div class="sign-block">
-        <div class="sign-img-wrap">
-          ${signatureDataUri ? `<img src="${signatureDataUri}" alt="Authorized Signatory" />` : ""}
+          <div class="info-box">
+            <div class="info-box-header">Tax Deduction Information</div>
+            <table class="info-table">
+              <tr>
+                <td class="lbl">80G Approval No.</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(orgConfig.eightyGNumber)}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Approval Valid Till</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(orgConfig.eightyGValidTill)}</td>
+              </tr>
+              <tr>
+                <td class="lbl">12A Registration No.</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(orgConfig.twelveANumber)}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Eligible Deduction</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(eligibleDeductionText)}</td>
+              </tr>
+            </table>
+          </div>
         </div>
-        <div class="sign-line">
-          <div class="sign-title">Authorized Signatory</div>
-          <div class="sign-org">Jan Arogya Pariyojana</div>
-        </div>
-      </div>
 
-      <div class="footer-divider"></div>
+        <div class="footer-row">
+          <div class="qr-block">
+            <img class="qr-img" src="${qrDataUri}" alt="Verify Certificate QR" />
+            <div class="qr-divider"></div>
+            <div class="qr-caption">
+              Scan to Verify<br />this Certificate
+            </div>
+          </div>
 
-      <div class="seal-block">
-        <div class="seal-placeholder">
-          <span>OFFICIAL SEAL</span>
-          <span>(PLACEHOLDER)</span>
+          <div class="sign-block">
+            <div class="sign-img-wrap">
+              ${signatureDataUri ? `<img src="${signatureDataUri}" alt="Authorized Signatory" />` : ""}
+            </div>
+            <div class="sign-line">
+              <div class="sign-title">${escapeHtml(orgConfig.signatoryTitle)}</div>
+              <div class="sign-org">${escapeHtml(orgConfig.organizationNameTitleCase)}</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -742,15 +721,15 @@ export function buildDonationCertificateHtml(donation, options = {}) {
 }
 
 /**
- * Renders the donation certificate HTML to a single-page PDF buffer via Puppeteer.
+ * Renders the certificate HTML to a single-page landscape A4 PDF buffer via Puppeteer.
  * JavaScript execution and external network requests are strictly disabled.
  */
-export async function generateDonationCertificatePdf(donation, options = {}) {
-  const html = buildDonationCertificateHtml(donation, options);
+export async function generateDonationCertificatePdf(certData, options = {}) {
+  const html = buildDonationCertificateHtml(certData, options);
 
   const browser = await puppeteer.launch({
     headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
   });
 
   try {
@@ -770,6 +749,7 @@ export async function generateDonationCertificatePdf(donation, options = {}) {
 
     const pdfBuffer = await page.pdf({
       format: "A4",
+      landscape: true,
       printBackground: true,
       preferCSSPageSize: true,
       pageRanges: "1",

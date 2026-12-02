@@ -16,6 +16,8 @@ import {
   ChevronRight,
   Lock,
   Download,
+  ShieldCheck,
+  FileText,
 } from "lucide-react";
 import { donationsAPI } from "../../utils/api";
 
@@ -31,6 +33,7 @@ const STATUS_BADGES = {
 export default function MyDonations() {
   const navigate = useNavigate();
   const [donations, setDonations] = useState([]);
+  const [applicationPayments, setApplicationPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [page, setPage] = useState(1);
@@ -45,6 +48,7 @@ export default function MyDonations() {
       const res = await donationsAPI.getMyDonations({ page: targetPage, limit: 10 });
       if (res?.success && res.data) {
         setDonations(res.data.donations || []);
+        setApplicationPayments(res.data.applicationPayments || []);
         if (res.data.pagination) setPagination(res.data.pagination);
       } else {
         setError(res?.message || res?.error || "Failed to load your donations.");
@@ -77,8 +81,8 @@ export default function MyDonations() {
     if (item.hasRefundOrException) {
       return { text: "Not eligible (Refunded)", isDisabled: true };
     }
-    if (item.testCertificatePreviewAvailable) {
-      return { text: "Download Certificate", isDisabled: false, isTestPreview: true };
+    if (item.canDownloadCertificate || item.testCertificatePreviewAvailable) {
+      return { text: "Download Certificate", isDisabled: false };
     }
     if (item.isTestMode) {
       return { text: "Test Mode (No Certificate)", isDisabled: true };
@@ -87,17 +91,20 @@ export default function MyDonations() {
       return { text: "Not eligible", isDisabled: true };
     }
     return {
-      text: "Certificate Coming Soon (Pending Official Seal)",
+      text: "Certificate Unavailable",
       isDisabled: true,
     };
   };
 
-  const handleDownloadCertificate = async (item) => {
+  const handleDownloadCertificate = async (item, sourceType = "NORMAL_DONATION") => {
     if (!item?.id || downloadingId) return;
     setDownloadingId(item.id);
     setDownloadError(null);
     try {
-      const { blob, filename } = await donationsAPI.downloadCertificate(item.id);
+      const { blob, filename } =
+        sourceType === "APPLICATION_FEE"
+          ? await donationsAPI.downloadApplicationCertificate(item.id)
+          : await donationsAPI.downloadCertificate(item.id);
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -167,7 +174,7 @@ export default function MyDonations() {
           )}
 
           {/* Empty State */}
-          {!loading && !error && donations.length === 0 && (
+          {!loading && !error && donations.length === 0 && applicationPayments.length === 0 && (
             <div className="bg-white rounded-2xl shadow-sm border border-[#E6EAF0] p-12 flex flex-col items-center justify-center text-center">
               <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#159447] mb-4">
                 <HeartHandshake className="w-8 h-8" />
@@ -381,6 +388,145 @@ export default function MyDonations() {
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Application Form Payments Section */}
+          {!loading && !error && applicationPayments.length > 0 && (
+            <div className="bg-white rounded-2xl shadow-sm border border-[#E6EAF0] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E6EAF0] bg-[#F7F9FC] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#1762B5]" />
+                  <h2 className="text-sm font-extrabold text-[#172033]">Application Payments</h2>
+                </div>
+              </div>
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#F7F9FC] border-b border-[#E6EAF0] text-[11px] font-extrabold uppercase tracking-wider text-gray-500">
+                      <th className="py-3 px-5">Application Ref ID</th>
+                      <th className="py-3 px-5">Amount</th>
+                      <th className="py-3 px-5">Payment Date</th>
+                      <th className="py-3 px-5">Method</th>
+                      <th className="py-3 px-5">Status</th>
+                      <th className="py-3 px-5 text-right">Certificate</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E6EAF0] text-sm">
+                    {applicationPayments.map((app) => {
+                      const badge = STATUS_BADGES[app.paymentStatus] || STATUS_BADGES.pending;
+                      const BadgeIcon = badge.Icon;
+                      return (
+                        <tr key={app.id} className="hover:bg-gray-50/70">
+                          <td className="py-3.5 px-5 font-mono text-xs font-bold text-[#172033]">
+                            <div>{app.applicationNumber || "—"}</div>
+                            {app.paymentId && (
+                              <div className="text-[11px] text-gray-400 font-normal mt-0.5">{app.paymentId}</div>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-5 font-extrabold text-[#172033]">
+                            ₹{Number(app.amount || 0).toLocaleString("en-IN")}
+                          </td>
+                          <td className="py-3.5 px-5 text-xs text-gray-600">
+                            {formatDate(app.paymentDate || app.createdAt)}
+                          </td>
+                          <td className="py-3.5 px-5 text-xs font-semibold text-gray-700 uppercase">
+                            {app.paymentMethod || "—"}
+                          </td>
+                          <td className="py-3.5 px-5">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${badge.cls}`}>
+                              <BadgeIcon className="w-3.5 h-3.5" />
+                              {badge.label}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-5 text-right">
+                            {app.canDownloadCertificate ? (
+                              <button
+                                type="button"
+                                disabled={downloadingId === app.id}
+                                onClick={() => handleDownloadCertificate(app, "APPLICATION_FEE")}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#159447] hover:bg-[#127a3b] disabled:opacity-60 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+                              >
+                                {downloadingId === app.id ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Download className="w-3.5 h-3.5" />
+                                )}
+                                <span>{downloadingId === app.id ? "Generating..." : "Download Certificate"}</span>
+                              </button>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-100 text-gray-500 text-xs font-semibold">
+                                <Lock className="w-3.5 h-3.5" />
+                                {app.paymentStatus === "paid" ? "Test Mode (No Certificate)" : "Not eligible"}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards for Application Payments */}
+              <div className="md:hidden divide-y divide-[#E6EAF0]">
+                {applicationPayments.map((app) => {
+                  const badge = STATUS_BADGES[app.paymentStatus] || STATUS_BADGES.pending;
+                  const BadgeIcon = badge.Icon;
+                  return (
+                    <div key={app.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-mono text-xs font-bold text-[#172033]">
+                          {app.applicationNumber || "—"}
+                        </div>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${badge.cls}`}>
+                          <BadgeIcon className="w-3 h-3" />
+                          {badge.label}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
+                        <span className="font-extrabold text-[#172033] text-sm">
+                          ₹{Number(app.amount || 0).toLocaleString("en-IN")}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                          {formatDate(app.paymentDate || app.createdAt)}
+                        </span>
+                        {app.paymentMethod && (
+                          <span className="inline-flex items-center gap-1 uppercase">
+                            <CreditCard className="w-3.5 h-3.5 text-gray-400" />
+                            {app.paymentMethod}
+                          </span>
+                        )}
+                      </div>
+                      {app.canDownloadCertificate ? (
+                        <button
+                          type="button"
+                          disabled={downloadingId === app.id}
+                          onClick={() => handleDownloadCertificate(app, "APPLICATION_FEE")}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#159447] hover:bg-[#127a3b] disabled:opacity-60 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+                        >
+                          {downloadingId === app.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Download className="w-3.5 h-3.5" />
+                          )}
+                          <span>{downloadingId === app.id ? "Generating..." : "Download Certificate"}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 bg-gray-100 text-gray-500 text-xs font-semibold cursor-not-allowed"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>{app.paymentStatus === "paid" ? "Test Mode (No Certificate)" : "Not eligible"}</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

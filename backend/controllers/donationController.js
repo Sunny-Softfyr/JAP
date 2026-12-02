@@ -8,6 +8,9 @@ import Donation from "../models/Donation.js";
 import DonationPayment from "../models/DonationPayment.js";
 import DonationAuditLog from "../models/DonationAuditLog.js";
 import User from "../models/User.js";
+import Application from "../models/Application.js";
+import ConsolidatedCertificate from "../models/ConsolidatedCertificate.js";
+import DonationCertificate from "../models/DonationCertificate.js";
 import { verifyToken, extractToken } from "../utils/jwt.js";
 import {
   getRazorpayCredentials,
@@ -19,6 +22,13 @@ import {
   isCertificateTestPreviewEnabled,
   generateDonationCertificatePdf,
 } from "../utils/donationCertificatePdf.js";
+import { getCertificateOrgConfig } from "../utils/certificateConfig.js";
+import {
+  issueOrGetDonationCertificate,
+  issueOrGetApplicationCertificate,
+  generateGuestCertificateToken,
+  verifyGuestCertificateToken,
+} from "../utils/consolidatedCertificateService.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -585,6 +595,12 @@ async function reconcilePaidDonation({
     );
   }
 
+  if (updatedDonation?._id) {
+    issueOrGetDonationCertificate(updatedDonation._id).catch((err) => {
+      console.error("Donation certificate sync error:", err.message);
+    });
+  }
+
   return updatedDonation;
 }
 
@@ -839,6 +855,11 @@ export async function verifyDonationPayment(req, res) {
         },
       });
 
+      const certDownloadToken = generateGuestCertificateToken(
+        updated._id,
+        updated.razorpayPaymentId || paymentId
+      );
+
       return res.json({
         success: true,
         status: "paid",
@@ -853,6 +874,7 @@ export async function verifyDonationPayment(req, res) {
           purposeTitleHi: updated.purposeSnapshot?.titleHi || "",
           paymentStatus: updated.paymentStatus,
           donationStatus: updated.donationStatus,
+          certificateDownloadToken: certDownloadToken,
           razorpayOrderId: updated.razorpayOrderId,
           razorpayPaymentId: updated.razorpayPaymentId,
           verifiedAt: updated.verifiedAt,
@@ -1072,6 +1094,10 @@ export async function getPublicDonationStatus(req, res) {
 
     // Strictly return non-PII summary. Donor first/display name only returned if caller presents matching orderId.
     const orderMatches = orderId && donation.razorpayOrderId && String(orderId) === donation.razorpayOrderId;
+    const certDownloadToken =
+      orderMatches && donation.paymentStatus === "paid" && donation.razorpayPaymentId
+        ? generateGuestCertificateToken(donation._id, donation.razorpayPaymentId)
+        : null;
 
     return res.json({
       success: true,
@@ -1079,6 +1105,7 @@ export async function getPublicDonationStatus(req, res) {
         donationId: donation._id,
         donationReference: donation.donationReference,
         ...(orderMatches ? { donorName: donation.donorName } : {}),
+        ...(certDownloadToken ? { certificateDownloadToken: certDownloadToken } : {}),
         purposeTitle: donation.purposeSnapshot?.title || "",
         purposeTitleHi: donation.purposeSnapshot?.titleHi || "",
         amount: donation.amount,
@@ -1341,6 +1368,9 @@ export async function getAdminDonationOverview(req, res) {
       failedCount,
       allPurposes,
       recentDonations,
+      appPaidSummary,
+      appPendingCount,
+      appFailedCount,
     ] = await Promise.all([
       Donation.aggregate([
         { $match: { paymentStatus: "paid" } },
@@ -1369,15 +1399,33 @@ export async function getAdminDonationOverview(req, res) {
         .sort({ createdAt: -1 })
         .limit(8)
         .lean(),
+      Application.aggregate([
+        { $match: { paymentStatus: "paid", amount: { $gt: 0 } } },
+        {
+          $group: {
+            _id: null,
+            totalAmount: { $sum: "$amount" },
+            successfulCount: { $sum: 1 },
+          },
+        },
+      ]),
+      Application.countDocuments({ paymentStatus: "pending" }),
+      Application.countDocuments({ paymentStatus: "failed" }),
     ]);
 
     const activePurposesCount = allPurposes.filter((p) => isPurposeCurrentlyActive(p, now)).length;
     const paid = paidSummary[0] || { totalAmount: 0, successfulCount: 0, uniqueEmails: [] };
+    const appPaid = appPaidSummary[0] || { totalAmount: 0, successfulCount: 0 };
+
+    const totalNormalDonationAmount = paid.totalAmount || 0;
+    const totalApplicationPaymentAmount = appPaid.totalAmount || 0;
+    const combinedAcknowledgedAmount = totalNormalDonationAmount + totalApplicationPaymentAmount;
+    const totalSuccessfulPayments = (paid.successfulCount || 0) + (appPaid.successfulCount || 0);
 
     return res.json({
       success: true,
       data: {
-        totalVerifiedAmount: paid.totalAmount || 0,
+        totalVerifiedAmount: totalNormalDonationAmount,
         totalUniqueDonors: paid.uniqueEmails ? paid.uniqueEmails.length : 0,
         totalSuccessfulDonations: paid.successfulCount || 0,
         pendingPayments: pendingCount,
@@ -1388,6 +1436,14 @@ export async function getAdminDonationOverview(req, res) {
         yearlyCollection: yearlySummary[0]?.totalAmount || 0,
         yearlyCount: yearlySummary[0]?.count || 0,
         recentDonations,
+        // Consolidated internal accounting breakdown
+        totalNormalDonationAmount,
+        totalApplicationPaymentAmount,
+        combinedAcknowledgedAmount,
+        totalSuccessfulPayments,
+        applicationSuccessfulCount: appPaid.successfulCount || 0,
+        applicationPendingCount: appPendingCount || 0,
+        applicationFailedCount: appFailedCount || 0,
       },
     });
   } catch (error) {
@@ -1883,58 +1939,209 @@ export async function archiveOrDeleteAdminPurpose(req, res) {
 
 /**
  * GET /api/donations/admin/list
- * Paginated, searchable, filtered donor & donation management list.
+ * Paginated, searchable, filtered unified payment management list
+ * (NORMAL_DONATION + APPLICATION_FEE) with consolidated certificate status.
  */
 export async function getAdminDonationsList(req, res) {
   try {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 15));
-    const { search, purposeId, paymentStatus, startDate, endDate } = req.query;
+    const {
+      search,
+      purposeId,
+      paymentStatus,
+      sourceType = "all",
+      startDate,
+      endDate,
+    } = req.query;
 
-    const query = {};
-    if (paymentStatus && paymentStatus !== "all") {
-      query.paymentStatus = String(paymentStatus).toLowerCase();
+    const normalizedSource = String(sourceType || "all").toUpperCase();
+    const includeDonations =
+      normalizedSource === "ALL" || normalizedSource === "NORMAL_DONATION";
+    const includeApplications =
+      (normalizedSource === "ALL" || normalizedSource === "APPLICATION_FEE") &&
+      (!purposeId || purposeId === "all");
+
+    const dateRange = {};
+    if (startDate) {
+      const s = new Date(startDate);
+      if (!isNaN(s.getTime())) dateRange.$gte = getStartOfDay(s);
     }
-    if (purposeId && purposeId !== "all" && mongoose.Types.ObjectId.isValid(purposeId)) {
-      query.purposeId = purposeId;
-    }
-    if (startDate || endDate) {
-      query.createdAt = {};
-      if (startDate) {
-        const s = new Date(startDate);
-        if (!isNaN(s.getTime())) query.createdAt.$gte = getStartOfDay(s);
-      }
-      if (endDate) {
-        const e = new Date(endDate);
-        if (!isNaN(e.getTime())) query.createdAt.$lte = getEndOfDay(e);
-      }
-      if (Object.keys(query.createdAt).length === 0) delete query.createdAt;
-    }
-    if (search && String(search).trim()) {
-      const rx = new RegExp(escapeRegex(String(search).trim()), "i");
-      query.$or = [
-        { donationReference: rx },
-        { donorName: rx },
-        { donorEmail: rx },
-        { donorPhone: rx },
-        { razorpayOrderId: rx },
-        { razorpayPaymentId: rx },
-      ];
+    if (endDate) {
+      const e = new Date(endDate);
+      if (!isNaN(e.getTime())) dateRange.$lte = getEndOfDay(e);
     }
 
+    const searchClean = search && String(search).trim() ? String(search).trim() : "";
+    const rx = searchClean ? new RegExp(escapeRegex(searchClean), "i") : null;
+
+    let donationRows = [];
+    let applicationRows = [];
+
+    if (includeDonations) {
+      const dQuery = {};
+      if (paymentStatus && paymentStatus !== "all") {
+        dQuery.paymentStatus = String(paymentStatus).toLowerCase();
+      }
+      if (purposeId && purposeId !== "all" && mongoose.Types.ObjectId.isValid(purposeId)) {
+        dQuery.purposeId = purposeId;
+      }
+      if (Object.keys(dateRange).length > 0) dQuery.createdAt = dateRange;
+      if (rx) {
+        dQuery.$or = [
+          { donationReference: rx },
+          { donorName: rx },
+          { donorEmail: rx },
+          { donorPhone: rx },
+          { razorpayOrderId: rx },
+          { razorpayPaymentId: rx },
+        ];
+      }
+
+      const donations = await Donation.find(dQuery)
+        .sort({ createdAt: -1 })
+        .limit(500)
+        .lean();
+
+      donationRows = donations.map((d) => ({
+        ...d,
+        sourceType: "NORMAL_DONATION",
+        applicantName: d.donorName,
+        applicantUserId: d.donorUserId ? d.donorUserId.toString() : null,
+        applicationId: null,
+        applicationNumber: null,
+        paymentDate: d.verifiedAt || d.createdAt,
+        transactionId: d.razorpayPaymentId || d.razorpayOrderId || d.donationReference,
+      }));
+    }
+
+    if (includeApplications) {
+      const aQuery = { amount: { $gt: 0 } };
+      if (paymentStatus && paymentStatus !== "all") {
+        const ps = String(paymentStatus).toLowerCase();
+        if (["pending", "paid", "failed", "refunded"].includes(ps)) {
+          aQuery.paymentStatus = ps;
+        } else if (ps === "created") {
+          aQuery.paymentStatus = "pending";
+        } else {
+          aQuery.paymentStatus = "__no_match__";
+        }
+      }
+      if (Object.keys(dateRange).length > 0) aQuery.createdAt = dateRange;
+      if (rx) {
+        aQuery.$or = [
+          { applicationNumber: rx },
+          { candidateName: rx },
+          { email: rx },
+          { mobile: rx },
+          { orderId: rx },
+          { paymentId: rx },
+        ];
+      }
+
+      const apps = await Application.find(aQuery)
+        .populate("jobPostingId", "postTitle post")
+        .sort({ createdAt: -1 })
+        .limit(500)
+        .lean();
+
+      applicationRows = apps.map((app) => ({
+        _id: app._id,
+        sourceType: "APPLICATION_FEE",
+        donationReference: app.applicationNumber || `APP-${app._id.toString().slice(-6).toUpperCase()}`,
+        donorName: app.candidateName,
+        donorEmail: app.email || "",
+        donorPhone: app.mobile || "",
+        applicantName: app.candidateName,
+        applicantUserId: app.createdBy ? app.createdBy.toString() : null,
+        applicationId: app._id.toString(),
+        applicationNumber: app.applicationNumber || "",
+        purposeSnapshot: {
+          title:
+            app.jobPostingId?.postTitle?.en ||
+            app.jobPostingId?.post?.en ||
+            app.post ||
+            "Application Form Fee",
+        },
+        amount: Number(app.amount || 0),
+        currency: "INR",
+        paymentStatus: app.paymentStatus || "pending",
+        donationStatus:
+          app.paymentStatus === "paid"
+            ? "completed"
+            : app.paymentStatus === "failed"
+            ? "failed"
+            : "pending",
+        razorpayOrderId: app.orderId || "",
+        razorpayPaymentId: app.paymentId || "",
+        paymentMethod: app.paymentMethod || "",
+        paymentDate: app.paymentStatus === "paid" ? app.updatedAt || app.createdAt : app.createdAt,
+        createdAt: app.createdAt,
+        transactionId: app.paymentId || app.orderId || app.applicationNumber || "",
+        isTestMode: null,
+      }));
+    }
+
+    const merged = [...donationRows, ...applicationRows].sort(
+      (a, b) => new Date(b.paymentDate || b.createdAt) - new Date(a.paymentDate || a.createdAt)
+    );
+
+    const totalCount = merged.length;
+    const totalPages = Math.max(1, Math.ceil(totalCount / limit));
     const skip = (page - 1) * limit;
-    const [totalCount, donations] = await Promise.all([
-      Donation.countDocuments(query),
-      Donation.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
-    ]);
+    const pageRows = merged.slice(skip, skip + limit);
+
+    // Attach individual certificate status per record (Normal Donation or Application Fee)
+    const donPageIds = pageRows
+      .filter((r) => r.sourceType === "NORMAL_DONATION")
+      .map((r) => r._id);
+    const appPageIds = pageRows
+      .filter((r) => r.sourceType === "APPLICATION_FEE")
+      .map((r) => r._id);
+
+    const certs =
+      donPageIds.length > 0 || appPageIds.length > 0
+        ? await DonationCertificate.find({
+            status: "active",
+            $or: [
+              ...(donPageIds.length > 0 ? [{ donationId: { $in: donPageIds } }] : []),
+              ...(appPageIds.length > 0 ? [{ applicationId: { $in: appPageIds } }] : []),
+            ],
+          }).lean()
+        : [];
+
+    const certByDonationId = new Map();
+    const certByApplicationId = new Map();
+    for (const c of certs) {
+      if (c.donationId) certByDonationId.set(c.donationId.toString(), c);
+      if (c.applicationId) certByApplicationId.set(c.applicationId.toString(), c);
+    }
+
+    const enrichedRows = pageRows.map((row) => {
+      const cert =
+        row.sourceType === "APPLICATION_FEE"
+          ? certByApplicationId.get(row._id.toString())
+          : certByDonationId.get(row._id.toString());
+      const isPaid = row.paymentStatus === "paid";
+      return {
+        ...row,
+        certificateNumber: cert?.certificateNumber || null,
+        certificateStatus: cert
+          ? "issued"
+          : isPaid
+          ? "eligible_pending_sync"
+          : "not_eligible",
+        canDownloadCertificate: Boolean(cert || isPaid),
+      };
+    });
 
     return res.json({
       success: true,
       data: {
-        donations,
+        donations: enrichedRows,
         pagination: {
           totalCount,
-          totalPages: Math.max(1, Math.ceil(totalCount / limit)),
+          totalPages,
           currentPage: page,
           limit,
         },
@@ -2413,18 +2620,38 @@ export async function getMyDonations(req, res) {
     const totalCount = await Donation.countDocuments(query);
     const totalPages = Math.max(1, Math.ceil(totalCount / limit));
 
-    const donations = await Donation.find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean();
+    const [donations, applicationPayments] = await Promise.all([
+      Donation.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Application.find({ createdBy: req.user.id })
+        .select("applicationNumber candidateName amount paymentStatus paymentId orderId paymentMethod jobPostingId createdAt updatedAt")
+        .populate("jobPostingId", "postTitle post")
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
 
     const donationIds = donations.map((d) => d._id);
-    const payments = donationIds.length > 0
-      ? await DonationPayment.find({ donationId: { $in: donationIds } })
-          .sort({ createdAt: -1 })
-          .lean()
-      : [];
+    const applicationIds = applicationPayments.map((a) => a._id);
+
+    const [payments, individualCerts] = await Promise.all([
+      donationIds.length > 0
+        ? DonationPayment.find({ donationId: { $in: donationIds } })
+            .sort({ createdAt: -1 })
+            .lean()
+        : Promise.resolve([]),
+      donationIds.length > 0 || applicationIds.length > 0
+        ? DonationCertificate.find({
+            status: "active",
+            $or: [
+              ...(donationIds.length > 0 ? [{ donationId: { $in: donationIds } }] : []),
+              ...(applicationIds.length > 0 ? [{ applicationId: { $in: applicationIds } }] : []),
+            ],
+          }).lean()
+        : Promise.resolve([]),
+    ]);
 
     const paymentByDonationId = new Map();
     for (const p of payments) {
@@ -2435,14 +2662,33 @@ export async function getMyDonations(req, res) {
       }
     }
 
+    const certByDonationId = new Map();
+    const certByApplicationId = new Map();
+    for (const c of individualCerts) {
+      if (c.donationId) certByDonationId.set(c.donationId.toString(), c);
+      if (c.applicationId) certByApplicationId.set(c.applicationId.toString(), c);
+    }
+
+    const previewEnabled = isCertificateTestPreviewEnabled();
+
     const items = donations.map((d) => {
       const payment = paymentByDonationId.get(d._id.toString()) || null;
       const eligibility = evaluateDonationCertificateEligibility(d, payment);
       const testPreview = evaluateTestCertificatePreviewEligibility(d, payment);
+      const cert = certByDonationId.get(d._id.toString()) || null;
       const hasRefundOrException =
         d.paymentStatus === "refunded" ||
         d.donationStatus === "exception_refunded" ||
         (Array.isArray(d.exceptionRecords) && d.exceptionRecords.length > 0);
+      const isTestDonation = d.isTestMode !== false || d.keyMode !== "live";
+      const isPaidAndVerified =
+        d.paymentStatus === "paid" &&
+        d.donationStatus === "completed" &&
+        Boolean(d.verifiedAt) &&
+        !hasRefundOrException &&
+        Boolean(payment && payment.paymentStatus === "paid" && payment.verifiedBy !== "none");
+
+      const canDownload = isPaidAndVerified && (!isTestDonation || previewEnabled);
 
       return {
         id: d._id,
@@ -2457,14 +2703,56 @@ export async function getMyDonations(req, res) {
         razorpayPaymentId: d.razorpayPaymentId || "",
         verifiedAt: d.verifiedAt || null,
         createdAt: d.createdAt,
-        isTestMode: d.isTestMode !== false || d.keyMode !== "live",
+        isTestMode: isTestDonation,
         hasRefundOrException,
         certificateEligible: eligibility.eligible,
         testCertificatePreviewAvailable: testPreview.available,
-        certificateStatus: testPreview.available
-          ? "test_preview_available"
+        canDownloadCertificate: canDownload,
+        certificateNumber: cert?.certificateNumber || null,
+        verifyPath: cert?.certificateNumber
+          ? `/verify-certificate/${encodeURIComponent(cert.certificateNumber)}`
+          : null,
+        certificateStatus: canDownload
+          ? isTestDonation
+            ? "test_preview_available"
+            : "available"
           : "disabled_pending_approval",
         certificateReason: eligibility.reason,
+      };
+    });
+
+    const formattedApplications = applicationPayments.map((app) => {
+      const cert = certByApplicationId.get(app._id.toString()) || null;
+      const isPaidAndVerified =
+        app.paymentStatus === "paid" &&
+        Number(app.amount || 0) > 0 &&
+        Boolean(String(app.paymentId || "").trim());
+      const isTestApp = cert
+        ? Boolean(cert.isTestMode)
+        : String(app.paymentId || "").startsWith("pay_test_") || process.env.NODE_ENV !== "production";
+      const canDownload = isPaidAndVerified && (!isTestApp || previewEnabled);
+
+      return {
+        id: app._id,
+        applicationNumber: app.applicationNumber || "",
+        candidateName: app.candidateName || "",
+        postTitle:
+          app.jobPostingId?.postTitle?.en ||
+          app.jobPostingId?.post?.en ||
+          "Application Form Fee",
+        amount: Number(app.amount || 0),
+        paymentStatus: app.paymentStatus || "pending",
+        paymentMethod: app.paymentMethod || "",
+        paymentId: app.paymentId || "",
+        orderId: app.orderId || "",
+        paymentDate: app.paymentStatus === "paid" ? app.updatedAt || app.createdAt : app.createdAt,
+        createdAt: app.createdAt,
+        isTestMode: isTestApp,
+        canDownloadCertificate: canDownload,
+        certificateNumber: cert?.certificateNumber || null,
+        verifyPath: cert?.certificateNumber
+          ? `/verify-certificate/${encodeURIComponent(cert.certificateNumber)}`
+          : null,
       };
     });
 
@@ -2472,6 +2760,7 @@ export async function getMyDonations(req, res) {
       success: true,
       data: {
         donations: items,
+        applicationPayments: formattedApplications,
         pagination: {
           totalCount,
           totalPages,
@@ -2490,9 +2779,24 @@ export async function getMyDonations(req, res) {
   }
 }
 
+function buildPdfPayloadFromCertificate(cert) {
+  return {
+    applicantName: cert.recipientName,
+    donorName: cert.recipientName,
+    acknowledgedAmount: cert.amount,
+    amount: cert.amount,
+    latestPaymentDate: cert.paymentDate,
+    latestPaymentMode: cert.paymentMethod,
+    latestTransactionId: cert.transactionId,
+    certificateNumber: cert.certificateNumber,
+    applicationFeeTotal: cert.sourceType === "APPLICATION_FEE" ? cert.amount : 0,
+    isTestMode: cert.isTestMode,
+  };
+}
+
 /**
  * GET /api/donations/my-donations/:id/certificate
- * Applicant-only certificate download endpoint (currently disabled pending official seal & approval).
+ * Applicant-only individual certificate download for a specific NORMAL_DONATION.
  */
 export async function downloadDonationCertificate(req, res) {
   try {
@@ -2507,31 +2811,8 @@ export async function downloadDonationCertificate(req, res) {
       return res.status(404).json({ success: false, error: "Donation not found" });
     }
 
-    if (!isCertificateTestPreviewEnabled()) {
-      return res.status(503).json({
-        success: false,
-        error: "Certificate download disabled",
-        message: "Donation certificate download is currently disabled pending official seal and organization approval.",
-      });
-    }
-
-    const isTestDonation = donation.isTestMode === true || donation.keyMode === "test";
-    if (!isTestDonation) {
-      return res.status(503).json({
-        success: false,
-        error: "Certificate download disabled",
-        message: "Live donation certificate download is currently disabled pending official seal and organization approval.",
-      });
-    }
-
-    const payments = await DonationPayment.find({ donationId: donation._id })
-      .sort({ createdAt: -1 })
-      .lean();
-    const paymentRecord =
-      payments.find((p) => p.paymentStatus === "paid") || payments[0] || null;
-
-    const previewCheck = evaluateTestCertificatePreviewEligibility(donation, paymentRecord);
-    if (!previewCheck.available) {
+    const cert = await issueOrGetDonationCertificate(donation._id);
+    if (!cert) {
       return res.status(400).json({
         success: false,
         error: "Certificate unavailable",
@@ -2539,20 +2820,25 @@ export async function downloadDonationCertificate(req, res) {
       });
     }
 
+    if (cert.isTestMode && !isCertificateTestPreviewEnabled()) {
+      return res.status(503).json({
+        success: false,
+        error: "Certificate download disabled",
+        message: "Test-mode certificate preview is disabled.",
+      });
+    }
+
     const pdfBuffer = await generateDonationCertificatePdf(
-      {
-        ...donation,
-        paymentMethod: paymentRecord?.paymentMethod || donation.paymentMethod || "Online Payment",
-      },
-      { isTestPreview: true }
+      buildPdfPayloadFromCertificate(cert),
+      { isTestPreview: Boolean(cert.isTestMode) }
     );
 
-    const safeRef = String(donation.donationReference || donation._id || "donation").replace(
+    const safeRef = String(cert.certificateNumber || donation.donationReference || "donation").replace(
       /[^A-Za-z0-9_-]/g,
       "_"
     );
     res.set("Content-Type", "application/pdf");
-    res.set("Content-Disposition", `attachment; filename="TEST-Certificate-${safeRef}.pdf"`);
+    res.set("Content-Disposition", `attachment; filename="${safeRef}.pdf"`);
     res.set("Cache-Control", "private, no-store");
     return res.status(200).send(pdfBuffer);
   } catch (error) {
@@ -2560,6 +2846,253 @@ export async function downloadDonationCertificate(req, res) {
     return res.status(500).json({
       success: false,
       error: "Failed to process certificate request",
+    });
+  }
+}
+
+/**
+ * GET /api/donations/my-applications/:id/certificate
+ * Applicant-only individual certificate download for a specific APPLICATION_FEE payment.
+ */
+export async function downloadApplicationCertificate(req, res) {
+  try {
+    res.set("Cache-Control", "private, no-store");
+    const { id } = req.params;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ success: false, error: "Application not found" });
+    }
+
+    const application = await Application.findOne({ _id: id, createdBy: req.user.id }).lean();
+    if (!application) {
+      return res.status(404).json({ success: false, error: "Application not found" });
+    }
+
+    const cert = await issueOrGetApplicationCertificate(application._id);
+    if (!cert) {
+      return res.status(400).json({
+        success: false,
+        error: "Certificate unavailable",
+        message: "Certificate is only available for paid and verified application payments.",
+      });
+    }
+
+    if (cert.isTestMode && !isCertificateTestPreviewEnabled()) {
+      return res.status(503).json({
+        success: false,
+        error: "Certificate download disabled",
+        message: "Test-mode certificate preview is disabled.",
+      });
+    }
+
+    const pdfBuffer = await generateDonationCertificatePdf(
+      buildPdfPayloadFromCertificate(cert),
+      { isTestPreview: Boolean(cert.isTestMode) }
+    );
+
+    const safeRef = String(cert.certificateNumber || application.applicationNumber || "certificate").replace(
+      /[^A-Za-z0-9_-]/g,
+      "_"
+    );
+    res.set("Content-Type", "application/pdf");
+    res.set("Content-Disposition", `attachment; filename="${safeRef}.pdf"`);
+    res.set("Cache-Control", "private, no-store");
+    return res.status(200).send(pdfBuffer);
+  } catch (error) {
+    console.error("Download application certificate error:", error.message);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to process certificate request",
+    });
+  }
+}
+
+/**
+ * GET /api/donations/public/:id/certificate?token=...
+ * Guest donation certificate download validated by payment-bound token.
+ */
+export async function downloadPublicGuestDonationCertificate(req, res) {
+  try {
+    res.set("Cache-Control", "private, no-store");
+    const { id } = req.params;
+    const token = String(req.query.token || "").trim();
+
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ success: false, error: "Donation not found" });
+    }
+
+    const decoded = verifyGuestCertificateToken(token);
+    if (!decoded || decoded.donationId !== String(id)) {
+      return res.status(401).json({
+        success: false,
+        error: "Invalid or expired download token",
+      });
+    }
+
+    const donation = await Donation.findById(id).lean();
+    if (!donation) {
+      return res.status(404).json({ success: false, error: "Donation not found" });
+    }
+
+    if (
+      !donation.razorpayPaymentId ||
+      String(donation.razorpayPaymentId) !== String(decoded.paymentId)
+    ) {
+      return res.status(403).json({
+        success: false,
+        error: "Download token does not match verified payment",
+      });
+    }
+
+    const cert = await issueOrGetDonationCertificate(donation._id);
+    if (!cert) {
+      return res.status(400).json({
+        success: false,
+        error: "Certificate unavailable",
+        message: "Certificate is only available for paid and verified donations.",
+      });
+    }
+
+    if (cert.isTestMode && !isCertificateTestPreviewEnabled()) {
+      return res.status(503).json({
+        success: false,
+        error: "Certificate download disabled",
+        message: "Test-mode certificate preview is disabled.",
+      });
+    }
+
+    const pdfBuffer = await generateDonationCertificatePdf(
+      buildPdfPayloadFromCertificate(cert),
+      { isTestPreview: Boolean(cert.isTestMode) }
+    );
+
+    const safeRef = String(cert.certificateNumber || donation.donationReference || "donation").replace(
+      /[^A-Za-z0-9_-]/g,
+      "_"
+    );
+    res.set("Content-Type", "application/pdf");
+    res.set("Content-Disposition", `attachment; filename="${safeRef}.pdf"`);
+    res.set("Cache-Control", "private, no-store");
+    return res.status(200).send(pdfBuffer);
+  } catch (error) {
+    console.error("Download public guest certificate error:", error.message);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to generate certificate",
+    });
+  }
+}
+
+/**
+ * GET /api/donations/admin/certificate/:sourceType/:id/download
+ * Admin-only individual certificate download for either NORMAL_DONATION or APPLICATION_FEE.
+ */
+export async function downloadAdminIndividualCertificate(req, res) {
+  try {
+    res.set("Cache-Control", "private, no-store");
+    const sourceType = String(req.params.sourceType || "").toUpperCase();
+    const { id } = req.params;
+
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, error: "Invalid record ID" });
+    }
+
+    let cert = null;
+    if (sourceType === "NORMAL_DONATION") {
+      cert = await issueOrGetDonationCertificate(id);
+    } else if (sourceType === "APPLICATION_FEE") {
+      cert = await issueOrGetApplicationCertificate(id);
+    } else {
+      return res.status(400).json({ success: false, error: "Invalid sourceType" });
+    }
+
+    if (!cert) {
+      return res.status(404).json({
+        success: false,
+        error: "Certificate unavailable",
+        message: "No verified paid record found for certificate generation.",
+      });
+    }
+
+    const pdfBuffer = await generateDonationCertificatePdf(
+      buildPdfPayloadFromCertificate(cert),
+      { isTestPreview: Boolean(cert.isTestMode) }
+    );
+
+    const safeNo = String(cert.certificateNumber || "certificate").replace(/[^A-Za-z0-9_-]/g, "_");
+    res.set("Content-Type", "application/pdf");
+    res.set("Content-Disposition", `attachment; filename="${safeNo}.pdf"`);
+    res.set("Cache-Control", "private, no-store");
+    return res.status(200).send(pdfBuffer);
+  } catch (error) {
+    console.error("Admin download individual certificate error:", error.message);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to generate certificate",
+    });
+  }
+}
+
+/**
+ * GET /api/donations/verify-certificate/:certificateNumber
+ * Public QR verification endpoint returning ONLY safe non-PII certificate fields.
+ */
+export async function verifyPublicCertificate(req, res) {
+  try {
+    const rawNo = String(req.params.certificateNumber || "").trim().toUpperCase();
+    if (!rawNo || !/^[A-Z0-9_-]{6,64}$/.test(rawNo)) {
+      return res.status(404).json({
+        success: false,
+        verified: false,
+        error: "Certificate not found",
+      });
+    }
+
+    let cert = await DonationCertificate.findOne({
+      certificateNumber: rawNo,
+      status: "active",
+    }).lean();
+
+    let isHistoricalConsolidated = false;
+    if (!cert) {
+      cert = await ConsolidatedCertificate.findOne({
+        certificateNumber: rawNo,
+        status: "active",
+      }).lean();
+      isHistoricalConsolidated = Boolean(cert);
+    }
+
+    if (!cert) {
+      return res.status(404).json({
+        success: false,
+        verified: false,
+        error: "Certificate not found or revoked",
+      });
+    }
+
+    const orgConfig = getCertificateOrgConfig();
+    return res.json({
+      success: true,
+      verified: true,
+      data: {
+        certificateNumber: cert.certificateNumber,
+        organizationName: orgConfig.organizationNameTitleCase,
+        projectName: orgConfig.projectName,
+        regType: orgConfig.regType,
+        applicantName: isHistoricalConsolidated ? cert.applicantName : cert.recipientName,
+        acknowledgedAmount: isHistoricalConsolidated ? cert.acknowledgedAmount : cert.amount,
+        currency: cert.currency || "INR",
+        issuedAt: cert.issuedAt,
+        version: cert.version || 1,
+        status: cert.status,
+        isTestMode: Boolean(cert.isTestMode),
+      },
+    });
+  } catch (error) {
+    console.error("Verify public certificate error:", error.message);
+    return res.status(500).json({
+      success: false,
+      verified: false,
+      error: "Failed to verify certificate",
     });
   }
 }

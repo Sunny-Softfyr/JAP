@@ -168,6 +168,7 @@ import Logout from "./pages/Logout";
 // Landing pages
 import LandingDashboard from "./pages/Landing/LandingDashboard";
 import JobDetail from "./pages/Landing/JobDetail";
+import CertificateVerify from "./pages/CertificateVerify";
 
 import { AuthProvider } from "./auth/AuthProvider";
 import { BroadcastProvider } from "./context/BroadcastContext";
@@ -222,6 +223,7 @@ function App() {
             <Route path="/verification" element={<LandingDashboard />} />
             <Route path="/contacts" element={<LandingDashboard />} />
             <Route path="/job-postings/view/:id" element={<JobDetail />} />
+            <Route path="/verify-certificate/:certificateNumber" element={<CertificateVerify />} />
 
             {/* Login page - always accessible */}
             <Route path="/login" element={<Login />} />
@@ -513,6 +515,7 @@ function App() {
                 }
               />
               <Route path="/job-postings/view/:id" element={<JobDetail />} />
+            <Route path="/verify-certificate/:certificateNumber" element={<CertificateVerify />} />
               <Route
                 path="/job-postings/:id/applicants"
                 element={

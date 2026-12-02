@@ -28,6 +28,8 @@ import {
   PieChart as PieIcon,
   CreditCard,
   History,
+  Download,
+  Award,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -148,10 +150,12 @@ const DonationManagement = ({ defaultTab = "overview" }) => {
   const [loadingTx, setLoadingTx] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [filterSourceType, setFilterSourceType] = useState("all");
   const [filterPurposeId, setFilterPurposeId] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterStartDate, setFilterStartDate] = useState("");
   const [filterEndDate, setFilterEndDate] = useState("");
+  const [downloadingCertUserId, setDownloadingCertUserId] = useState(null);
 
   // Analytics state
   const [analytics, setAnalytics] = useState(null);
@@ -211,6 +215,7 @@ const DonationManagement = ({ defaultTab = "overview" }) => {
           page,
           limit: 12,
           search: searchTerm,
+          sourceType: filterSourceType,
           purposeId: filterPurposeId,
           paymentStatus: filterStatus,
           startDate: filterStartDate,
@@ -224,8 +229,31 @@ const DonationManagement = ({ defaultTab = "overview" }) => {
         setLoadingDonations(false);
       }
     },
-    [searchTerm, filterPurposeId, filterStatus, filterStartDate, filterEndDate]
+    [searchTerm, filterSourceType, filterPurposeId, filterStatus, filterStartDate, filterEndDate]
   );
+
+  const handleDownloadApplicantCertificate = async (sourceType, recordId) => {
+    if (!recordId || downloadingCertUserId) return;
+    setDownloadingCertUserId(recordId);
+    try {
+      const { blob, filename } = await donationsAPI.downloadAdminIndividualCertificate(
+        sourceType || "NORMAL_DONATION",
+        recordId
+      );
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      showToast("error", err?.message || "Failed to download certificate");
+    } finally {
+      setDownloadingCertUserId(null);
+    }
+  };
 
   const fetchTransactions = useCallback(
     async (page = 1) => {
@@ -569,51 +597,53 @@ const DonationManagement = ({ defaultTab = "overview" }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-white p-5 rounded-xl border border-emerald-200 shadow-sm">
                     <div className="flex items-center justify-between text-xs font-bold text-gray-500 uppercase">
-                      <span>Verified Collection</span>
+                      <span>Combined Acknowledged</span>
                       <IndianRupee size={18} className="text-emerald-600" />
                     </div>
                     <div className="mt-2 text-2xl font-black text-emerald-700">
-                      {formatCurrency(overview?.totalVerifiedAmount)}
+                      {formatCurrency(overview?.combinedAcknowledgedAmount ?? overview?.totalVerifiedAmount)}
                     </div>
                     <div className="mt-1 text-xs text-gray-500">
-                      {overview?.totalSuccessfulDonations || 0} verified donations
+                      {overview?.totalSuccessfulPayments ?? overview?.totalSuccessfulDonations ?? 0} total successful payments
                     </div>
                   </div>
 
                   <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
                     <div className="flex items-center justify-between text-xs font-bold text-gray-500 uppercase">
-                      <span>Unique Donors</span>
-                      <Users size={18} className="text-blue-600" />
+                      <span>Normal Donations</span>
+                      <HeartHandshake size={18} className="text-emerald-600" />
                     </div>
                     <div className="mt-2 text-2xl font-black text-gray-900">
-                      {overview?.totalUniqueDonors || 0}
-                    </div>
-                    <div className="mt-1 text-xs text-gray-500">Verified contributors</div>
-                  </div>
-
-                  <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-                    <div className="flex items-center justify-between text-xs font-bold text-gray-500 uppercase">
-                      <span>Monthly Collection</span>
-                      <Calendar size={18} className="text-amber-600" />
-                    </div>
-                    <div className="mt-2 text-2xl font-black text-gray-900">
-                      {formatCurrency(overview?.monthlyCollection)}
+                      {formatCurrency(overview?.totalNormalDonationAmount ?? overview?.totalVerifiedAmount)}
                     </div>
                     <div className="mt-1 text-xs text-gray-500">
-                      {overview?.monthlyCount || 0} verified this month
+                      {overview?.totalSuccessfulDonations || 0} donations • {overview?.totalUniqueDonors || 0} unique donors
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-5 rounded-xl border border-blue-200 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-bold text-gray-500 uppercase">
+                      <span>Application Form Payments</span>
+                      <CreditCard size={18} className="text-blue-600" />
+                    </div>
+                    <div className="mt-2 text-2xl font-black text-blue-700">
+                      {formatCurrency(overview?.totalApplicationPaymentAmount || 0)}
+                    </div>
+                    <div className="mt-1 text-xs text-gray-500">
+                      {overview?.applicationSuccessfulCount || 0} paid • {overview?.applicationPendingCount || 0} pending
                     </div>
                   </div>
 
                   <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
                     <div className="flex items-center justify-between text-xs font-bold text-gray-500 uppercase">
-                      <span>Yearly Collection</span>
+                      <span>Monthly / Yearly Donations</span>
                       <TrendingUp size={18} className="text-emerald-700" />
                     </div>
-                    <div className="mt-2 text-2xl font-black text-gray-900">
-                      {formatCurrency(overview?.yearlyCollection)}
+                    <div className="mt-2 text-xl font-black text-gray-900">
+                      {formatCurrency(overview?.monthlyCollection)} / {formatCurrency(overview?.yearlyCollection)}
                     </div>
                     <div className="mt-1 text-xs text-gray-500">
-                      {overview?.yearlyCount || 0} verified this year
+                      {overview?.monthlyCount || 0} this month • {overview?.yearlyCount || 0} this year
                     </div>
                   </div>
                 </div>
@@ -837,6 +867,16 @@ const DonationManagement = ({ defaultTab = "overview" }) => {
               </div>
 
               <select
+                value={filterSourceType}
+                onChange={(e) => setFilterSourceType(e.target.value)}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm bg-white"
+              >
+                <option value="all">All Payment Sources</option>
+                <option value="NORMAL_DONATION">Normal Donations</option>
+                <option value="APPLICATION_FEE">Application Form Payments</option>
+              </select>
+
+              <select
                 value={filterPurposeId}
                 onChange={(e) => setFilterPurposeId(e.target.value)}
                 className="px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm bg-white"
@@ -898,12 +938,13 @@ const DonationManagement = ({ defaultTab = "overview" }) => {
                   <table className="w-full text-sm text-left">
                     <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                       <tr>
-                        <th className="px-4 py-3">Ref No.</th>
-                        <th className="px-4 py-3">Donor Details</th>
-                        <th className="px-4 py-3">Address</th>
-                        <th className="px-4 py-3">Purpose</th>
+                        <th className="px-4 py-3">Source &amp; Ref</th>
+                        <th className="px-4 py-3">Applicant / Donor</th>
+                        <th className="px-4 py-3">IDs (User / App / Txn)</th>
+                        <th className="px-4 py-3">Purpose / Post</th>
                         <th className="px-4 py-3">Amount</th>
                         <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Certificate</th>
                         <th className="px-4 py-3">Date</th>
                         <th className="px-4 py-3">Action</th>
                       </tr>
@@ -911,47 +952,90 @@ const DonationManagement = ({ defaultTab = "overview" }) => {
                     <tbody className="divide-y divide-gray-100">
                       {loadingDonations ? (
                         <tr>
-                          <td colSpan={8} className="px-4 py-10 text-center text-gray-400">
-                            Loading donations...
+                          <td colSpan={9} className="px-4 py-10 text-center text-gray-400">
+                            Loading payments...
                           </td>
                         </tr>
                       ) : donationsList.length === 0 ? (
                         <tr>
-                          <td colSpan={8} className="px-4 py-10 text-center text-gray-400">
-                            No donation records match the selected filters.
+                          <td colSpan={9} className="px-4 py-10 text-center text-gray-400">
+                            No payment records match the selected filters.
                           </td>
                         </tr>
                       ) : (
-                        donationsList.map((d) => (
-                          <tr key={d._id} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 font-mono text-xs font-bold">{d.donationReference}</td>
-                            <td className="px-4 py-3">
-                              <div className="font-bold text-gray-900">{d.donorName}</div>
-                              <div className="text-xs text-gray-500">{d.donorEmail}</div>
-                              <div className="text-xs text-gray-500">{d.donorPhone}</div>
-                            </td>
-                            <td className="px-4 py-3 text-xs text-gray-600 max-w-[200px] truncate" title={d.permanentAddress}>
-                              {d.permanentAddress}
-                            </td>
-                            <td className="px-4 py-3 text-xs font-semibold text-gray-800">
-                              {d.purposeSnapshot?.title || "—"}
-                            </td>
-                            <td className="px-4 py-3 font-extrabold text-emerald-700">{formatCurrency(d.amount)}</td>
-                            <td className="px-4 py-3">
-                              <StatusPill status={d.paymentStatus} />
-                            </td>
-                            <td className="px-4 py-3 text-xs text-gray-500">{formatDateTime(d.createdAt)}</td>
-                            <td className="px-4 py-3">
-                              <button
-                                type="button"
-                                onClick={() => openTransactionDetail(d._id)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold"
-                              >
-                                <Eye size={13} /> Details
-                              </button>
-                            </td>
-                          </tr>
-                        ))
+                        donationsList.map((d) => {
+                          const isAppFee = d.sourceType === "APPLICATION_FEE";
+                          return (
+                            <tr key={`${d.sourceType || "DON"}_${d._id}`} className="hover:bg-gray-50">
+                              <td className="px-4 py-3">
+                                <span
+                                  className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase mb-1 ${
+                                    isAppFee
+                                      ? "bg-blue-100 text-blue-800"
+                                      : "bg-emerald-100 text-emerald-800"
+                                  }`}
+                                >
+                                  {isAppFee ? "Application Fee" : "Normal Donation"}
+                                </span>
+                                <div className="font-mono text-xs font-bold text-gray-800">{d.donationReference}</div>
+                              </td>
+                              <td className="px-4 py-3">
+                                <div className="font-bold text-gray-900">{d.applicantName || d.donorName}</div>
+                                <div className="text-xs text-gray-500">{d.donorEmail || "—"}</div>
+                                <div className="text-xs text-gray-500">{d.donorPhone || "—"}</div>
+                              </td>
+                              <td className="px-4 py-3 font-mono text-[11px] text-gray-600 space-y-0.5">
+                                {d.applicantUserId && <div>User: {d.applicantUserId.slice(-8)}</div>}
+                                {d.applicationId && <div>App: {d.applicationId.slice(-8)}</div>}
+                                <div>Txn: {d.transactionId || "—"}</div>
+                              </td>
+                              <td className="px-4 py-3 text-xs font-semibold text-gray-800">
+                                {d.purposeSnapshot?.title || "—"}
+                              </td>
+                              <td className="px-4 py-3 font-extrabold text-emerald-700">{formatCurrency(d.amount)}</td>
+                              <td className="px-4 py-3">
+                                <StatusPill status={d.paymentStatus} />
+                              </td>
+                              <td className="px-4 py-3 text-xs">
+                                {d.certificateNumber ? (
+                                  <div>
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold text-[10px] uppercase border border-emerald-200">
+                                      <Award size={11} /> Issued
+                                    </span>
+                                    <div className="font-mono text-[10px] text-gray-500 mt-0.5">{d.certificateNumber}</div>
+                                  </div>
+                                ) : (
+                                  <StatusPill status={d.certificateStatus || "not_eligible"} />
+                                )}
+                              </td>
+                              <td className="px-4 py-3 text-xs text-gray-500">{formatDateTime(d.paymentDate || d.createdAt)}</td>
+                              <td className="px-4 py-3">
+                                <div className="flex flex-col gap-1.5">
+                                  {!isAppFee && (
+                                    <button
+                                      type="button"
+                                      onClick={() => openTransactionDetail(d._id)}
+                                      className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold"
+                                    >
+                                      <Eye size={13} /> Details
+                                    </button>
+                                  )}
+                                  {d.canDownloadCertificate && (
+                                    <button
+                                      type="button"
+                                      disabled={downloadingCertUserId === d._id}
+                                      onClick={() => handleDownloadApplicantCertificate(d.sourceType || "NORMAL_DONATION", d._id)}
+                                      className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded bg-[#159447] text-white hover:bg-[#127a3b] disabled:opacity-50 text-xs font-bold"
+                                    >
+                                      <Download size={12} />
+                                      {downloadingCertUserId === d._id ? "..." : "Certificate"}
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
                       )}
                     </tbody>
                   </table>

@@ -10,6 +10,7 @@ import Attempt from "../models/Attempt.js";
 import { sendApplicationSuccessSMS } from "../utils/smsService.js";
 import { verifyToken, extractToken } from "../utils/jwt.js";
 import { processDonationWebhookEvent } from "../controllers/donationController.js";
+import { issueOrGetApplicationCertificate } from "../utils/consolidatedCertificateService.js";
 
 const router = express.Router();
 
@@ -152,6 +153,12 @@ router.post("/webhook", async (req, res) => {
 
               await application.save();
               console.log(`✅ Paid: ${application.applicationNumber}`);
+
+              if (application._id) {
+                issueOrGetApplicationCertificate(application._id).catch((err) => {
+                  console.error("Application certificate sync error (webhook):", err.message);
+                });
+              }
 
               if (application.mobile) {
                 await sendApplicationSuccessSMS(application.mobile, application.applicationNumber).catch(console.error);
@@ -530,6 +537,12 @@ router.post(
       application.orderId = razorpay_order_id;
       application.amount = amount;
       await application.save();
+
+      if (application._id) {
+        issueOrGetApplicationCertificate(application._id).catch((err) => {
+          console.error("Application certificate sync error (verify):", err.message);
+        });
+      }
 
       console.log("✅ Payment status updated to 'paid' in database.");
 

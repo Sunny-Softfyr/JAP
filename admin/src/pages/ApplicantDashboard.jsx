@@ -672,7 +672,7 @@ export default function ApplicantDashboard() {
                         </div>
                         <div>
                           <h3 className="font-bold text-[#172033] text-sm">My Donations</h3>
-                          <p className="text-xs text-gray-600">View donation history &amp; status</p>
+                          <p className="text-xs text-gray-600">View donation &amp; payment certificates</p>
                         </div>
                       </div>
                       <ArrowRight className="w-5 h-5 text-gray-400" />

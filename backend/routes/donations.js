@@ -27,6 +27,10 @@ import {
   getAdminAuditLogs,
   getMyDonations,
   downloadDonationCertificate,
+  downloadApplicationCertificate,
+  downloadPublicGuestDonationCertificate,
+  downloadAdminIndividualCertificate,
+  verifyPublicCertificate,
 } from "../controllers/donationController.js";
 
 const router = express.Router();
@@ -76,6 +80,8 @@ router.post("/create-order", publicOrderLimiter, createDonationOrder);
 router.post("/verify-payment", publicVerifyLimiter, verifyDonationPayment);
 router.post("/report-failure", publicVerifyLimiter, reportDonationFailure);
 router.get("/status/:donationId", publicReadLimiter, getPublicDonationStatus);
+router.get("/public/:id/certificate", publicReadLimiter, downloadPublicGuestDonationCertificate);
+router.get("/verify-certificate/:certificateNumber", publicReadLimiter, verifyPublicCertificate);
 
 // Razorpay server-to-server webhook
 router.post("/webhook/razorpay", handleDonationWebhook);
@@ -86,6 +92,7 @@ router.post("/webhook/razorpay", handleDonationWebhook);
 const applicantGuard = [authenticate, authorize("applicant")];
 router.get("/my-donations", ...applicantGuard, getMyDonations);
 router.get("/my-donations/:id/certificate", ...applicantGuard, downloadDonationCertificate);
+router.get("/my-applications/:id/certificate", ...applicantGuard, downloadApplicationCertificate);
 
 /* ============================================================================
  * ADMIN ROUTES (Protected via existing JWT authentication & RBAC)
@@ -93,6 +100,7 @@ router.get("/my-donations/:id/certificate", ...applicantGuard, downloadDonationC
 const adminGuard = [authenticate, authorize("admin", "superadmin", "staff")];
 
 router.get("/admin/overview", ...adminGuard, getAdminDonationOverview);
+router.get("/admin/certificate/:sourceType/:id/download", ...adminGuard, downloadAdminIndividualCertificate);
 router.get("/admin/analytics", ...adminGuard, getAdminDonationAnalytics);
 router.get("/admin/razorpay-status", ...adminGuard, getAdminRazorpayStatus);
 router.get("/admin/audit-logs", ...adminGuard, getAdminAuditLogs);

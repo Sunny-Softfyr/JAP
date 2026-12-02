@@ -79,7 +79,7 @@ router.get("/", async (req, res) => {
       ];
     }
 
-    const limitVal = limit !== undefined ? parseInt(limit) : 0; 
+    const limitVal = limit !== undefined ? parseInt(limit) : 0;
     const pageVal = parseInt(page);
     const skip = (pageVal - 1) * limitVal;
 

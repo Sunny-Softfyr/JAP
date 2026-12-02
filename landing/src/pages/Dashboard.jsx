@@ -3193,6 +3193,8 @@ function MarqueeBand({ labelLine1, labelLine2, items = [], animId }) {
 }
 
 function VacanciesBand({ items = [] }) {
+  const [isDeskPaused, setIsDeskPaused] = useState(false);
+
   const uniqueItems = [];
   const seenIds = new Set();
   for (const item of items || []) {
@@ -3240,29 +3242,86 @@ function VacanciesBand({ items = [] }) {
 
   const shouldAnimate = uniqueItems.length > 1;
 
+  const getMobileBilingualPostName = (item) => {
+    const enRaw =
+      item && typeof item === "object"
+        ? item.post !== undefined
+          ? item.post?.en
+          : item.english
+        : item;
+    const hiRaw =
+      item && typeof item === "object"
+        ? item.post?.hi || item.hindi
+        : "";
+
+    const en = enRaw ? String(enRaw).trim() : "";
+    const hi = hiRaw ? String(hiRaw).trim() : "";
+
+    if (!en && !hi) return "Not specified";
+    if (!hi || en.toLowerCase() === hi.toLowerCase() || en.includes(hi)) {
+      return en || hi;
+    }
+    if (!en) return hi;
+    return `${en} / ${hi}`;
+  };
+
   const renderCard = (item, isMobile = false, isClone = false) => {
     const advtNo = getAdvtNo(item);
     const postName = getEnglishPostName(item);
     const lastDateText = formatLastDate(item?.lastDate);
 
+    if (isMobile) {
+      const mobilePostName = getMobileBilingualPostName(item);
+      const mobileLabel = advtNo ? `${advtNo} – ${mobilePostName}` : mobilePostName;
+      return (
+        <a
+          href={getLink(item)}
+          tabIndex={isClone ? -1 : undefined}
+          className="vac-row-text-mob"
+        >
+          {mobileLabel}
+        </a>
+      );
+    }
+
     return (
       <a
         href={getLink(item)}
         tabIndex={isClone ? -1 : undefined}
-        className={isMobile ? "vac-row-card vac-row-card--mob" : "vac-row-card"}
+        className="vac-row-card"
       >
         {advtNo && (
-          <span className={isMobile ? "vac-advt-badge vac-advt-badge--mob" : "vac-advt-badge"}>
-            {advtNo}
-          </span>
+          <>
+            <span className="vac-advt-text">{advtNo}</span>
+            <span className="vac-desk-dash" aria-hidden="true">—</span>
+          </>
         )}
-        <span className={isMobile ? "vac-row-title vac-row-title--mob" : "vac-row-title"}>
-          {postName}
+        <span className="vac-row-title">
+          {getMobileBilingualPostName(item)}
         </span>
-        <span className={isMobile ? "vac-row-date vac-row-date--mob" : "vac-row-date"}>
-          Last Date: {lastDateText}
+        <span className="vac-desk-pipe" aria-hidden="true">|</span>
+        <span className="vac-row-date">
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#15803d"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ flexShrink: 0 }}
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span className="vac-row-date-label">Last Date:</span>
+          <span className="vac-row-date-val">{lastDateText}</span>
         </span>
-        <span className={isMobile ? "vac-view-btn vac-view-btn--mob" : "vac-view-btn"}>
+        <span className="vac-view-btn">
           <span>View Details</span>
           <span className="vac-view-arrow" aria-hidden="true">→</span>
         </span>
@@ -3271,22 +3330,43 @@ function VacanciesBand({ items = [] }) {
   };
 
   const renderVacancyRow = (item, key, isMobile = false) => {
-    if (!shouldAnimate) {
-      return (
-        <div key={key} className="vac-row-copy vac-row-copy--static">
-          {renderCard(item, isMobile, false)}
-        </div>
-      );
-    }
+    const deskPauseProps =
+      !isMobile && shouldAnimate
+        ? {
+          style: { animationPlayState: isDeskPaused ? "paused" : "running" },
+          onMouseEnter: () => setIsDeskPaused(true),
+          onMouseDown: () => setIsDeskPaused(true),
+          onFocus: () => setIsDeskPaused(true),
+          onBlur: () => setIsDeskPaused(false),
+        }
+        : undefined;
 
-    return (
-      <div key={key} className="vac-row-track">
+    const content = !shouldAnimate ? (
+      <div className="vac-row-copy vac-row-copy--static">
+        {renderCard(item, isMobile, false)}
+      </div>
+    ) : (
+      <div className="vac-row-track" {...(deskPauseProps || {})}>
         <div className="vac-row-copy">
           {renderCard(item, isMobile, false)}
         </div>
         <div className="vac-row-copy vac-row-copy--clone" aria-hidden="true">
           {renderCard(item, isMobile, true)}
         </div>
+      </div>
+    );
+
+    if (isMobile) {
+      return (
+        <div key={key} className="vac-row-mob-wrap">
+          {content}
+        </div>
+      );
+    }
+
+    return (
+      <div key={key} className="vac-row-desk-wrap">
+        {content}
       </div>
     );
   };
@@ -3300,17 +3380,81 @@ function VacanciesBand({ items = [] }) {
         .vac-anim-viewport {
           width: 100%;
           max-width: 1400px;
+          container-type: inline-size;
           margin: 0 auto;
-          padding: 4px 28px;
+          padding: 0 28px;
           box-sizing: border-box;
           overflow: hidden;
         }
 
+        .vac-anim-viewport .vac-rows-list {
+          gap: 0;
+        }
+
+        .vac-row-desk-wrap {
+          width: 100%;
+          overflow: hidden;
+          border-bottom: 1px solid #cce3cc;
+        }
+
+        .vac-row-desk-wrap:last-child {
+          border-bottom: none;
+        }
+
+        .vac-anim-viewport .vac-row-track {
+          width: max-content;
+        }
+
+        .vac-anim-viewport .vac-row-copy {
+          width: auto;
+          flex: 0 0 auto;
+          padding-right: 110px;
+          box-sizing: border-box;
+        }
+
+        .vac-anim-viewport .vac-row-copy--static {
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          padding-right: 0;
+        }
+
         .vac-anim-viewport--mob {
           width: 100%;
-          padding: 4px 12px;
+          container-type: inline-size;
+          padding: 0 12px;
           box-sizing: border-box;
           overflow: hidden;
+        }
+
+        .vac-anim-viewport--mob .vac-rows-list {
+          gap: 0;
+        }
+
+        .vac-row-mob-wrap {
+          width: 100%;
+          overflow: hidden;
+          border-bottom: 1px solid #cce3cc;
+        }
+
+        .vac-row-mob-wrap:last-child {
+          border-bottom: none;
+        }
+
+        .vac-anim-viewport--mob .vac-row-track {
+          width: max-content;
+        }
+
+        .vac-anim-viewport--mob .vac-row-copy {
+          width: auto;
+          min-width: 100cqw;
+          flex: 0 0 auto;
+          padding-right: 24px;
+        }
+
+        .vac-anim-viewport--mob .vac-row-copy--static {
+          min-width: 100%;
+          padding-right: 0;
         }
 
         .vac-rows-list {
@@ -3350,61 +3494,98 @@ function VacanciesBand({ items = [] }) {
         }
 
         .vac-row-card {
-          display: flex;
+          display: inline-flex;
           align-items: center;
-          gap: 16px;
+          gap: 14px;
           width: 100%;
           box-sizing: border-box;
-          background: #ffffff;
-          border: 1px solid #dce8dc;
-          border-radius: 12px;
-          padding: 5px 20px;
-          box-shadow: 0 2px 8px rgba(7, 112, 0, 0.05);
+          background: transparent;
+          border: none;
+          border-radius: 0;
+          padding: 7px 4px;
+          box-shadow: none;
           text-decoration: none;
           cursor: pointer;
           white-space: nowrap;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
 
-        .vac-row-card:hover {
-          border-color: #077000;
-          box-shadow: 0 6px 18px rgba(7, 112, 0, 0.12);
-          background-color: #fcfffc;
+        .vac-row-card:hover .vac-row-title {
+          color: #077000;
         }
 
-        .vac-advt-badge {
+        .vac-row-card {
           display: inline-flex;
           align-items: center;
+          flex-shrink: 0;
+          gap: 14px;
+          width: max-content;
+          box-sizing: border-box;
+          background: transparent;
+          border: none;
+          border-radius: 0;
+          padding: 6px 4px;
+          box-shadow: none;
+          text-decoration: none;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+
+        .vac-row-card:hover .vac-row-title {
+          color: #077000;
+        }
+
+        .vac-advt-text {
           flex: none;
-          padding: 2.5px 11px;
-          border-radius: 7px;
-          background: #f0fdf4;
-          border: 1px solid #bbf7d0;
-          color: #15803d;
+          color: #077000;
           font-size: 13.5px;
           font-weight: 700;
-          letter-spacing: 0.02em;
+          letter-spacing: 0.01em;
           white-space: nowrap;
+        }
+
+        .vac-desk-dash {
+          flex: none;
+          color: #15803d;
+          font-weight: 700;
+        }
+
+        .vac-desk-pipe {
+          flex: none;
+          color: #94c794;
+          font-weight: 500;
+          font-size: 13px;
         }
 
         .vac-row-title {
-          flex: 1 1 0%;
-          min-width: 0;
-          margin-left: clamp(16px, 2.2vw, 48px);
-          color: #1e293b;
-          font-size: 16.5px;
+          flex: none;
+          margin-left: 0;
+          color: #14532d;
+          font-size: 14.5px;
           font-weight: 600;
-          line-height: 1.35;
+          line-height: 1.3;
           white-space: nowrap;
+          transition: color 0.18s ease;
         }
 
         .vac-row-date {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
           flex: none;
-          margin-right: clamp(48px, 7vw, 112px);
-          color: #334155;
-          font-size: 13.5px;
-          font-weight: 600;
+          margin-left: 0;
+          margin-right: 0;
+          font-size: 13px;
           white-space: nowrap;
+        }
+
+        .vac-row-date-label {
+          color: #166534;
+          font-weight: 500;
+        }
+
+        .vac-row-date-val {
+          color: #077000;
+          font-weight: 700;
         }
 
         .vac-view-btn {
@@ -3412,16 +3593,17 @@ function VacanciesBand({ items = [] }) {
           align-items: center;
           justify-content: center;
           flex: none;
-          gap: 6px;
-          padding: 5px 18px;
-          border-radius: 8px;
+          width: fit-content;
+          gap: 5px;
+          padding: 6px 13px;
+          border-radius: 999px;
           background: #077000;
           color: #ffffff;
-          font-size: 13.5px;
+          font-size: 12.5px;
           font-weight: 700;
-          line-height: 1.2;
+          line-height: 1.15;
           white-space: nowrap;
-          box-shadow: 0 2px 6px rgba(7, 112, 0, 0.18);
+          box-shadow: 0 1px 3px rgba(7, 112, 0, 0.16);
           transition: background-color 0.2s ease, box-shadow 0.2s ease;
         }
 
@@ -3432,7 +3614,7 @@ function VacanciesBand({ items = [] }) {
 
         .vac-row-card:hover .vac-view-btn {
           background: #055a00;
-          box-shadow: 0 4px 12px rgba(7, 112, 0, 0.28);
+          box-shadow: 0 3px 10px rgba(7, 112, 0, 0.26);
         }
 
         .vac-row-card:hover .vac-view-arrow {
@@ -3441,72 +3623,53 @@ function VacanciesBand({ items = [] }) {
 
         @media (max-width: 1023px) {
           .vac-anim-viewport {
-            padding: 4px 20px;
+            padding: 0 20px;
           }
           .vac-row-card {
-            flex-wrap: wrap;
-            white-space: normal;
-            gap: 8px 14px;
-            padding: 6px 16px;
-          }
-          .vac-row-title {
-            flex: 1 1 240px;
-            margin-left: 0;
-            white-space: normal;
-            word-break: break-word;
+            padding: 6px 2px;
+            gap: 12px;
           }
           .vac-row-date {
+            margin-left: 0;
             margin-right: 0;
-            white-space: normal;
           }
         }
 
-        .vac-row-card--mob {
-          flex-direction: column;
-          align-items: flex-start;
-          white-space: normal;
-          gap: 7px;
-          padding: 5.5px 14px;
-          border-radius: 10px;
-        }
-
-        .vac-row-card--mob:active {
-          border-color: #077000;
-          background-color: #fcfffc;
-        }
-
-        .vac-advt-badge--mob {
-          font-size: 12px;
-          padding: 2.5px 9px;
-          border-radius: 6px;
-        }
-
-        .vac-row-title--mob {
-          flex: none;
+        .vac-row-text-mob {
+          display: inline-flex;
+          align-items: center;
           width: 100%;
-          margin-left: 0;
-          font-size: 14.5px;
-          line-height: 1.4;
-          white-space: normal;
-          word-break: break-word;
-        }
-
-        .vac-row-date--mob {
-          margin-right: 0;
-          font-size: 12.5px;
-          white-space: normal;
-        }
-
-        .vac-view-btn--mob {
-          width: 100%;
-          box-sizing: border-box;
-          padding: 6.5px 14px;
+          padding: 7px 2px;
+          color: #077000;
           font-size: 13px;
+          font-weight: 600;
+          line-height: 1.35;
+          white-space: nowrap;
+          text-decoration: none;
+          background: transparent;
+          border: none;
+          border-radius: 0;
+          box-shadow: none;
+          cursor: pointer;
+          box-sizing: border-box;
+        }
+
+        .vac-row-text-mob:active {
+          color: #055a00;
+          text-decoration: underline;
+        }
+
+        @media (max-width: 359px) {
+          .vac-row-text-mob {
+            font-size: 12px;
+            padding: 6px 2px;
+          }
         }
 
         @media (max-width: 767px) {
           .vacancies-band-desk { display: none !important; }
           .vacancies-band-mob  { display: flex !important; }
+          .vac-row-track       { animation-duration: 19.2s; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -3608,7 +3771,11 @@ function VacanciesBand({ items = [] }) {
         </div>
 
         {/* Dedicated Single Animation Viewport */}
-        <div className="vac-anim-viewport">
+        <div
+          className="vac-anim-viewport"
+          onMouseLeave={shouldAnimate ? () => setIsDeskPaused(false) : undefined}
+          onMouseUp={shouldAnimate ? () => setIsDeskPaused(false) : undefined}
+        >
           <div className="vac-rows-list">
             {uniqueItems.map((item, idx) =>
               renderVacancyRow(item, item?.id || item?._id || idx, false)

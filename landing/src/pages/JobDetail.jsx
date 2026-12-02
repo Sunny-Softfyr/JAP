@@ -305,7 +305,6 @@ const jobsCSS = `
   @media (max-width: 767px) {
     .hdr-desktop     { display: none !important; }
     .hdr-mobile      { display: flex !important; }
-    .green-divider   { display: none !important; }
     .nav-list        { display: none !important; }
     .nav-mobile-bar  { display: flex !important; }
 
@@ -981,30 +980,6 @@ function SharedLayout({ children, navigate }) {
             Download Document
           </button>
         </div>
-      </div>
-
-      {/* Green Divider Bar */}
-      <div
-        className="green-divider"
-        style={{
-          width: "100%",
-          height: "8px",
-          background: GREEN,
-          position: "relative",
-          boxShadow: "0 2px 8px rgba(10, 202, 0, 0.3)",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "100%",
-            background: `linear-gradient(to bottom, rgba(10, 202, 0, 0.1) 0%, ${GREEN} 50%, rgba(10, 202, 0, 0.1) 100%)`,
-            filter: "blur(2px)",
-          }}
-        />
       </div>
 
       {/* Desktop Header */}

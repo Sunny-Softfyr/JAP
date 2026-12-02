@@ -206,7 +206,7 @@ const CertificateTemplate = ({ exam, templateRef }) => {
               <img src={jssa_logo_new} alt="Logo" className="h-32 object-contain" />
               <div className="flex flex-col text-left">
                 <h1 className="text-2xl font-extrabold text-green-700" style={{ fontFamily: 'sans-serif' }}>
-                  जन आरोग्य परियोजना/Jan AROGYA PARIYOJNA                </h1>
+                  जन आरोग्य परियोजना/JAN AROGYA PARIYOJANA                </h1>
                 <p className="text-sm font-bold text-blue-900 mt-0.5">
                   (This Project Is Organized Under Jan Kalyan Health Board)
                 </p>
@@ -300,7 +300,7 @@ const MOUAgreementTemplate = ({ exam, templateRef }) => {
               <img src={jssa_logo_new} alt="Logo" className="h-32 object-contain" />
               <div className="flex flex-col text-left">
                 <h1 className="text-2xl font-extrabold text-[#1a56db]" style={{ fontFamily: 'sans-serif' }}>
-                  जन आरोग्य परियोजना/Jan AROGYA PARIYOJNA
+                  जन आरोग्य परियोजना/JAN AROGYA PARIYOJANA
                 </h1>
                 <p className="text-sm font-bold text-blue-900 mt-0.5">
                   (This Project Is Organized Under Social Welfare Organization )

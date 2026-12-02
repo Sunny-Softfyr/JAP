@@ -56,7 +56,7 @@ export const sendMOUEmail = async (options) => {
         <div style="background-color: #248000; padding: 20px; text-align: center;">
           <img src="cid:jssalogo" alt="JAP Logo" style="max-height: 70px;" />
           <h1 style="color: #ffffff; margin-top: 10px; font-size: 20px; letter-spacing: 1px;">जन आरोग्य परियोजना</h1>
-          <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">Jan AROGYA PARIYOJNA</p>
+          <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">JAN AROGYA PARIYOJANA</p>
         </div>
         
         <div style="padding: 30px; color: #333333; line-height: 1.6;">
@@ -123,7 +123,7 @@ export const sendMOUEmail = async (options) => {
         </div>
         
         <div style="background-color: #333; padding: 20px; text-align: center; font-size: 11px; color: #bbb;">
-          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAP). All Rights Reserved.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJANA (JAP). All Rights Reserved.</p>
         </div>
       </div>
     `;
@@ -131,7 +131,7 @@ export const sendMOUEmail = async (options) => {
     const mailOptions = {
       from: `"JAP Support" <${process.env.SMTP_USER}>`,
       to: to,
-      subject: 'Congratulations! You have PASSED in JAN AROGYA PARIYOJNA',
+      subject: 'Congratulations! You have PASSED in JAN AROGYA PARIYOJANA',
       html: htmlContent,
       attachments: [{
         filename: 'jssa-logo.png',
@@ -174,11 +174,11 @@ export const sendExamAssignmentEmail = async (options) => {
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #eee;">
         <div style="background-color: #248000; padding: 20px; text-align: center; color: white;">
           <img src="cid:jssalogo" alt="Logo" style="max-height: 60px;" />
-          <h2>JAN AROGYA PARIYOJNA</h2>
+          <h2>JAN AROGYA PARIYOJANA</h2>
         </div>
         <div style="padding: 30px;">
           <p>Dear <strong>${candidateName}</strong>,</p>
-          <p>Your exam for <strong>JAN AROGYA PARIYOJNA</strong> has been scheduled.</p>
+          <p>Your exam for <strong>JAN AROGYA PARIYOJANA</strong> has been scheduled.</p>
           <div style="background: #f9f9f9; padding: 15px; margin: 20px 0; border-left: 5px solid #248000;">
             <p style="margin: 5px 0;"><strong>Start Date:</strong> ${startDate}</p>
             <p style="margin: 5px 0;"><strong>End Date:</strong> ${endDate}</p>
@@ -194,7 +194,7 @@ export const sendExamAssignmentEmail = async (options) => {
     const mailOptions = {
       from: `"JAP Support" <${process.env.SMTP_USER}>`,
       to: to,
-      subject: 'Exam Scheduled: JAN AROGYA PARIYOJNA',
+      subject: 'Exam Scheduled: JAN AROGYA PARIYOJANA',
       html: htmlContent,
       attachments: [{
         filename: 'logo.png',
@@ -243,7 +243,7 @@ export const sendMeetingInvitationEmail = async (options) => {
         <div style="background-color: #248000; padding: 20px; text-align: center;">
           <img src="cid:jssalogo" alt="JAP Logo" style="max-height: 70px;" />
           <h1 style="color: #ffffff; margin-top: 10px; font-size: 20px; letter-spacing: 1px;">जन आरोग्य परियोजना</h1>
-          <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">Jan AROGYA PARIYOJNA</p>
+          <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">JAN AROGYA PARIYOJANA</p>
         </div>
         
         <div style="padding: 30px; color: #333333; line-height: 1.6;">
@@ -290,7 +290,7 @@ export const sendMeetingInvitationEmail = async (options) => {
         </div>
         
         <div style="background-color: #333; padding: 20px; text-align: center; font-size: 11px; color: #bbb;">
-          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAP). All Rights Reserved.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJANA (JAP). All Rights Reserved.</p>
         </div>
       </div>
     `;
@@ -346,7 +346,7 @@ export const sendMeetingReminderEmail = async (options) => {
         <div style="background-color: #248000; padding: 20px; text-align: center;">
           <img src="cid:jssalogo" alt="JAP Logo" style="max-height: 70px;" />
           <h1 style="color: #ffffff; margin-top: 10px; font-size: 20px; letter-spacing: 1px;">जन आरोग्य परियोजना</h1>
-          <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">Jan AROGYA PARIYOJNA</p>
+          <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">JAN AROGYA PARIYOJANA</p>
         </div>
         
         <div style="padding: 30px; color: #333333; line-height: 1.6;">
@@ -389,7 +389,7 @@ export const sendMeetingReminderEmail = async (options) => {
         </div>
         
         <div style="background-color: #333; padding: 20px; text-align: center; font-size: 11px; color: #bbb;">
-          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJNA (JAP). All Rights Reserved.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} JAN AROGYA PARIYOJANA (JAP). All Rights Reserved.</p>
         </div>
       </div>
     `;

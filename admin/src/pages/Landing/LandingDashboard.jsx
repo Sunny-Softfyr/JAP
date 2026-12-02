@@ -10387,7 +10387,7 @@ export default function JSSAbhiyan() {
                 border: "1px solid #c8e6c9",
               }}
             >
-              PROPOSED BY
+              Owned BY
             </div>
 
             {/* Main organisation name heading */}

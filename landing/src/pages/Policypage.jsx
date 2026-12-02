@@ -6,6 +6,7 @@ const sections = [
     title: "1. About Jan Arogya Pariyojana",
     content: [
       "Jan Arogya Pariyojana is a public-welfare health awareness and assistance initiative. Our objective is to help citizens access health-related information, basic health awareness, guidance and available healthcare facilities.",
+      "Jan Arogya Pariyojana is owned by JAN KALYAN EDUCATION AND HEALTH COUNCIL.",
       "This Privacy Policy explains how information may be collected, used, stored and protected when you visit or use our website and its services."
     ],
   },

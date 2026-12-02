@@ -737,7 +737,7 @@ const TransactionHistory = () => {
                       </div>
 
                       <div className="mt-10 pt-1 border-t border-black text-center text-[11px] font-bold">
-                        Note: Original Copy for Recipient provided by Nirmanbharat Assistance Council - Tax Invoice
+                        Note: Original Copy for Recipient provided by  - Tax Invoice
                       </div>
                     </div>
                   </div>
@@ -926,7 +926,7 @@ const TransactionHistory = () => {
                   </div>
 
                   <div className="mt-10 pt-1 border-t border-black text-center text-[11px] font-bold">
-                    Note: Original Copy for Recipient provided by Nirmanbharat Assistance Council - Tax Invoice
+                    Note: Original Copy for Recipient provided by  - Tax Invoice
                   </div>
                 </div>
               </div>

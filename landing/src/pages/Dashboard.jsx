@@ -3192,18 +3192,7 @@ function MarqueeBand({ labelLine1, labelLine2, items = [], animId }) {
   );
 }
 
-const VACANCY_SCROLL_SPEED_PX_PER_SEC = 50;
-
 function VacanciesBand({ items = [] }) {
-  const deskViewportRefs = useRef([]);
-  const deskSeqRefs = useRef([]);
-  const mobViewportRefs = useRef([]);
-  const mobSeqRefs = useRef([]);
-  const [deskDurations, setDeskDurations] = useState({});
-  const [mobDurations, setMobDurations] = useState({});
-  const [deskRepeats, setDeskRepeats] = useState({});
-  const [mobRepeats, setMobRepeats] = useState({});
-
   const uniqueItems = [];
   const seenIds = new Set();
   for (const item of items || []) {
@@ -3213,282 +3202,332 @@ function VacanciesBand({ items = [] }) {
     uniqueItems.push(item);
   }
 
-  const rowGroups = [];
-  for (let i = 0; i < uniqueItems.length; i += 3) {
-    rowGroups.push(uniqueItems.slice(i, i + 3));
-  }
-
-  useEffect(() => {
-    const updateLayout = () => {
-      const nextDeskDur = {};
-      const nextDeskRep = {};
-      const nextMobDur = {};
-      const nextMobRep = {};
-
-      rowGroups.forEach((group, rowIdx) => {
-        if (group.length < 2) return;
-
-        const dVwEl = deskViewportRefs.current[rowIdx];
-        const dSeqEl = deskSeqRefs.current[rowIdx];
-        if (dVwEl && dSeqEl) {
-          const vw = dVwEl.clientWidth;
-          const sw = dSeqEl.scrollWidth;
-          if (vw > 0 && sw > 0) {
-            const repeat = Math.max(1, Math.ceil(vw / sw));
-            nextDeskRep[rowIdx] = repeat;
-            nextDeskDur[rowIdx] = Math.max(4, +((sw * repeat) / VACANCY_SCROLL_SPEED_PX_PER_SEC).toFixed(2));
-          }
-        }
-
-        const mVwEl = mobViewportRefs.current[rowIdx];
-        const mSeqEl = mobSeqRefs.current[rowIdx];
-        if (mVwEl && mSeqEl) {
-          const vw = mVwEl.clientWidth;
-          const sw = mSeqEl.scrollWidth;
-          if (vw > 0 && sw > 0) {
-            const repeat = Math.max(1, Math.ceil(vw / sw));
-            nextMobRep[rowIdx] = repeat;
-            nextMobDur[rowIdx] = Math.max(4, +((sw * repeat) / VACANCY_SCROLL_SPEED_PX_PER_SEC).toFixed(2));
-          }
-        }
-      });
-
-      setDeskRepeats(nextDeskRep);
-      setDeskDurations(nextDeskDur);
-      setMobRepeats(nextMobRep);
-      setMobDurations(nextMobDur);
-    };
-
-    updateLayout();
-    window.addEventListener("resize", updateLayout);
-    let ro;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateLayout);
-      rowGroups.forEach((_, rowIdx) => {
-        if (deskViewportRefs.current[rowIdx]) ro.observe(deskViewportRefs.current[rowIdx]);
-        if (deskSeqRefs.current[rowIdx]) ro.observe(deskSeqRefs.current[rowIdx]);
-        if (mobViewportRefs.current[rowIdx]) ro.observe(mobViewportRefs.current[rowIdx]);
-        if (mobSeqRefs.current[rowIdx]) ro.observe(mobSeqRefs.current[rowIdx]);
-      });
-    }
-    return () => {
-      window.removeEventListener("resize", updateLayout);
-      if (ro) ro.disconnect();
-    };
-  }, [uniqueItems.length, items]);
-
   if (uniqueItems.length === 0) return null;
 
-  const getText = (item) =>
-    (item && typeof item === "object" ? item.english : item) || "";
+  const getEnglishPostName = (item) => {
+    const raw =
+      item && typeof item === "object"
+        ? item.post !== undefined
+          ? item.post?.en
+          : item.english
+        : item;
+    const val = raw ? String(raw).trim() : "";
+    return val || "Not specified";
+  };
+
+  const formatLastDate = (raw) => {
+    const val = raw ? String(raw).trim() : "";
+    if (!val) return "Not specified";
+
+    if (/^\d{2}-\d{2}-\d{4}$/.test(val)) return val;
+
+    const ymd = val.match(/^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/);
+    if (ymd) return `${ymd[3]}-${ymd[2]}-${ymd[1]}`;
+
+    const dmy = val.match(/^(\d{2})[/\.](\d{2})[/\.](\d{4})$/);
+    if (dmy) return `${dmy[1]}-${dmy[2]}-${dmy[3]}`;
+
+    const ymdSlash = val.match(/^(\d{4})[/\.](\d{2})[/\.](\d{2})$/);
+    if (ymdSlash) return `${ymdSlash[3]}-${ymdSlash[2]}-${ymdSlash[1]}`;
+
+    return val;
+  };
+
   const getAdvtNo = (item) =>
     item && typeof item === "object" && item.advtNo ? String(item.advtNo).trim() : "";
   const getLink = (item) =>
     item && typeof item === "object" ? item.link || "#" : "#";
-  const rowHeightD = 46;
-  const rowHeightM = 32;
-  const animId = "vac";
 
-  const renderDeskCard = (item, key) => {
+  const shouldAnimate = uniqueItems.length > 1;
+
+  const renderCard = (item, isMobile = false, isClone = false) => {
     const advtNo = getAdvtNo(item);
+    const postName = getEnglishPostName(item);
+    const lastDateText = formatLastDate(item?.lastDate);
+
     return (
       <a
-        key={key}
         href={getLink(item)}
-        className="vac-item-link"
+        tabIndex={isClone ? -1 : undefined}
+        className={isMobile ? "vac-row-card vac-row-card--mob" : "vac-row-card"}
       >
         {advtNo && (
-          <span className="vac-advt-badge">{advtNo}</span>
+          <span className={isMobile ? "vac-advt-badge vac-advt-badge--mob" : "vac-advt-badge"}>
+            {advtNo}
+          </span>
         )}
-        <span
-          className="vac-title-blink"
-          title={getText(item)}
-          style={{
-            color: "#1e293b",
-            fontSize: 13.5,
-            fontWeight: 600,
-            lineHeight: 1.3,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {getText(item)}
+        <span className={isMobile ? "vac-row-title vac-row-title--mob" : "vac-row-title"}>
+          {postName}
+        </span>
+        <span className={isMobile ? "vac-row-date vac-row-date--mob" : "vac-row-date"}>
+          Last Date: {lastDateText}
+        </span>
+        <span className={isMobile ? "vac-view-btn vac-view-btn--mob" : "vac-view-btn"}>
+          <span>View Details</span>
+          <span className="vac-view-arrow" aria-hidden="true">→</span>
         </span>
       </a>
     );
   };
 
-  const renderMobCard = (item, key) => {
-    const advtNo = getAdvtNo(item);
+  const renderVacancyRow = (item, key, isMobile = false) => {
+    if (!shouldAnimate) {
+      return (
+        <div key={key} className="vac-row-copy vac-row-copy--static">
+          {renderCard(item, isMobile, false)}
+        </div>
+      );
+    }
+
     return (
-      <a
-        key={key}
-        href={getLink(item)}
-        className="vac-item-link-mob"
-      >
-        {advtNo && (
-          <span className="vac-advt-badge-mob">{advtNo}</span>
-        )}
-        <span
-          className="vac-title-blink"
-          style={{
-            color: "#1e293b",
-            fontSize: 11,
-            fontWeight: 600,
-            lineHeight: 1.3,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {getText(item)}
-        </span>
-      </a>
+      <div key={key} className="vac-row-track">
+        <div className="vac-row-copy">
+          {renderCard(item, isMobile, false)}
+        </div>
+        <div className="vac-row-copy vac-row-copy--clone" aria-hidden="true">
+          {renderCard(item, isMobile, true)}
+        </div>
+      </div>
     );
   };
 
   return (
     <>
       <style>{`
-        ${rowGroups
-          .map(
-            (_, rowIdx) => `
-          @keyframes mq-${animId}-${rowIdx}     { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-          @keyframes mq-${animId}-mob-${rowIdx} { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-          .mq-${animId}-${rowIdx}     { animation: mq-${animId}-${rowIdx}     ${deskDurations[rowIdx] || 26}s linear infinite; will-change:transform; display: inline-flex; align-items: center; }
-          .mq-${animId}-mob-${rowIdx} { animation: mq-${animId}-mob-${rowIdx} ${mobDurations[rowIdx] || 14}s linear infinite; will-change:transform; display: inline-flex; align-items: center; }
-          .mq-${animId}-${rowIdx}:hover,
-          .mq-${animId}-mob-${rowIdx}:hover { animation-play-state: paused; }
-        `,
-          )
-          .join("")}
         .vacancies-band-desk { display: flex !important; }
         .vacancies-band-mob  { display: none !important; }
 
-        .vac-row-viewport {
+        .vac-anim-viewport {
           width: 100%;
-          container-type: inline-size;
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 4px 28px;
+          box-sizing: border-box;
           overflow: hidden;
-          display: flex;
-          align-items: center;
         }
-        .vac-row-viewport-mob {
+
+        .vac-anim-viewport--mob {
           width: 100%;
-          container-type: inline-size;
+          padding: 4px 12px;
+          box-sizing: border-box;
           overflow: hidden;
+        }
+
+        .vac-rows-list {
+          width: 100%;
           display: flex;
-          align-items: center;
-        }
-
-        /* Subtle professional blinking effect ONLY on vacancy announcement title text */
-        @keyframes vacTextBlink {
-          0%, 100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.45;
-          }
-        }
-
-        .vac-title-blink {
-          animation: vacTextBlink 2.2s ease-in-out infinite;
-          will-change: opacity;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .vac-title-blink {
-            animation: none !important;
-            opacity: 1 !important;
-          }
-        }
-
-        .vac-item-link {
-          display: inline-flex;
-          align-items: center;
+          flex-direction: column;
           gap: 10px;
-          width: fit-content;
-          margin: 0 10px;
+        }
+
+        @keyframes vacRowMarquee {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(-50%);
+          }
+        }
+
+        .vac-row-track {
+          display: flex;
+          width: 200%;
+          animation: vacRowMarquee 24s linear infinite;
+          will-change: transform;
+        }
+
+        .vac-row-copy {
+          width: 50%;
+          flex: 0 0 50%;
+          padding-right: 16px;
+          box-sizing: border-box;
+        }
+
+        .vac-row-copy--static {
+          width: 100%;
+          flex: 1 1 100%;
+          padding-right: 0;
+        }
+
+        .vac-row-card {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          width: 100%;
           box-sizing: border-box;
           background: #ffffff;
-          color: #1e293b;
-          font-weight: 600;
-          font-size: 13.5px;
-          text-decoration: none;
-          border-radius: 8px;
-          padding: 6px 14px;
-          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
           border: 1px solid #dce8dc;
-          white-space: nowrap;
-          transition: all 0.2s ease;
+          border-radius: 12px;
+          padding: 5px 20px;
+          box-shadow: 0 2px 8px rgba(7, 112, 0, 0.05);
+          text-decoration: none;
           cursor: pointer;
-          flex-shrink: 0;
+          white-space: nowrap;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
-        .vac-item-link:hover {
-          border-color: #077000 !important;
-          box-shadow: 0 3px 10px rgba(7, 112, 0, 0.12) !important;
-          transform: translateY(-1px);
-          background-color: #fcfffc !important;
+
+        .vac-row-card:hover {
+          border-color: #077000;
+          box-shadow: 0 6px 18px rgba(7, 112, 0, 0.12);
+          background-color: #fcfffc;
         }
+
         .vac-advt-badge {
           display: inline-flex;
           align-items: center;
-          padding: 2px 8px;
-          border-radius: 6px;
+          flex: none;
+          padding: 2.5px 11px;
+          border-radius: 7px;
           background: #f0fdf4;
           border: 1px solid #bbf7d0;
           color: #15803d;
-          font-size: 11px;
+          font-size: 13.5px;
           font-weight: 700;
           letter-spacing: 0.02em;
           white-space: nowrap;
-          flex-shrink: 0;
         }
 
-        .vac-item-link-mob {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          width: fit-content;
-          margin: 0 6px;
-          box-sizing: border-box;
-          background: #ffffff;
+        .vac-row-title {
+          flex: 1 1 0%;
+          min-width: 0;
+          margin-left: clamp(16px, 2.2vw, 48px);
           color: #1e293b;
+          font-size: 16.5px;
           font-weight: 600;
-          font-size: 11px;
-          text-decoration: none;
-          border-radius: 6px;
-          padding: 4px 10px;
-          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-          border: 1px solid #dce8dc;
+          line-height: 1.35;
           white-space: nowrap;
-          transition: all 0.2s ease;
-          flex-shrink: 0;
         }
-        .vac-advt-badge-mob {
+
+        .vac-row-date {
+          flex: none;
+          margin-right: clamp(48px, 7vw, 112px);
+          color: #334155;
+          font-size: 13.5px;
+          font-weight: 600;
+          white-space: nowrap;
+        }
+
+        .vac-view-btn {
           display: inline-flex;
           align-items: center;
-          padding: 1.5px 6px;
-          border-radius: 4px;
-          background: #f0fdf4;
-          border: 1px solid #bbf7d0;
-          color: #15803d;
-          font-size: 9.5px;
+          justify-content: center;
+          flex: none;
+          gap: 6px;
+          padding: 5px 18px;
+          border-radius: 8px;
+          background: #077000;
+          color: #ffffff;
+          font-size: 13.5px;
           font-weight: 700;
-          letter-spacing: 0.02em;
+          line-height: 1.2;
           white-space: nowrap;
-          flex-shrink: 0;
+          box-shadow: 0 2px 6px rgba(7, 112, 0, 0.18);
+          transition: background-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .vac-item-link-mob:active {
+
+        .vac-view-arrow {
+          display: inline-block;
+          transition: transform 0.2s ease;
+        }
+
+        .vac-row-card:hover .vac-view-btn {
+          background: #055a00;
+          box-shadow: 0 4px 12px rgba(7, 112, 0, 0.28);
+        }
+
+        .vac-row-card:hover .vac-view-arrow {
+          transform: translateX(3px);
+        }
+
+        @media (max-width: 1023px) {
+          .vac-anim-viewport {
+            padding: 4px 20px;
+          }
+          .vac-row-card {
+            flex-wrap: wrap;
+            white-space: normal;
+            gap: 8px 14px;
+            padding: 6px 16px;
+          }
+          .vac-row-title {
+            flex: 1 1 240px;
+            margin-left: 0;
+            white-space: normal;
+            word-break: break-word;
+          }
+          .vac-row-date {
+            margin-right: 0;
+            white-space: normal;
+          }
+        }
+
+        .vac-row-card--mob {
+          flex-direction: column;
+          align-items: flex-start;
+          white-space: normal;
+          gap: 7px;
+          padding: 5.5px 14px;
+          border-radius: 10px;
+        }
+
+        .vac-row-card--mob:active {
           border-color: #077000;
           background-color: #fcfffc;
         }
 
-        @media (min-width: 768px) and (max-width: 1150px) {
-          .vacancies-inner-desk {
-            padding: 0 20px !important;
-          }
+        .vac-advt-badge--mob {
+          font-size: 12px;
+          padding: 2.5px 9px;
+          border-radius: 6px;
+        }
+
+        .vac-row-title--mob {
+          flex: none;
+          width: 100%;
+          margin-left: 0;
+          font-size: 14.5px;
+          line-height: 1.4;
+          white-space: normal;
+          word-break: break-word;
+        }
+
+        .vac-row-date--mob {
+          margin-right: 0;
+          font-size: 12.5px;
+          white-space: normal;
+        }
+
+        .vac-view-btn--mob {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 6.5px 14px;
+          font-size: 13px;
         }
 
         @media (max-width: 767px) {
           .vacancies-band-desk { display: none !important; }
           .vacancies-band-mob  { display: flex !important; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .vac-row-card,
+          .vac-view-btn,
+          .vac-view-arrow {
+            transition: none !important;
+          }
+          .vac-row-track {
+            animation: none !important;
+            width: 100% !important;
+            transform: none !important;
+          }
+          .vac-row-copy {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+            padding-right: 0 !important;
+          }
+          .vac-row-copy--clone {
+            display: none !important;
+          }
         }
       `}</style>
 
@@ -3500,7 +3539,7 @@ function VacanciesBand({ items = [] }) {
           borderTop: "1px solid #dce8dc",
           borderBottom: "1px solid #dce8dc",
           width: "100%",
-          padding: "24px 0 20px 0",
+          padding: "24px 0 22px 0",
           boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
@@ -3568,76 +3607,13 @@ function VacanciesBand({ items = [] }) {
           </h2>
         </div>
 
-        {/* Full-Width Horizontal Scrolling Announcements Container */}
-        <div
-          className="vacancies-inner-desk"
-          style={{
-            width: "100%",
-            maxWidth: 1400,
-            margin: "0 auto",
-            padding: "0 28px",
-            boxSizing: "border-box",
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            gap: 8,
-          }}
-        >
-          {rowGroups.map((group, rowIdx) => {
-            const rowShouldScroll = group.length >= 2;
-            const repeat = deskRepeats[rowIdx] || 1;
-            return (
-              <div
-                key={rowIdx}
-                ref={(el) => { deskViewportRefs.current[rowIdx] = el; }}
-                className="vac-row-viewport"
-                style={{
-                  height: rowHeightD - 8,
-                  justifyContent: rowShouldScroll ? "flex-start" : "center",
-                  WebkitMaskImage: rowShouldScroll
-                    ? "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)"
-                    : "none",
-                  maskImage: rowShouldScroll
-                    ? "linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%)"
-                    : "none",
-                }}
-              >
-                {rowShouldScroll ? (
-                  <div
-                    className={`mq-${animId}-${rowIdx}`}
-                    style={{
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {[0, 1].map((half) => (
-                      <div
-                        key={half}
-                        style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
-                        aria-hidden={half === 1 ? "true" : undefined}
-                      >
-                        {Array.from({ length: repeat }).map((_, rIdx) => (
-                          <div
-                            key={rIdx}
-                            ref={half === 0 && rIdx === 0 ? (el) => { deskSeqRefs.current[rowIdx] = el; } : null}
-                            style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
-                          >
-                            {group.map((item, idx) => renderDeskCard(item, `${rowIdx}-${half}-${rIdx}-${idx}`))}
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div
-                    style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
-                  >
-                    {group.map((item, idx) => renderDeskCard(item, `${rowIdx}-s-${idx}`))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        {/* Dedicated Single Animation Viewport */}
+        <div className="vac-anim-viewport">
+          <div className="vac-rows-list">
+            {uniqueItems.map((item, idx) =>
+              renderVacancyRow(item, item?.id || item?._id || idx, false)
+            )}
+          </div>
         </div>
       </div>
 
@@ -3648,7 +3624,7 @@ function VacanciesBand({ items = [] }) {
           background: "linear-gradient(180deg, #f7faf7 0%, #edf5ed 100%)",
           borderTop: "1px solid #dce8dc",
           borderBottom: "1px solid #dce8dc",
-          padding: "16px 0 12px 0",
+          padding: "16px 0 14px 0",
           width: "100%",
           boxSizing: "border-box",
           display: "flex",
@@ -3663,7 +3639,7 @@ function VacanciesBand({ items = [] }) {
             flexDirection: "column",
             alignItems: "center",
             textAlign: "center",
-            marginBottom: 10,
+            marginBottom: 12,
             padding: "0 10px",
           }}
         >
@@ -3716,73 +3692,13 @@ function VacanciesBand({ items = [] }) {
           </h2>
         </div>
 
-        {/* Mobile Horizontal Ticker */}
-        <div
-          style={{
-            width: "100%",
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            gap: 4,
-            padding: "0 10px",
-            boxSizing: "border-box",
-          }}
-        >
-          {rowGroups.map((group, rowIdx) => {
-            const rowShouldScroll = group.length >= 2;
-            const repeat = mobRepeats[rowIdx] || 1;
-            return (
-              <div
-                key={rowIdx}
-                ref={(el) => { mobViewportRefs.current[rowIdx] = el; }}
-                className="vac-row-viewport-mob"
-                style={{
-                  minHeight: rowHeightM - 4,
-                  justifyContent: rowShouldScroll ? "flex-start" : "center",
-                  WebkitMaskImage: rowShouldScroll
-                    ? "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)"
-                    : "none",
-                  maskImage: rowShouldScroll
-                    ? "linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%)"
-                    : "none",
-                }}
-              >
-                {rowShouldScroll ? (
-                  <div
-                    className={`mq-${animId}-mob-${rowIdx}`}
-                    style={{
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {[0, 1].map((half) => (
-                      <div
-                        key={half}
-                        style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
-                        aria-hidden={half === 1 ? "true" : undefined}
-                      >
-                        {Array.from({ length: repeat }).map((_, rIdx) => (
-                          <div
-                            key={rIdx}
-                            ref={half === 0 && rIdx === 0 ? (el) => { mobSeqRefs.current[rowIdx] = el; } : null}
-                            style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
-                          >
-                            {group.map((item, idx) => renderMobCard(item, `${rowIdx}-${half}-${rIdx}-${idx}`))}
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div
-                    style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
-                  >
-                    {group.map((item, idx) => renderMobCard(item, `${rowIdx}-s-${idx}`))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        {/* Mobile Dedicated Single Animation Viewport */}
+        <div className="vac-anim-viewport--mob">
+          <div className="vac-rows-list">
+            {uniqueItems.map((item, idx) =>
+              renderVacancyRow(item, `mob-${item?.id || item?._id || idx}`, true)
+            )}
+          </div>
         </div>
       </div>
     </>

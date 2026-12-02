@@ -18,12 +18,10 @@ import {
   getRazorpayKeyId,
   getWebhookSecret,
 } from "../utils/razorpay.js";
-import {
-  isCertificateTestPreviewEnabled,
-  generateDonationCertificatePdf,
-} from "../utils/donationCertificatePdf.js";
+import { generateDonationCertificatePdf } from "../utils/donationCertificatePdf.js";
 import { getCertificateOrgConfig } from "../utils/certificateConfig.js";
 import {
+  isCertificateTestPreviewEnabled,
   issueOrGetDonationCertificate,
   issueOrGetApplicationCertificate,
   generateGuestCertificateToken,
@@ -596,9 +594,11 @@ async function reconcilePaidDonation({
   }
 
   if (updatedDonation?._id) {
-    issueOrGetDonationCertificate(updatedDonation._id).catch((err) => {
+    try {
+      await issueOrGetDonationCertificate(updatedDonation._id);
+    } catch (err) {
       console.error("Donation certificate sync error:", err.message);
-    });
+    }
   }
 
   return updatedDonation;
@@ -855,10 +855,23 @@ export async function verifyDonationPayment(req, res) {
         },
       });
 
-      const certDownloadToken = generateGuestCertificateToken(
-        updated._id,
-        updated.razorpayPaymentId || paymentId
+      let cert = null;
+      try {
+        cert = await issueOrGetDonationCertificate(updated._id);
+      } catch (certErr) {
+        console.error("Verify payment certificate issue error:", certErr.message);
+      }
+
+      const certAvailable = Boolean(
+        cert && (!cert.isTestMode || isCertificateTestPreviewEnabled())
       );
+
+      const certDownloadToken = certAvailable
+        ? generateGuestCertificateToken(
+            updated._id,
+            updated.razorpayPaymentId || paymentId
+          )
+        : null;
 
       return res.json({
         success: true,
@@ -1094,10 +1107,17 @@ export async function getPublicDonationStatus(req, res) {
 
     // Strictly return non-PII summary. Donor first/display name only returned if caller presents matching orderId.
     const orderMatches = orderId && donation.razorpayOrderId && String(orderId) === donation.razorpayOrderId;
-    const certDownloadToken =
-      orderMatches && donation.paymentStatus === "paid" && donation.razorpayPaymentId
-        ? generateGuestCertificateToken(donation._id, donation.razorpayPaymentId)
-        : null;
+    let certDownloadToken = null;
+    if (orderMatches && donation.paymentStatus === "paid" && donation.razorpayPaymentId) {
+      try {
+        const cert = await issueOrGetDonationCertificate(donation._id);
+        if (cert && (!cert.isTestMode || isCertificateTestPreviewEnabled())) {
+          certDownloadToken = generateGuestCertificateToken(donation._id, donation.razorpayPaymentId);
+        }
+      } catch (certErr) {
+        console.error("Public status certificate issue error:", certErr.message);
+      }
+    }
 
     return res.json({
       success: true,
@@ -2117,12 +2137,15 @@ export async function getAdminDonationsList(req, res) {
       if (c.applicationId) certByApplicationId.set(c.applicationId.toString(), c);
     }
 
+    const testCertificatesEnabled = isCertificateTestPreviewEnabled();
     const enrichedRows = pageRows.map((row) => {
       const cert =
         row.sourceType === "APPLICATION_FEE"
           ? certByApplicationId.get(row._id.toString())
           : certByDonationId.get(row._id.toString());
       const isPaid = row.paymentStatus === "paid";
+      const isTestRow = cert ? Boolean(cert.isTestMode) : row.isTestMode !== false;
+      const canDownload = Boolean(cert || isPaid) && (!isTestRow || testCertificatesEnabled);
       return {
         ...row,
         certificateNumber: cert?.certificateNumber || null,
@@ -2131,7 +2154,7 @@ export async function getAdminDonationsList(req, res) {
           : isPaid
           ? "eligible_pending_sync"
           : "not_eligible",
-        canDownloadCertificate: Boolean(cert || isPaid),
+        canDownloadCertificate: canDownload,
       };
     });
 
@@ -2542,29 +2565,33 @@ export async function getAdminAuditLogs(req, res) {
 export function evaluateDonationCertificateEligibility(donation, paymentRecord = null) {
   if (!donation) return { eligible: false, reason: "not_found" };
 
+  if (
+    donation.paymentStatus === "refunded" ||
+    donation.donationStatus === "exception_refunded" ||
+    (Array.isArray(donation.exceptionRecords) && donation.exceptionRecords.length > 0)
+  ) {
+    return { eligible: false, reason: "refund_or_exception" };
+  }
+
   if (donation.paymentStatus !== "paid" || donation.donationStatus !== "completed" || !donation.verifiedAt) {
     return { eligible: false, reason: "unverified_or_incomplete" };
   }
 
-  if (Array.isArray(donation.exceptionRecords) && donation.exceptionRecords.length > 0) {
-    return { eligible: false, reason: "refund_or_exception" };
-  }
-
-  if (donation.isTestMode !== false || donation.keyMode !== "live") {
-    return { eligible: false, reason: "test_or_unknown_mode" };
-  }
-
-  if (
-    !paymentRecord ||
-    paymentRecord.paymentStatus !== "paid" ||
-    paymentRecord.isTestMode !== false ||
-    paymentRecord.keyMode !== "live" ||
-    paymentRecord.verifiedBy === "none"
-  ) {
+  if (!paymentRecord || paymentRecord.paymentStatus !== "paid" || paymentRecord.verifiedBy === "none") {
     return { eligible: false, reason: "payment_not_verified_live" };
   }
 
-  return { eligible: true, reason: "eligible" };
+  const isLiveDonation =
+    donation.isTestMode === false &&
+    donation.keyMode === "live" &&
+    paymentRecord.isTestMode === false &&
+    paymentRecord.keyMode === "live";
+
+  if (!isLiveDonation && !isCertificateTestPreviewEnabled()) {
+    return { eligible: false, reason: "test_or_unknown_mode" };
+  }
+
+  return { eligible: true, reason: isLiveDonation ? "eligible" : "eligible_test_mode" };
 }
 
 /**
@@ -2830,7 +2857,7 @@ export async function downloadDonationCertificate(req, res) {
 
     const pdfBuffer = await generateDonationCertificatePdf(
       buildPdfPayloadFromCertificate(cert),
-      { isTestPreview: Boolean(cert.isTestMode) }
+      { isTestPreview: false }
     );
 
     const safeRef = String(cert.certificateNumber || donation.donationReference || "donation").replace(
@@ -2886,7 +2913,7 @@ export async function downloadApplicationCertificate(req, res) {
 
     const pdfBuffer = await generateDonationCertificatePdf(
       buildPdfPayloadFromCertificate(cert),
-      { isTestPreview: Boolean(cert.isTestMode) }
+      { isTestPreview: false }
     );
 
     const safeRef = String(cert.certificateNumber || application.applicationNumber || "certificate").replace(
@@ -2962,7 +2989,7 @@ export async function downloadPublicGuestDonationCertificate(req, res) {
 
     const pdfBuffer = await generateDonationCertificatePdf(
       buildPdfPayloadFromCertificate(cert),
-      { isTestPreview: Boolean(cert.isTestMode) }
+      { isTestPreview: false }
     );
 
     const safeRef = String(cert.certificateNumber || donation.donationReference || "donation").replace(
@@ -3013,9 +3040,17 @@ export async function downloadAdminIndividualCertificate(req, res) {
       });
     }
 
+    if (cert.isTestMode && !isCertificateTestPreviewEnabled()) {
+      return res.status(503).json({
+        success: false,
+        error: "Certificate download disabled",
+        message: "Test-mode certificate download is disabled.",
+      });
+    }
+
     const pdfBuffer = await generateDonationCertificatePdf(
       buildPdfPayloadFromCertificate(cert),
-      { isTestPreview: Boolean(cert.isTestMode) }
+      { isTestPreview: false }
     );
 
     const safeNo = String(cert.certificateNumber || "certificate").replace(/[^A-Za-z0-9_-]/g, "_");

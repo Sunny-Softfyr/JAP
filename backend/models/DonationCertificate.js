@@ -10,12 +10,10 @@ const donationCertificateSchema = new mongoose.Schema(
     donationId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Donation",
-      default: null,
     },
     applicationId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Application",
-      default: null,
     },
     applicantUserId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -78,8 +76,20 @@ const donationCertificateSchema = new mongoose.Schema(
 );
 
 donationCertificateSchema.index({ certificateNumber: 1 }, { unique: true });
-donationCertificateSchema.index({ donationId: 1 }, { unique: true, sparse: true });
-donationCertificateSchema.index({ applicationId: 1 }, { unique: true, sparse: true });
+donationCertificateSchema.index(
+  { donationId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { donationId: { $type: "objectId" } },
+  }
+);
+donationCertificateSchema.index(
+  { applicationId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { applicationId: { $type: "objectId" } },
+  }
+);
 donationCertificateSchema.index({ applicantUserId: 1, createdAt: -1 });
 
 const DonationCertificate = mongoose.model(

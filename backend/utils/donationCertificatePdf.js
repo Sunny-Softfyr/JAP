@@ -10,13 +10,11 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "../..");
 
 /**
- * Strictly gates test-mode certificate preview to local development with explicit opt-in flag.
+ * Enables test-mode certificate issuance & download when CERTIFICATE_TEST_PREVIEW === "true"
+ * (independent of NODE_ENV, since staging/demo deployments may run with NODE_ENV=production).
  */
 export function isCertificateTestPreviewEnabled() {
-  return (
-    process.env.NODE_ENV === "development" &&
-    process.env.CERTIFICATE_TEST_PREVIEW === "true"
-  );
+  return process.env.CERTIFICATE_TEST_PREVIEW === "true";
 }
 
 function escapeHtml(value) {
@@ -212,13 +210,9 @@ export function buildDonationCertificateHtml(certData, options = {}) {
       "N/A"
   );
 
-  const rawCertNo = String(
+  const certificateNo = String(
     certData?.certificateNumber || certData?.donationReference || "PREVIEW"
   ).trim();
-  const certificateNo =
-    isTestPreview && !rawCertNo.startsWith("TEST-")
-      ? `TEST-${rawCertNo}`
-      : rawCertNo;
 
   const verifyUrl =
     options.verifyUrl ||
@@ -589,7 +583,6 @@ export function buildDonationCertificateHtml(certData, options = {}) {
   <div class="cert-outer">
     <div class="cert-inner">
       <div class="ashoka-watermark">${buildAshokaWatermarkSvg()}</div>
-      ${isTestPreview ? `<div class="test-watermark">TEST – NOT VALID</div>` : ""}
 
       <div class="content-layer">
         <div>

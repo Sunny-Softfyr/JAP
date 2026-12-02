@@ -4,23 +4,59 @@ import Donation from "../models/Donation.js";
 import DonationPayment from "../models/DonationPayment.js";
 import Application from "../models/Application.js";
 import DonationCertificate from "../models/DonationCertificate.js";
+import CertificateCounter from "../models/CertificateCounter.js";
 import { getRazorpayCredentials } from "./razorpay.js";
 import { generateScopedToken, verifyToken } from "./jwt.js";
 
 export function isCertificateTestPreviewEnabled() {
-  return (
-    process.env.NODE_ENV === "development" &&
-    process.env.CERTIFICATE_TEST_PREVIEW === "true"
-  );
+  return process.env.CERTIFICATE_TEST_PREVIEW === "true";
 }
 
-function generateIndividualCertNumber(sourceType, isTestMode = false) {
+/**
+ * Generates a globally unique, concurrency-safe common certificate number
+ * in the format JAP-DON-YYYY-XXXXXXXX shared across both NORMAL_DONATION
+ * and APPLICATION_FEE certificates.
+ */
+async function getNextCommonCertificateNumber() {
   const year = new Date().getFullYear();
-  const suffix = crypto.randomBytes(4).toString("hex").toUpperCase();
-  const typeCode = sourceType === "APPLICATION_FEE" ? "APP" : "DON";
-  return isTestMode
-    ? `TEST-JAP-${typeCode}-${year}-${suffix}`
-    : `JAP-${typeCode}-${year}-${suffix}`;
+  const counterKey = `JAP-DON-${year}`;
+
+  const existingCounter = await CertificateCounter.findById(counterKey).lean();
+  if (!existingCounter) {
+    // Inspect existing sequential records for this year so we never collide
+    const pattern = new RegExp(`^JAP-DON-${year}-(\\d{8})$`);
+    const existingCerts = await DonationCertificate.find({
+      certificateNumber: pattern,
+    })
+      .select("certificateNumber")
+      .lean();
+
+    let maxSeq = 0;
+    for (const row of existingCerts) {
+      const m = String(row.certificateNumber || "").match(pattern);
+      if (m) {
+        const val = parseInt(m[1], 10);
+        if (Number.isFinite(val) && val > maxSeq) {
+          maxSeq = val;
+        }
+      }
+    }
+
+    await CertificateCounter.findOneAndUpdate(
+      { _id: counterKey },
+      { $setOnInsert: { seq: maxSeq } },
+      { upsert: true, new: true }
+    ).lean();
+  }
+
+  const updated = await CertificateCounter.findOneAndUpdate(
+    { _id: counterKey },
+    { $inc: { seq: 1 } },
+    { new: true, upsert: true }
+  ).lean();
+
+  const nextSeq = Number(updated?.seq || 1);
+  return `JAP-DON-${year}-${String(nextSeq).padStart(8, "0")}`;
 }
 
 export function generateGuestCertificateToken(donationId, paymentId) {
@@ -84,34 +120,39 @@ export async function issueOrGetDonationCertificate(donationId) {
     paymentRecord.isTestMode !== false ||
     paymentRecord.keyMode !== "live";
 
-  const certNumber = generateIndividualCertNumber("NORMAL_DONATION", isTestMode);
-
-  try {
-    const created = await DonationCertificate.create({
-      sourceType: "NORMAL_DONATION",
-      donationId: donation._id,
-      applicationId: null,
-      applicantUserId: donation.donorUserId || null,
-      certificateNumber: certNumber,
-      recipientName: String(donation.donorName || "Valued Donor").trim(),
-      amount: Number(donation.amount),
-      currency: donation.currency || "INR",
-      paymentDate: new Date(donation.verifiedAt || donation.createdAt),
-      paymentMethod: paymentRecord.paymentMethod || "Online Payment",
-      transactionId: String(
-        donation.razorpayPaymentId || paymentRecord.razorpayPaymentId || donation.donationReference || ""
-      ),
-      isTestMode,
-      status: "active",
-      issuedAt: new Date(),
-    });
-    return created.toObject();
-  } catch (err) {
-    if (err?.code === 11000) {
-      return DonationCertificate.findOne({ donationId: donation._id }).lean();
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const certNumber = await getNextCommonCertificateNumber();
+    try {
+      const created = await DonationCertificate.create({
+        sourceType: "NORMAL_DONATION",
+        donationId: donation._id,
+        applicantUserId: donation.donorUserId || undefined,
+        certificateNumber: certNumber,
+        recipientName: String(donation.donorName || "Valued Donor").trim(),
+        amount: Number(donation.amount),
+        currency: donation.currency || "INR",
+        paymentDate: new Date(donation.verifiedAt || donation.createdAt),
+        paymentMethod: paymentRecord.paymentMethod || "Online Payment",
+        transactionId: String(
+          donation.razorpayPaymentId || paymentRecord.razorpayPaymentId || donation.donationReference || ""
+        ),
+        isTestMode,
+        status: "active",
+        issuedAt: new Date(),
+      });
+      return created.toObject();
+    } catch (err) {
+      if (err?.code === 11000) {
+        const concurrent = await DonationCertificate.findOne({ donationId: donation._id }).lean();
+        if (concurrent) return concurrent;
+        if (attempt < 4 && err?.keyPattern?.certificateNumber) {
+          continue;
+        }
+      }
+      throw err;
     }
-    throw err;
   }
+  return DonationCertificate.findOne({ donationId: donation._id }).lean();
 }
 
 /**
@@ -149,30 +190,36 @@ export async function issueOrGetApplicationCertificate(applicationId) {
 
   const gatewayId = String(app.paymentId || "").trim();
   const isTestMode = gatewayIsTest || gatewayId.startsWith("pay_test_");
-  const certNumber = generateIndividualCertNumber("APPLICATION_FEE", isTestMode);
 
-  try {
-    const created = await DonationCertificate.create({
-      sourceType: "APPLICATION_FEE",
-      donationId: null,
-      applicationId: app._id,
-      applicantUserId: app.createdBy || null,
-      certificateNumber: certNumber,
-      recipientName: String(app.candidateName || "Valued Contributor").trim(),
-      amount: Number(app.amount),
-      currency: "INR",
-      paymentDate: new Date(app.updatedAt || app.createdAt),
-      paymentMethod: app.paymentMethod || "Online Payment",
-      transactionId: gatewayId,
-      isTestMode,
-      status: "active",
-      issuedAt: new Date(),
-    });
-    return created.toObject();
-  } catch (err) {
-    if (err?.code === 11000) {
-      return DonationCertificate.findOne({ applicationId: app._id }).lean();
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const certNumber = await getNextCommonCertificateNumber();
+    try {
+      const created = await DonationCertificate.create({
+        sourceType: "APPLICATION_FEE",
+        applicationId: app._id,
+        applicantUserId: app.createdBy || undefined,
+        certificateNumber: certNumber,
+        recipientName: String(app.candidateName || "Valued Contributor").trim(),
+        amount: Number(app.amount),
+        currency: "INR",
+        paymentDate: new Date(app.updatedAt || app.createdAt),
+        paymentMethod: app.paymentMethod || "Online Payment",
+        transactionId: gatewayId,
+        isTestMode,
+        status: "active",
+        issuedAt: new Date(),
+      });
+      return created.toObject();
+    } catch (err) {
+      if (err?.code === 11000) {
+        const concurrent = await DonationCertificate.findOne({ applicationId: app._id }).lean();
+        if (concurrent) return concurrent;
+        if (attempt < 4 && err?.keyPattern?.certificateNumber) {
+          continue;
+        }
+      }
+      throw err;
     }
-    throw err;
   }
+  return DonationCertificate.findOne({ applicationId: app._id }).lean();
 }

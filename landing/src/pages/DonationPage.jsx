@@ -917,6 +917,10 @@ export default function DonationPage({
 
           <div
             style={{
+              width: "100%",
+              maxWidth: 480,
+              margin: "0 auto",
+              aspectRatio: "1 / 1",
               borderRadius: 16,
               overflow: "hidden",
               border: "2px solid #BBF7D0",
@@ -927,7 +931,7 @@ export default function DonationPage({
             <img
               src={healthcareImg}
               alt="Jan Arogya Pariyojana Healthcare Camp"
-              style={{ width: "100%", height: "auto", display: "block", objectFit: "cover", aspectRatio: "4 / 3" }}
+              style={{ width: "100%", height: "auto", display: "block", objectFit: "contain", aspectRatio: "1 / 1" }}
             />
           </div>
         </div>

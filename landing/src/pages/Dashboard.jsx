@@ -2557,7 +2557,7 @@
 //         .notif-cards-mobile  { display: none !important; }
 
 //         .stat-num          { font-size: 22px; }
-//         .stat-icon-desktop { display: block; }
+//         .stat-icon-desktop { display: flex; align-items: center; justify-content: center; }
 //         .stat-icon-mobile  { display: none; }
 //         .stat-label        { font-size: 13px; }
 
@@ -2716,6 +2716,7 @@
 // }
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { UsersRound, HandHeart, Stethoscope, Flower2, Award } from "lucide-react";
 import myGovLogo from "../assets/jss1.png";
 import unicefLogo from "../assets/jss2.png";
 import nitiAayogLogo from "../assets/jss3.jpeg";
@@ -3476,7 +3477,7 @@ function VacanciesBand({ items = [] }) {
         .vac-row-track {
           display: flex;
           width: 200%;
-          animation: vacRowMarquee 24s linear infinite;
+          animation: vacRowMarquee 32s linear infinite;
           will-change: transform;
         }
 
@@ -3669,7 +3670,7 @@ function VacanciesBand({ items = [] }) {
         @media (max-width: 767px) {
           .vacancies-band-desk { display: none !important; }
           .vacancies-band-mob  { display: flex !important; }
-          .vac-row-track       { animation-duration: 19.2s; }
+          .vac-row-track       { animation-duration: 25.6s; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -6352,28 +6353,32 @@ function HomePage({ onNavigate }) {
 
   const statsData = [
     {
-      icon: <PersonIcon color="#3AB000" size={30} />,
-      mobileIcon: <PersonIcon color="#3AB000" size={22} />,
+      icon: <UsersRound size={26} color="#16a34a" strokeWidth={2} />,
+      mobileIcon: <UsersRound size={20} color="#16a34a" strokeWidth={2} />,
+      iconBg: "rgba(22, 163, 74, 0.1)",
       num: currentJoined.toLocaleString("en-IN"),
-      label: "Joined Us",
+      label: "REGISTERED MEMBERS",
     },
     {
-      icon: <PersonIcon color="#1565c0" size={30} />,
-      mobileIcon: <PersonIcon color="#1565c0" size={22} />,
+      icon: <HandHeart size={26} color="#1565c0" strokeWidth={2} />,
+      mobileIcon: <HandHeart size={20} color="#1565c0" strokeWidth={2} />,
+      iconBg: "rgba(21, 101, 192, 0.1)",
       num: currentBenefits.toLocaleString("en-IN"),
-      label: "Took Benefits",
+      label: "BENEFICIARIES SERVED",
     },
     {
-      icon: <DoctorIcon size={30} color="#dc2626" />,
-      mobileIcon: <DoctorIcon size={22} color="#dc2626" />,
+      icon: <Stethoscope size={26} color="#dc2626" strokeWidth={2} />,
+      mobileIcon: <Stethoscope size={20} color="#dc2626" strokeWidth={2} />,
+      iconBg: "rgba(220, 38, 38, 0.1)",
       num: currentMedical.toLocaleString("en-IN"),
-      label: "Medical Camps",
+      label: "HEALTH CHECK-UP CAMPS",
     },
     {
-      icon: <YogaIcon size={30} color="#f97316" />,
-      mobileIcon: <YogaIcon size={22} color="#f97316" />,
+      icon: <Flower2 size={26} color="#f97316" strokeWidth={2} />,
+      mobileIcon: <Flower2 size={20} color="#f97316" strokeWidth={2} />,
+      iconBg: "rgba(249, 115, 22, 0.1)",
       num: currentYoga.toLocaleString("en-IN"),
-      label: "Yoga Camps",
+      label: "YOGA & WELLNESS CAMPS",
     },
   ];
 
@@ -6592,7 +6597,7 @@ function HomePage({ onNavigate }) {
           {statsData.map((s, i) => (
             <div key={i} className="stat-cell">
               <div className="stat-content-wrapper">
-                <div className="stat-icon-bg">
+                <div className="stat-icon-bg" style={{ background: s.iconBg }}>
                   <span className="stat-icon-desktop">{s.icon}</span>
                   <span className="stat-icon-mobile">{s.mobileIcon}</span>
                 </div>
@@ -6936,11 +6941,8 @@ function HomePage({ onNavigate }) {
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="5" width="20" height="14" rx="2" />
-                    <line x1="2" y1="10" x2="22" y2="10" />
-                  </svg>
+                <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <Award size={22} color="#fff" strokeWidth={2.2} />
                 </div>
                 <div>
                   <h2
@@ -6953,7 +6955,7 @@ function HomePage({ onNavigate }) {
                       lineHeight: 1.2,
                     }}
                   >
-                    Jan Arogya Health Card
+                    Dummy Donation Certificate
                   </h2>
                   <div
                     style={{
@@ -6964,7 +6966,7 @@ function HomePage({ onNavigate }) {
                       marginTop: 2,
                     }}
                   >
-                    डिजिटल स्वास्थ्य सदस्यता पहचान पत्र
+                    दान प्रमाण पत्र का नमूना
                   </div>
                 </div>
               </div>
@@ -6984,7 +6986,7 @@ function HomePage({ onNavigate }) {
                   flexShrink: 0,
                 }}
               >
-                OFFICIAL PREVIEW
+                SAMPLE PREVIEW
               </span>
             </div>
 
@@ -6996,19 +6998,17 @@ function HomePage({ onNavigate }) {
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                padding: "16px 20px",
+                padding: "8px",
                 background: "linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)",
-                minHeight: 200,
               }}
             >
               <div
                 style={{
                   width: "100%",
-                  maxWidth: 440,
                   borderRadius: 8,
                   overflow: "hidden",
-                  boxShadow: "0 10px 25px -3px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.06)",
-                  border: "1.5px solid #e2e8f0",
+                  boxShadow: "0 6px 18px rgba(0, 0, 0, 0.08)",
+                  border: "1px solid #e2e8f0",
                   transition: "transform 0.25s ease, box-shadow 0.25s ease",
                   // TEMP-DISABLED: membership
                   // cursor: "pointer",
@@ -7020,11 +7020,17 @@ function HomePage({ onNavigate }) {
               >
                 <img
                   src={cardImg1}
-                  alt="Jan Arogya Health Card Preview"
+                  alt="Dummy Donation Certificate Preview"
+                  width={1510}
+                  height={1041}
+                  draggable={false}
                   style={{
                     width: "100%",
                     height: "auto",
+                    objectFit: "contain",
                     display: "block",
+                    aspectRatio: "1510 / 1041",
+                    borderRadius: 6,
                   }}
                 />
               </div>
@@ -7036,15 +7042,14 @@ function HomePage({ onNavigate }) {
                   alignItems: "center",
                   justifyContent: "space-between",
                   width: "100%",
-                  maxWidth: 440,
-                  marginTop: 12,
-                  paddingTop: 10,
+                  marginTop: 8,
+                  paddingTop: 8,
                   borderTop: "1px dashed #cbd5e1",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                  <span style={{ fontSize: 11.5, color: "#166534", fontWeight: 700 }}>Verified Beneficiary Facility</span>
+                  <span style={{ fontSize: 11.5, color: "#166534", fontWeight: 700 }}>Sample Donation Certificate – For Reference Only</span>
                 </div>
                 {/* TEMP-DISABLED: membership */}
                 {/* <button
@@ -7130,16 +7135,13 @@ function HomePage({ onNavigate }) {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2" />
-                <line x1="2" y1="10" x2="22" y2="10" />
-              </svg>
+              <Award size={18} color="#fff" strokeWidth={2.2} style={{ flexShrink: 0 }} />
               <div>
                 <h2 style={{ color: "#fff", fontWeight: 800, fontSize: 13, margin: 0, lineHeight: 1.2 }}>
-                  Jan Arogya Health Card
+                  Dummy Donation Certificate
                 </h2>
                 <div style={{ color: "#dcfce7", fontSize: 9.5, fontWeight: 600, marginTop: 1 }}>
-                  डिजिटल स्वास्थ्य सदस्यता पहचान पत्र
+                  दान प्रमाण पत्र का नमूना
                 </div>
               </div>
             </div>
@@ -7153,15 +7155,17 @@ function HomePage({ onNavigate }) {
                 borderRadius: 3,
                 letterSpacing: "0.04em",
                 textTransform: "uppercase",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
               }}
             >
-              PREVIEW
+              SAMPLE PREVIEW
             </span>
           </div>
 
           <div
             style={{
-              padding: "14px 12px",
+              padding: "6px",
               background: "linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)",
               display: "flex",
               flexDirection: "column",
@@ -7183,11 +7187,17 @@ function HomePage({ onNavigate }) {
             >
               <img
                 src={cardImg1}
-                alt="Jan Arogya Health Card Preview"
+                alt="Dummy Donation Certificate Preview"
+                width={1510}
+                height={1041}
+                draggable={false}
                 style={{
                   width: "100%",
                   height: "auto",
+                  objectFit: "contain",
                   display: "block",
+                  aspectRatio: "1510 / 1041",
+                  borderRadius: 5,
                 }}
               />
             </div>
@@ -7197,12 +7207,15 @@ function HomePage({ onNavigate }) {
                 alignItems: "center",
                 justifyContent: "space-between",
                 width: "100%",
-                marginTop: 10,
+                marginTop: 8,
                 paddingTop: 8,
                 borderTop: "1px dashed #cbd5e1",
               }}
             >
-              <span style={{ fontSize: 10.5, color: "#166534", fontWeight: 700 }}>Verified Beneficiary Facility</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span style={{ fontSize: 10.5, color: "#166534", fontWeight: 700 }}>Sample Donation Certificate – For Reference Only</span>
+              </div>
               {/* TEMP-DISABLED: membership */}
               {/* <button
                 type="button"
@@ -8537,34 +8550,48 @@ export default function JSSAbhiyan() {
               href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
               className="header-joinus-btn"
               style={{
-                background: "#14532D",
-                border: "2px solid #EAB308",
+                background: "#07552E",
+                border: "none",
                 color: "#ffffff",
-                fontWeight: 800,
-                fontSize: 14,
-                padding: "8px 18px",
-                borderRadius: 8,
+                fontWeight: 600,
+                fontSize: 13.5,
+                padding: "5px 14px 5px 6px",
+                borderRadius: "9999px",
                 cursor: "pointer",
                 textDecoration: "none",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 8,
-                letterSpacing: "0.04em",
+                letterSpacing: "0.01em",
                 lineHeight: 1.2,
                 whiteSpace: "nowrap",
-                transition: "all 0.25s ease",
+                boxShadow: "0 2px 8px rgba(7, 85, 46, 0.18)",
+                transition: "all 0.22s ease",
               }}
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              <span>Profile</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                <polyline points="9 18 15 12 9 6"></polyline>
+              <span
+                style={{
+                  width: 26,
+                  height: 26,
+                  borderRadius: "9999px",
+                  background: "#ffffff",
+                  color: "#07552E",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </span>
+              <span>My Profile</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.92 }}>
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
               </svg>
             </a>
 
@@ -8735,30 +8762,49 @@ export default function JSSAbhiyan() {
             href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
             className="header-joinus-btn-mobile"
             style={{
-              background: "#14532D",
-              border: "1.5px solid #EAB308",
+              background: "#07552E",
+              border: "none",
               color: "#ffffff",
-              fontWeight: 800,
-              fontSize: 11,
-              padding: "6px 12px",
-              borderRadius: 6,
+              fontWeight: 600,
+              fontSize: 11.5,
+              padding: "4px 10px 4px 4px",
+              borderRadius: "9999px",
               textDecoration: "none",
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 5,
+              gap: 6,
               whiteSpace: "nowrap",
               lineHeight: 1.2,
-              letterSpacing: "0.03em",
-              boxShadow: "0 2px 6px rgba(20, 83, 45, 0.25)",
+              letterSpacing: "0.01em",
+              boxShadow: "0 2px 6px rgba(7, 85, 46, 0.18)",
+              transition: "all 0.22s ease",
               flexShrink: 0,
             }}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
+            <span
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: "9999px",
+                background: "#ffffff",
+                color: "#07552E",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <span>My Profile</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.92 }}>
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
             </svg>
-            <span>Profile</span>
           </a>
         </div>
 
@@ -9567,25 +9613,12 @@ export default function JSSAbhiyan() {
         }
         .login-blink { animation: blink-red-green 2s ease-in-out infinite; }
 
-        /* ── Header JOIN US CTA Animation ── */
-        @keyframes joinUsGlow {
-          0%, 100% {
-            box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.35), 0 3px 10px rgba(20, 83, 45, 0.25);
-            border-color: #EAB308;
-          }
-          50% {
-            box-shadow: 0 0 14px 2px rgba(22, 128, 61, 0.45), 0 0 6px 1px rgba(234, 179, 8, 0.6);
-            border-color: #FACC15;
-          }
-        }
-        .header-joinus-btn,
-        .header-joinus-btn-mobile {
-          animation: joinUsGlow 2.6s infinite ease-in-out;
-        }
-        .header-joinus-btn:hover {
-          transform: translateY(-2px) scale(1.02);
-          box-shadow: 0 6px 20px rgba(20, 83, 45, 0.4), 0 0 10px rgba(234, 179, 8, 0.7) !important;
-          background: #166534 !important;
+        /* ── Header My Profile CTA Hover/Active ── */
+        .header-joinus-btn:hover,
+        .header-joinus-btn-mobile:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(7, 85, 46, 0.28) !important;
+          background: #096839 !important;
         }
         .header-joinus-btn:active,
         .header-joinus-btn-mobile:active {
@@ -9752,7 +9785,7 @@ export default function JSSAbhiyan() {
           line-height: 1.15;
           font-family: 'Inter', system-ui, sans-serif;
         }
-        .stat-icon-desktop { display: block; }
+        .stat-icon-desktop { display: flex; align-items: center; justify-content: center; }
         .stat-icon-mobile  { display: none; }
         .stat-label {
           font-size: 13px;
@@ -9902,7 +9935,7 @@ export default function JSSAbhiyan() {
           }
           .header-joinus-btn {
             font-size: 12.5px !important;
-            padding: 7px 14px !important;
+            padding: 4px 12px 4px 5px !important;
           }
           .header-right-area img[alt="Swachh Bharat"] {
             height: 68px !important;
@@ -9978,9 +10011,9 @@ export default function JSSAbhiyan() {
             height: 2.5px !important;
           }
           .header-joinus-btn {
-            font-size: 11px !important;
-            padding: 6px 10px !important;
-            gap: 5px !important;
+            font-size: 11.5px !important;
+            padding: 4px 10px 4px 4px !important;
+            gap: 6px !important;
           }
           .header-right-area img[alt="Swachh Bharat"] {
             height: 60px !important;
@@ -10291,7 +10324,7 @@ export default function JSSAbhiyan() {
 
           .hdr-mobile { padding: 8px 10px !important; gap: 8px !important; }
           .hdr-mobile-row2 { padding: 6px 8px !important; justify-content: center !important; }
-          .header-joinus-btn-mobile { font-size: 10.5px !important; padding: 5px 10px !important; }
+          .header-joinus-btn-mobile { font-size: 10.5px !important; padding: 3px 9px 3px 4px !important; gap: 5px !important; }
           .slider-stats-wrap { padding: 8px 8px !important; }
           .slider-area { height: 195px !important; min-height: 185px !important; }
           .stat-num { font-size: 15px !important; }

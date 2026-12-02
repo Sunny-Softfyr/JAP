@@ -1427,30 +1427,49 @@ function SharedLayout({ children, navigate }) {
             href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
             className="header-joinus-btn-mobile"
             style={{
-              background: "#14532D",
-              border: "1.5px solid #EAB308",
+              background: "#07552E",
+              border: "none",
               color: "#ffffff",
-              fontWeight: 800,
-              fontSize: 11,
-              padding: "6px 12px",
-              borderRadius: 6,
+              fontWeight: 600,
+              fontSize: 11.5,
+              padding: "4px 10px 4px 4px",
+              borderRadius: "9999px",
               textDecoration: "none",
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 5,
+              gap: 6,
               whiteSpace: "nowrap",
               lineHeight: 1.2,
-              letterSpacing: "0.03em",
-              boxShadow: "0 2px 6px rgba(20, 83, 45, 0.25)",
+              letterSpacing: "0.01em",
+              boxShadow: "0 2px 6px rgba(7, 85, 46, 0.18)",
+              transition: "all 0.22s ease",
               flexShrink: 0,
             }}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
+            <span
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: "9999px",
+                background: "#ffffff",
+                color: "#07552E",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <span>My Profile</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.92 }}>
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
             </svg>
-            <span>Profile</span>
           </a>
         </div>
 

@@ -125,7 +125,7 @@ const Salary = () => {
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...grayText);
-    doc.text("JSS Abhiyan - Official Payout", 195, 32, null, null, "right");
+    doc.text("JAP Abhiyan - Official Payout", 195, 32, null, null, "right");
 
     // 2. Watermark (Centered, very faint)
     if (watermarkB64) {
@@ -232,7 +232,7 @@ const Salary = () => {
     doc.setTextColor(...grayText);
     doc.setFont("helvetica", "italic");
     doc.text("This is a computer-generated official receipt. No signature is required.", 105, 275, null, null, "center");
-    doc.text("For any queries, please contact JSS Abhiyan administration.", 105, 280, null, null, "center");
+    doc.text("For any queries, please contact JAP Abhiyan administration.", 105, 280, null, null, "center");
 
     doc.save(`JAP_Receipt_${req._id.slice(-8)}.pdf`);
   };

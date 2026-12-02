@@ -617,7 +617,7 @@ const TransactionHistory = () => {
                       <div className="flex justify-between items-start mb-6">
                         {/* Logo (Left Aligned) */}
                         <div className="flex-shrink-0">
-                          <img src={jssa_logo_new} alt="JSSA Logo" className="h-24 w-auto object-contain" />
+                          <img src={jssa_logo_new} alt="JAP Logo" className="h-24 w-auto object-contain" />
                         </div>
 
                         {/* Organization Banner (Right Aligned) */}
@@ -806,7 +806,7 @@ const TransactionHistory = () => {
                   <div className="flex justify-between items-start mb-6">
                     {/* Logo (Left Aligned) */}
                     <div className="flex-shrink-0">
-                      <img src={jssa_logo_new} alt="JSSA Logo" className="h-24 w-auto object-contain" />
+                      <img src={jssa_logo_new} alt="JAP Logo" className="h-24 w-auto object-contain" />
                     </div>
 
                     {/* Organization Banner (Right Aligned) */}

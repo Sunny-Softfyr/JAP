@@ -95,7 +95,7 @@ export const AuthorizationTemplate = ({ staff, templateRef }) => {
       </div>
 
       <div className="text-center mb-8  mt-3">
-        <img src={logoLong} alt="JSSA Header" className="w-full max-w-[450px] mx-auto" />
+        <img src={logoLong} alt="JAP Header" className="w-full max-w-[450px] mx-auto" />
         <div className="w-full h-[1px] bg-green-500/30 mt-4"></div>
       </div>
 
@@ -245,7 +245,7 @@ export const ConsentTemplate = ({ staff, templateRef }) => {
       </div>
 
       <div className="text-center mb-8  mt-3">
-        <img src={logoLong} alt="JSSA Header" className="w-full max-w-[450px] mx-auto" />
+        <img src={logoLong} alt="JAP Header" className="w-full max-w-[450px] mx-auto" />
         <div className="w-full h-[1px] bg-green-500/30 mt-4"></div>
       </div>
 
@@ -333,7 +333,7 @@ export const MOUTemplate = ({ staff, templateRef }) => {
 
         {/* Centered Header */}
         <div className="text-center mb-8  mt-3">
-          <img src={logoLong} alt="JSSA Header" className="w-full max-w-[450px] mx-auto" />
+          <img src={logoLong} alt="JAP Header" className="w-full max-w-[450px] mx-auto" />
           <div className="w-full h-[1px] bg-green-500/30 mt-4"></div>
         </div>
 
@@ -618,7 +618,7 @@ export const OfferLetterTemplate = ({ staff, templateRef }) => {
         </div>
 
         <div className="text-center mb-6">
-          <img src={logoLong} alt="JSSA Header" className="w-full max-w-[550px] mx-auto" />
+          <img src={logoLong} alt="JAP Header" className="w-full max-w-[550px] mx-auto" />
           <div className="w-full h-[3px] bg-green-600/50 mt-2"></div>
         </div>
 

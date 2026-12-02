@@ -57,7 +57,7 @@ const AnnouncementBanner = () => {
             </div>
             <div className="flex flex-col">
               <span className="text-[#3AB000] text-sm md:text-base font-black uppercase tracking-[0.2em] leading-none mb-1 drop-shadow-md">
-                Jan Arogya Priyojna  OFFICIAL
+                JAN AROGYA PARIYOJANA OFFICIAL
               </span>
               <div className="h-1 w-full bg-gradient-to-r from-[#3AB000] to-transparent rounded-full shadow-sm" />
             </div>

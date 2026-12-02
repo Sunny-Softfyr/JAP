@@ -49,13 +49,13 @@ const StateSupportButton = () => {
           <div className="bg-white rounded-xl shadow-2xl border border-[#bbf7d0] overflow-hidden">
             <div className="bg-gradient-to-r from-[#3AB000] to-[#2d8a00] p-4 text-white flex items-center gap-4 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiPjwvcmVjdD4KPHBhdGggZD0iTTAgMEw4IDhaTTAgOEw4IDBaIiBzdHJva2U9IiMzQUIwMDAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLW9wYWNpdHk9IjAuMSI+PC9wYXRoPgo8L3N2Zz4=')] opacity-30"></div>
-              
+
               <div className="bg-white p-1.5 rounded-xl shadow-md shrink-0 relative z-10">
-                <img src={jssaLogo} alt="JSS Abhiyan Logo" className="h-10 w-10 object-contain" />
+                <img src={jssaLogo} alt="JAP Abhiyan Logo" className="h-10 w-10 object-contain" />
               </div>
-              
+
               <div className="text-left relative z-10 flex-1">
-                <p className="text-[10px] font-black uppercase tracking-[0.15em] text-[#e0f2d8] mb-0.5">JSS Abhiyan</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.15em] text-[#e0f2d8] mb-0.5">JAP Abhiyan</p>
                 <h3 className="text-[15px] font-black uppercase tracking-wide text-white drop-shadow-sm leading-tight">Support Help Desk</h3>
               </div>
             </div>

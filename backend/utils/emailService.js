@@ -54,7 +54,7 @@ export const sendMOUEmail = async (options) => {
     const htmlContent = `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 0; overflow: hidden;">
         <div style="background-color: #248000; padding: 20px; text-align: center;">
-          <img src="cid:jssalogo" alt="JSSA Logo" style="max-height: 70px;" />
+          <img src="cid:jssalogo" alt="JAP Logo" style="max-height: 70px;" />
           <h1 style="color: #ffffff; margin-top: 10px; font-size: 20px; letter-spacing: 1px;">जन आरोग्य परियोजना</h1>
           <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">Jan AROGYA PARIYOJNA</p>
         </div>
@@ -241,7 +241,7 @@ export const sendMeetingInvitationEmail = async (options) => {
     const htmlContent = `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 0; overflow: hidden;">
         <div style="background-color: #248000; padding: 20px; text-align: center;">
-          <img src="cid:jssalogo" alt="JSSA Logo" style="max-height: 70px;" />
+          <img src="cid:jssalogo" alt="JAP Logo" style="max-height: 70px;" />
           <h1 style="color: #ffffff; margin-top: 10px; font-size: 20px; letter-spacing: 1px;">जन आरोग्य परियोजना</h1>
           <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">Jan AROGYA PARIYOJNA</p>
         </div>
@@ -344,7 +344,7 @@ export const sendMeetingReminderEmail = async (options) => {
     const htmlContent = `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 0; overflow: hidden;">
         <div style="background-color: #248000; padding: 20px; text-align: center;">
-          <img src="cid:jssalogo" alt="JSSA Logo" style="max-height: 70px;" />
+          <img src="cid:jssalogo" alt="JAP Logo" style="max-height: 70px;" />
           <h1 style="color: #ffffff; margin-top: 10px; font-size: 20px; letter-spacing: 1px;">जन आरोग्य परियोजना</h1>
           <p style="color: #ffffff; margin: 0; font-size: 14px; opacity: 0.9;">Jan AROGYA PARIYOJNA</p>
         </div>

@@ -340,7 +340,7 @@ const CustomCertificateManagement = () => {
                           <div className="relative z-10 flex flex-col h-full">
                             {/* Logo at the top */}
                             <div className="flex justify-center mb-4 -mt-6">
-                              <img src={jssaLogo} alt="JSSA Logo" className="h-20 object-contain" />
+                              <img src={jssaLogo} alt="JAP Logo" className="h-20 object-contain" />
                             </div>
                             <CertificateViewer
                               templateId="custom-dynamic"
@@ -433,7 +433,7 @@ const CustomCertificateManagement = () => {
                     <div className="relative z-10 flex flex-col h-full">
                       {/* Logo at the top */}
                       <div className="flex justify-center mb-4 -mt-6">
-                        <img src={jssaLogo} alt="JSSA Logo" className="h-20 object-contain" />
+                        <img src={jssaLogo} alt="JAP Logo" className="h-20 object-contain" />
                       </div>
 
                       <CertificateViewer

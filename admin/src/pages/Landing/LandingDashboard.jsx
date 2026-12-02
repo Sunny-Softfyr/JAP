@@ -9300,7 +9300,7 @@ function HomePage({ onNavigate }) {
           >
             <img
               src={cardImg1}
-              alt="JSS Card"
+              alt="JAP Card"
               style={{ width: "100%", height: "auto", display: "block" }}
             />
           </div>
@@ -9346,7 +9346,7 @@ function HomePage({ onNavigate }) {
         >
           <img
             src={cardImg1}
-            alt="JSS Card"
+            alt="JAP Card"
             style={{
               width: "100%",
               height: "100%",
@@ -9913,7 +9913,7 @@ export default function JSSAbhiyan() {
         >
           <img
             src={logo}
-            alt="JSS Logo"
+            alt="JAP Logo"
             style={{
               height: 155,
               width: "auto",
@@ -10059,7 +10059,7 @@ export default function JSSAbhiyan() {
           >
             <img
               src={logo}
-              alt="JSS Logo"
+              alt="JAP Logo"
               style={{
                 height: 48,
                 width: "auto",
@@ -10277,7 +10277,7 @@ export default function JSSAbhiyan() {
           >
             <img
               src={logo1}
-              alt="JSS Logo"
+              alt="JAP Logo"
               className="ft-logo-img"
               style={{ objectFit: "contain" }}
             />
@@ -10429,7 +10429,7 @@ export default function JSSAbhiyan() {
             fontWeight: 700,
           }}
         >
-          © 2021 JSS Abhiyan. All Rights Reserved. Trademark &amp; Brands are
+          © 2026 JAP Abhiyan. All Rights Reserved. Trademark &amp; Brands are
           property of their respective owner.
         </div>
       </footer>

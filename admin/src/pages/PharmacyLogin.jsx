@@ -72,7 +72,7 @@ export default function PharmacyLogin() {
         <div className="bg-[#3AB000] pt-12 pb-8 px-8 text-center relative">
           <div className="flex justify-center mb-6">
             <div className="bg-white p-4 rounded-2xl shadow-2xl transform hover:scale-105 transition-transform duration-300">
-              <img src={logo} alt="JSSA Logo" className="h-24 md:h-28 object-contain" />
+              <img src={logo} alt="JAP Logo" className="h-24 md:h-28 object-contain" />
             </div>
           </div>
           <h1 className="text-white text-3xl font-black tracking-tight">Pharmacy Portal</h1>

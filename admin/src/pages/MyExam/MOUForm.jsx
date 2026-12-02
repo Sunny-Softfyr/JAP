@@ -786,7 +786,7 @@ const MOUForm = () => {
           key: keyId,
           amount: amountInPaise,
           currency: "INR",
-          name: "JSS Abhiyan",
+          name: "JAP Abhiyan",
           description: "MOU Fee Payment",
           order_id: orderId,
           handler: async (response) => {
@@ -1905,7 +1905,7 @@ const AuthorizationTemplate = ({ application, formData, empId, logo, detectedPos
 
       {/* Centered Header */}
       <div className="text-center mb-10 -mt-4">
-        <img src={logo} alt="JSSA Logo" className="h-20 mx-auto mb-2" />
+        <img src={logo} alt="JAP Logo" className="h-20 mx-auto mb-2" />
         <div className="text-2xl font-black text-green-700 font-hindi mb-1 leading-tight">जन आरोग्य परियोजना</div>
         <div className="text-[11px] font-black text-green-800 uppercase tracking-wide">Jan Arogya Pariyojana</div>
         <div className="text-[9px] text-gray-600 font-bold uppercase">A Project of Healthcare Research & Development Board</div>
@@ -2119,7 +2119,7 @@ const ConsentTemplate = ({ application, formData, empId, logo, detectedPost, det
 
       {/* Centered Header */}
       <div className="text-center mb-8 -mt-4">
-        <img src={logo} alt="JSSA Logo" className="h-20 mx-auto mb-2" />
+        <img src={logo} alt="JAP Logo" className="h-20 mx-auto mb-2" />
         <div className="text-2xl font-black text-green-700 font-hindi mb-1 leading-tight text-center">जन आरोग्य परियोजना</div>
         <div className="text-[11px] font-black text-green-800 uppercase tracking-wide">Jan Arogya Pariyojana</div>
         <div className="text-[9px] text-gray-600 font-bold uppercase">A Project of Healthcare Research & Development Board</div>
@@ -2284,7 +2284,7 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
 
         {/* Centered Header */}
         <div className="text-center mb-10 -mt-4">
-          <img src={logo} alt="JSSA Logo" className="h-20 mx-auto mb-2" />
+          <img src={logo} alt="JAP Logo" className="h-20 mx-auto mb-2" />
           <div className="text-2xl font-black text-green-700 font-hindi mb-1 leading-tight">जन आरोग्य परियोजना</div>
           <div className="text-[11px] font-black text-green-800 uppercase tracking-wide">Jan Arogya Pariyojana</div>
           <div className="text-[9px] text-gray-600 font-bold uppercase">A Project of Healthcare Research & Development Board</div>

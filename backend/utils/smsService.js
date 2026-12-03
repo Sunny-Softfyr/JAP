@@ -58,10 +58,10 @@ export function parseNimbusResponse(responseData) {
     ).toUpperCase();
     const codeVal = String(
       responseData.RESPONSE?.CODE ??
-        responseData.ResponseCode ??
-        responseData.code ??
-        responseData.ErrorCode ??
-        ''
+      responseData.ResponseCode ??
+      responseData.code ??
+      responseData.ErrorCode ??
+      ''
     ).toUpperCase();
     const errMsg =
       responseData.ErrorMessage ||
@@ -245,7 +245,7 @@ export const sendSMS = async (phone, message, templateId, diagMeta = null) => {
 /**
  * Send OTP using Nimbus IT
  * Approved DLT Template:
- * "Your OTP for login to Jan Arogya Priyogna is {#var#}. It is valid for 10 minutes."
+ * "Your OTP for login to Jan Arogya Pariyojana is {#var#}. It is valid for 10 minutes."
  * @param {string} phone - 10 digit mobile number
  * @param {string} otp - The OTP code
  */
@@ -257,7 +257,7 @@ export const sendOTP = async (phone, otp) => {
   }
 
   console.log(`[OTP] Preparing to send OTP to ${phone}`);
-  const message = `Your OTP for login to Jan Arogya Priyogna is ${otp}. It is valid for 10 minutes. Please do not share this OTP with anyone. - Jan Arogya Priyogna`;
+  const message = `Your OTP for login to Jan Arogya Pariyojana is ${otp}. It is valid for 10 minutes. Please do not share this OTP with anyone. - Jan Arogya Pariyojana`;
   const result = await sendSMS(phone, message, templateId);
   console.log(`[OTP] Send result for ${phone}:`, result.success ? 'SUCCESS' : 'FAILED');
   return result;
@@ -288,7 +288,7 @@ export const sendApplicationSuccessSMS = async (phone, applicantName, applicatio
   };
 
   console.log('[SMS] Preparing Application Submitted SMS');
-  const message = `Dear ${safeName}, Your application has been successfully submitted to Jan Arogya Priyogna. Application No.: ${safeAppNo} Thank you for your contribution. The application fee paid by you has been received as a donation towards the charitable objectives of our Section 8 organization. You are now a valued donor and supporter of our initiative. Regards, Jan Arogya Priyogna`;
+  const message = `Dear ${safeName}, Your application has been successfully submitted to Jan Arogya Pariyojana. Application No.: ${safeAppNo} Thank you for your contribution. The application fee paid by you has been received as a donation towards the charitable objectives of our Section 8 organization. You are now a valued donor and supporter of our initiative. Regards, Jan Arogya Pariyojana`;
   const result = await sendSMS(phone, message, templateId, diagMeta);
   console.log('[SMS] Application Submitted SMS gateway result:', result.success ? 'ACCEPTED_BY_GATEWAY' : 'REJECTED');
   return result;

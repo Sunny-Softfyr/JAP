@@ -145,6 +145,11 @@ export const galleryAPI = {
     const query = active !== null ? `?active=${active}` : "";
     return apiRequest(`/gallery${query}`, { method: "GET" });
   },
+  appreciate: async (id) => {
+    return apiRequest(`/gallery/${encodeURIComponent(id)}/appreciate`, {
+      method: "POST",
+    });
+  },
 };
 
 /**

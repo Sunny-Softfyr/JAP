@@ -187,7 +187,118 @@ export const initClaimEscalationCron = () => {
  * Scheduled task to automatically assign certificates on 1st of every month
  * for the preceding month based on card creation and target achievements.
  */
+import crypto from "crypto";
+import Gallery from "./models/Gallery.js";
+import SchedulerRun from "./models/SchedulerRun.js";
 import { processAutoAssignmentEngine } from "./controllers/certificateController.js";
+
+function getIstDateString(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+function getIstHour(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  return Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+}
+
+/**
+ * Daily Gallery Promotional Points job (idempotent per IST date via scheduler_runs unique key).
+ * Increments `promotionalPoints` by an independent random integer in [50, 100]
+ * for every active, non-deleted gallery image. Never modifies `appreciationCount`.
+ */
+export async function runGalleryPromotionalPointsJob(dateOverride = null) {
+  const runDateIst = dateOverride || getIstDateString();
+  const runKey = `gallery-promo:${runDateIst}`;
+
+  let runDoc;
+  try {
+    runDoc = await SchedulerRun.create({
+      runKey,
+      jobName: "gallery-promo",
+      runDateIst,
+      status: "running",
+    });
+  } catch (err) {
+    if (err?.code === 11000) {
+      console.log(`🕒 [Cron] Gallery promo job skipped for ${runDateIst} (already executed: ${runKey}).`);
+      return { skipped: true, runKey, runDateIst, updatedCount: 0 };
+    }
+    throw err;
+  }
+
+  try {
+    const activeImages = await Gallery.find(
+      { isActive: true, isDeleted: { $ne: true } },
+      { _id: 1 }
+    ).lean();
+
+    let updatedCount = 0;
+    if (activeImages.length > 0) {
+      const bulkOps = activeImages.map((img) => {
+        const points = crypto.randomInt(50, 101);
+        return {
+          updateOne: {
+            filter: { _id: img._id, isActive: true, isDeleted: { $ne: true } },
+            update: { $inc: { promotionalPoints: points } },
+          },
+        };
+      });
+      const result = await Gallery.bulkWrite(bulkOps, { ordered: false });
+      updatedCount = result.modifiedCount ?? activeImages.length;
+    }
+
+    await SchedulerRun.updateOne(
+      { _id: runDoc._id },
+      { $set: { status: "success", updatedCount } }
+    );
+
+    console.log(
+      `🕒 [Cron] Gallery promo job succeeded for ${runDateIst}: updated ${updatedCount} active image(s).`
+    );
+    return { skipped: false, status: "success", runKey, runDateIst, updatedCount };
+  } catch (error) {
+    await SchedulerRun.updateOne(
+      { _id: runDoc._id },
+      { $set: { status: "failed", errorMessage: error?.message || "Unknown error" } }
+    ).catch(() => {});
+    console.error(`❌ [Cron] Gallery promo job failed for ${runDateIst}:`, error);
+    return { skipped: false, status: "failed", runKey, runDateIst, error: error?.message };
+  }
+}
+
+export const initGalleryPromoCron = () => {
+  // Log if today's 07:00 IST window already passed without a run (never backfill on startup)
+  const todayIst = getIstDateString();
+  if (getIstHour() >= 7) {
+    SchedulerRun.exists({ runKey: `gallery-promo:${todayIst}` })
+      .then((exists) => {
+        if (!exists) {
+          console.log(
+            `🕒 [Cron] Gallery promo run for ${todayIst} 07:00 IST was missed while server was down; skipping backfill until next 07:00 IST.`
+          );
+        }
+      })
+      .catch(() => {});
+  }
+
+  // Schedule daily at 07:00 Asia/Kolkata
+  cron.schedule(
+    "0 7 * * *",
+    async () => {
+      await runGalleryPromotionalPointsJob();
+    },
+    { timezone: "Asia/Kolkata" }
+  );
+};
 
 export const initCertificateAutoAssignCron = () => {
   // Cron schedule: 0 0 1 * * (At 00:00 AM on the 1st day of every month)

@@ -423,6 +423,17 @@ const Gallery = () => {
                       {image.description && (
                         <p className="text-xs text-gray-600 mb-2 break-words">{image.description}</p>
                       )}
+                      <div className="mt-2 space-y-0.5 text-xs">
+                        <div className="text-gray-600">
+                          Real appreciations: {(image.appreciationCount ?? 0).toLocaleString("en-IN")}
+                        </div>
+                        <div className="text-emerald-700 font-medium">
+                          Promotional points (system-generated): {(image.promotionalPoints ?? 0).toLocaleString("en-IN")}
+                        </div>
+                        <div className="text-gray-900 font-semibold">
+                          Displayed count: {(image.displayCount ?? ((image.appreciationCount ?? 0) + (image.promotionalPoints ?? 0))).toLocaleString("en-IN")}
+                        </div>
+                      </div>
                       <div className="flex items-center justify-between mt-2">
                         <span className="text-xs text-gray-500">Order: {image.order}</span>
                         <div className="flex gap-1 sm:gap-2">

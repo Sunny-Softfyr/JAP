@@ -35,6 +35,20 @@ const gallerySchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+    appreciationCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    promotionalPoints: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   {
     timestamps: true,

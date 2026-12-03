@@ -58,7 +58,7 @@ import certificateRoutes from "./routes/certificateRoutes.js";
 import customCertificateRoutes from "./routes/customCertificateRoutes.js";
 import donationRoutes from "./routes/donations.js";
 import { connectDB } from "./config/database.js";
-import { initScheduledSms, initClaimEscalationCron, initCertificateAutoAssignCron } from "./scheduler.js";
+import { initScheduledSms, initClaimEscalationCron, initCertificateAutoAssignCron, initGalleryPromoCron } from "./scheduler.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -301,6 +301,7 @@ connectDB().then((success) => {
     initScheduledSms();
     initClaimEscalationCron();
     initCertificateAutoAssignCron();
+    initGalleryPromoCron();
 
 
 

@@ -375,7 +375,9 @@ export default function RecentContributionsStrip() {
             font-size: 13.5px;
           }
           .rc-viewport {
+            flex: none;
             width: 100%;
+            height: auto;
           }
           .rc-bubble {
             padding: 5px 11px 5px 6px;

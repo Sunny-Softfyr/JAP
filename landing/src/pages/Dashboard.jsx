@@ -2716,7 +2716,7 @@
 // }
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { UsersRound, HandHeart, Stethoscope, Flower2, Award } from "lucide-react";
+import { UsersRound, HandHeart, Stethoscope, Flower2, Award, BookOpen, Target } from "lucide-react";
 import myGovLogo from "../assets/jss1.png";
 import unicefLogo from "../assets/jss2.png";
 import nitiAayogLogo from "../assets/jss3.jpeg";
@@ -7242,73 +7242,229 @@ function HomePage({ onNavigate }) {
       <div
         className="intro-section"
         style={{
-          borderTop: `4px solid ${GREEN}`,
-          borderBottom: `4px solid ${GREEN}`,
           padding: "40px 0",
-          background: "#fff",
+          background: "#F4F9F5",
           marginTop: 24,
         }}
       >
         <div className="intro-container">
-          <div className="intro-inner">
-            <div className="intro-col">
-              <h3 className="intro-heading">Jan Arogya Pariyojana </h3>
-              <p className="body-text">
-                <strong>Introduction :</strong> Jan Arogya Pariyojana is a public-interest-oriented health awareness and support initiative whose main objective is to assist common citizens in accessing health-related information,
-                primary health awareness, and available health facilities..
-              </p>
-              <p className="body-text">
-                <strong>Purpose :</strong> To increase health awareness among the general public,
-                deliver health-related information in rural areas,
-                and collaborate in organizing free and accessible health awareness camps...
-                <button
-                  onClick={() => onNavigate("about")}
-                  className="read-btn"
-                >
-                  read more
-                </button>
-              </p>
+          <div className="intro-header">
+            <div className="intro-eyebrow">
+              <span className="intro-eyebrow-dot" aria-hidden="true" />
+              <span>ABOUT THE INITIATIVE</span>
             </div>
-            <div className="intro-col">
-              <h3 className="intro-heading hindi">
-                जन आरोग्य परियोजना
-              </h3>
-              <p className="body-text">
-                <strong>परिचय :</strong> जन आरोग्य परियोजना एक जनहित आधारित स्वास्थ्य जागरूकता एवं सहायता पहल है,
-                जिसका मुख्य उद्देश्य आम नागरिकों को स्वास्थ्य संबंधी जानकारी,
-                प्राथमिक स्वास्थ्य जागरूकता तथा उपलब्ध स्वास्थ्य सुविधाओं तक पहुँचने में सहयोग प्रदान करना है।...
+            <h2 className="intro-main-title">Jan Arogya Pariyojana</h2>
+            <div className="intro-hindi-title">जन आरोग्य परियोजना</div>
+            <div className="intro-title-underline" aria-hidden="true" />
+          </div>
+
+          <div className="intro-inner">
+            {/* English Card */}
+            <div className="intro-card">
+              <div className="intro-block-head">
+                <div className="intro-icon-box" aria-hidden="true">
+                  <BookOpen size={18} strokeWidth={2} />
+                </div>
+                <h3 className="intro-card-title">Introduction</h3>
+              </div>
+              <p className="intro-body-text">
+                Jan Arogya Pariyojana is a public-interest-oriented health awareness and support initiative whose main objective is to assist common citizens in accessing health-related information, primary health awareness, and available health facilities.
               </p>
-              <p className="body-text">
-                <strong>उद्देश्य :</strong> आम नागरिकों में स्वास्थ्य जागरूकता बढ़ाना।
-                ग्रामीण क्षेत्रों में स्वास्थ्य संबंधी जानकारी पहुँचाना।
-                निःशुल्क एवं सुलभ स्वास्थ्य जागरूकता शिविर आयोजित करने में सहयोग।
-                ...
+
+              <hr className="intro-divider" />
+
+              <div className="intro-purpose-wrap">
+                <div className="intro-block-head">
+                  <div className="intro-icon-box" aria-hidden="true">
+                    <Target size={18} strokeWidth={2} />
+                  </div>
+                  <h3 className="intro-card-title">Our Purpose</h3>
+                </div>
+                <p className="intro-body-text">
+                  To increase health awareness among the general public, deliver health-related information in rural areas, and collaborate in organizing free and accessible health awareness camps.
+                </p>
                 <button
+                  type="button"
                   onClick={() => onNavigate("about")}
-                  className="read-btn"
+                  className="intro-read-btn"
                 >
-                  अधिक पढ़ें
+                  <span>Read More</span>
+                  <span aria-hidden="true">→</span>
                 </button>
+              </div>
+            </div>
+
+            {/* Hindi Card */}
+            <div className="intro-card">
+              <div className="intro-block-head">
+                <div className="intro-icon-box" aria-hidden="true">
+                  <BookOpen size={18} strokeWidth={2} />
+                </div>
+                <h3 className="intro-card-title">परिचय</h3>
+              </div>
+              <p className="intro-body-text">
+                जन आरोग्य परियोजना एक जनहित आधारित स्वास्थ्य जागरूकता एवं सहायता पहल है, जिसका मुख्य उद्देश्य आम नागरिकों को स्वास्थ्य संबंधी जानकारी, प्राथमिक स्वास्थ्य जागरूकता तथा उपलब्ध स्वास्थ्य सुविधाओं तक पहुँचने में सहयोग प्रदान करना है।
               </p>
+
+              <hr className="intro-divider" />
+
+              <div className="intro-purpose-wrap">
+                <div className="intro-block-head">
+                  <div className="intro-icon-box" aria-hidden="true">
+                    <Target size={18} strokeWidth={2} />
+                  </div>
+                  <h3 className="intro-card-title">हमारा उद्देश्य</h3>
+                </div>
+                <p className="intro-body-text">
+                  आम नागरिकों में स्वास्थ्य जागरूकता बढ़ाना। ग्रामीण क्षेत्रों में स्वास्थ्य संबंधी जानकारी पहुँचाना। निःशुल्क एवं सुलभ स्वास्थ्य जागरूकता शिविर आयोजित करने में सहयोग।
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("about")}
+                  className="intro-read-btn"
+                >
+                  <span>अधिक पढ़ें</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         <style>
           {`
-    .intro-container{ max-width: 1400px; margin: 0 auto; padding: 0 40px; box-sizing: border-box; }
-    .intro-inner{ display:flex; gap:48px; flex-wrap:nowrap; }
-    .intro-col{ flex:1; min-width: 0; }
-    .intro-heading{ font-weight:900; color:#1a1a1a; margin-bottom:14px; font-size:18px; letter-spacing:0.02em; }
-    .body-text{ line-height:1.9; color:#333; margin-bottom:20px; font-size:15px; }
-    .read-btn{ color:${BLUE_TEXT}; background:none; border:none; cursor:pointer; padding:0; font-size:inherit; font-weight:600; }
-    @media (max-width:767px){
-      .intro-container{ padding:0 14px; }
-      .intro-inner{ flex-direction: column !important; gap: 18px !important; }
-      .intro-col{ width: 100% !important; }
-      .intro-heading{ font-size: 15px !important; margin-bottom: 10px !important; line-height: 1.4 !important; }
-      .body-text{ font-size: 13px !important; line-height: 1.7 !important; margin-bottom: 14px !important; }
-      .read-btn{ font-size: 13px !important; text-decoration: underline !important; }
+    .intro-container { max-width: 1400px; margin: 0 auto; padding: 0 40px; box-sizing: border-box; }
+    .intro-header { text-align: center; margin-bottom: 24px; }
+    .intro-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #15803D;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .intro-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #15803D;
+      display: inline-block;
+    }
+    .intro-main-title {
+      margin: 6px 0 3px;
+      font-size: 28px;
+      font-weight: 800;
+      color: #14532D;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .intro-hindi-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #15803D;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .intro-title-underline {
+      width: 48px;
+      height: 3px;
+      background: #15803D;
+      border-radius: 2px;
+      margin: 0 auto;
+    }
+    .intro-inner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+    .intro-card {
+      background: #FFFFFF;
+      border: 1px solid #D1E7D5;
+      border-radius: 12px;
+      padding: 24px 26px;
+      box-shadow: 0 1px 3px rgba(20, 83, 45, 0.04);
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    .intro-block-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .intro-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #EBF5ED;
+      color: #14532D;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .intro-card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #14532D;
+      line-height: 1.3;
+    }
+    .intro-body-text {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.75;
+      color: #374151;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .intro-divider {
+      border: none;
+      border-top: 1px solid #E2EFE5;
+      margin: 18px 0;
+      width: 100%;
+    }
+    .intro-purpose-wrap {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .intro-read-btn {
+      margin-top: auto;
+      padding: 14px 0 0;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: #15803D;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .intro-read-btn:hover {
+      color: #14532D;
+      text-decoration: underline;
+    }
+    @media (max-width: 767px) {
+      .intro-section { padding: 28px 0 !important; }
+      .intro-container { padding: 0 14px; }
+      .intro-header { margin-bottom: 18px; }
+      .intro-main-title { font-size: 22px; }
+      .intro-hindi-title { font-size: 18px; }
+      .intro-inner { grid-template-columns: 1fr; gap: 16px; }
+      .intro-card { padding: 18px 16px; }
+      .intro-card-title { font-size: 16px; }
+      .intro-body-text { font-size: 14px; line-height: 1.65; }
+      .intro-divider { margin: 14px 0; }
+      .intro-read-btn { font-size: 14px; padding-top: 12px; }
     }
     `}
         </style>

@@ -376,7 +376,10 @@ export default function DonationBanner() {
 
         @media (max-width: 767px) {
           .donation-banner-section {
-            background-position: 56% center;
+            height: auto;
+            min-height: 0;
+            margin-bottom: 0;
+            background-position: 70% center;
           }
 
           .donation-banner-section::before {
@@ -389,14 +392,19 @@ export default function DonationBanner() {
           }
 
           .donation-banner-inner {
-            min-height: 650px;
-            padding: 85px 19px 35px;
-            align-items: flex-start;
+            height: auto;
+            min-height: 0;
+            padding: 16px 16px 20px;
+            flex-direction: column;
+            align-items: stretch;
           }
 
           .donation-language-switch {
-            top: 15px;
-            right: 18px;
+            position: static;
+            top: auto;
+            right: auto;
+            align-self: flex-end;
+            margin-bottom: 14px;
           }
 
           .donation-language-btn {
@@ -411,58 +419,92 @@ export default function DonationBanner() {
           }
 
           .donation-campaign-label {
-            margin-bottom: 17px;
-            padding: 7px 12px;
-            font-size: 11px;
+            margin-bottom: 14px;
+            padding: 7px 14px;
+            font-size: 12px;
+            white-space: nowrap;
+            max-width: 100%;
           }
 
           .donation-main-heading {
-            font-size: 27px;
-            line-height: 1.45;
-            margin-bottom: 14px;
+            font-size: clamp(26px, 7.5vw, 30px);
+            line-height: 1.35;
+            margin-bottom: 12px;
+            word-break: normal;
+            overflow-wrap: normal;
+            hyphens: none;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
           }
 
           .donation-description {
-            font-size: 14px;
-            line-height: 1.8;
-            margin-bottom: 22px;
+            font-size: 14.5px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
           }
 
           .donation-cta-area {
             width: 100%;
+            gap: 12px;
           }
 
           .donation-cta-btn {
-            width: 100%;
+            width: auto;
             min-width: 0;
-            padding: 15px 20px;
-            font-size: 16px;
+            padding: 12px 22px;
+            font-size: 15px;
+            white-space: nowrap;
           }
 
           .donation-tagline {
-            font-size: 12px;
+            font-size: 12.5px;
           }
 
           .donation-floating-slogans {
-            position: relative;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 25px;
+            position: static;
+            inset: auto;
+            display: grid;
+            width: fit-content;
+            max-width: 100%;
+            gap: 8px;
+            justify-items: stretch;
+            align-self: flex-start;
+            margin-top: 18px;
+            pointer-events: auto;
           }
 
-          .donation-slogan {
-            position: relative;
-            inset: auto;
+          .donation-slogan,
+          .donation-slogan-one,
+          .donation-slogan-two,
+          .donation-slogan-three {
+            position: static;
+            top: auto;
+            right: auto;
+            bottom: auto;
+            left: auto;
+            transform: none;
             max-width: 100%;
-            width: fit-content;
-            padding: 8px 11px;
-            font-size: 11px;
-            animation-duration: 4.5s;
+            box-sizing: border-box;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            line-height: 1.4;
+            white-space: normal;
+            animation: none;
           }
 
           .donation-coming-soon {
             font-size: 12px;
+          }
+        }
+
+        @media (max-width: 360px) {
+          .donation-campaign-label {
+            font-size: 11px;
+            padding: 6px 12px;
+          }
+
+          .donation-cta-btn {
+            width: 100%;
           }
         }
 

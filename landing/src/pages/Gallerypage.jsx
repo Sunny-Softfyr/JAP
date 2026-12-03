@@ -87,6 +87,7 @@ export default function GalleryPage() {
   }, [galleryImages, loading]);
 
   return (
+
     <div
       style={{
         fontFamily: "'Mukta', sans-serif",
@@ -94,6 +95,7 @@ export default function GalleryPage() {
         minHeight: "100vh",
       }}
     >
+      <h1> conflict test </h1>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -156,28 +158,28 @@ export default function GalleryPage() {
           ) : (
             <div className="gallery-grid">
               {galleryImages.map((img, idx) => (
-              <div
-                key={img.id}
-                ref={(el) => {
-                  cardRefs.current[img.id] = el;
-                }}
-                data-id={img.id}
-                className={`card ${visibleCards.has(String(img.id)) ? "visible" : ""}`}
-                style={{ transitionDelay: `${(idx % 8) * 0.06}s` }}
-                onClick={() => setSelectedImage(img)}
-              >
-                <img src={img.src} alt={img.title} loading="lazy" />
-                <div className="card-num">
-                  {String(idx + 1).padStart(2, "0")}
-                </div>
-                <div className="card-overlay">
-                  <div className="card-badge">{img.category}</div>
-                  <div className="card-title">{img.title}</div>
-                  <div className="card-loc">
-                    📍 {img.location} · {img.date}
+                <div
+                  key={img.id}
+                  ref={(el) => {
+                    cardRefs.current[img.id] = el;
+                  }}
+                  data-id={img.id}
+                  className={`card ${visibleCards.has(String(img.id)) ? "visible" : ""}`}
+                  style={{ transitionDelay: `${(idx % 8) * 0.06}s` }}
+                  onClick={() => setSelectedImage(img)}
+                >
+                  <img src={img.src} alt={img.title} loading="lazy" />
+                  <div className="card-num">
+                    {String(idx + 1).padStart(2, "0")}
+                  </div>
+                  <div className="card-overlay">
+                    <div className="card-badge">{img.category}</div>
+                    <div className="card-title">{img.title}</div>
+                    <div className="card-loc">
+                      📍 {img.location} · {img.date}
+                    </div>
                   </div>
                 </div>
-              </div>
               ))}
             </div>
           )}

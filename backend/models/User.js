@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [
         function () {
-          return !["applicant", "employee"].includes(this.role);
+          return !["applicant", "employee", "donor"].includes(this.role);
         },
         "Password is required",
       ],
@@ -42,7 +42,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "applicant", "employee", "cardHolder", "superadmin", "staff", "pharmacy", "doctor"],
+      enum: ["admin", "applicant", "employee", "cardHolder", "superadmin", "staff", "pharmacy", "doctor", "donor"],
       default: "applicant",
       required: true,
     },
@@ -107,6 +107,11 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       trim: true,
+    },
+    address: {
+      type: String,
+      trim: true,
+      default: "",
     },
     photo: {
       type: String,

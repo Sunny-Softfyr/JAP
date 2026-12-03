@@ -13,7 +13,8 @@ import {
   Shield,
   ShieldCheck,
   ChevronDown,
-  CreditCard
+  CreditCard,
+  HeartHandshake
 } from "lucide-react";
 import hImage from "../assets/h.png";
 import { useAuth } from "../auth/AuthProvider";
@@ -29,7 +30,8 @@ const SAFFRON = "#FF9933";
 export default function JSSAbhiyanLogin() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const queryRole = searchParams.get("role");
+  const rawQueryRole = searchParams.get("role");
+  const queryRole = rawQueryRole === "administrative_staff" ? "staff" : rawQueryRole;
   const initialRole = queryRole && SUPPORTED_ROLES.includes(queryRole) ? queryRole : "applicant";
 
   const { getSession, login } = useAuth();
@@ -54,7 +56,7 @@ export default function JSSAbhiyanLogin() {
   const [showHelpModal, setShowHelpModal] = useState(false);
 
   const isPasswordlessRole =
-    formData.role === "applicant" || formData.role === "employee";
+    formData.role === "applicant" || formData.role === "employee" || formData.role === "donor";
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -294,6 +296,7 @@ export default function JSSAbhiyanLogin() {
                 >
                   <div className="absolute left-3" style={{ color: PRIMARY_GREEN }}>
                     {formData.role === "applicant" && <User size={18} />}
+                    {formData.role === "donor" && <HeartHandshake size={18} />}
                     {formData.role === "employee" && <Briefcase size={18} />}
                     {formData.role === "pharmacy" && <Briefcase size={18} />}
                     {formData.role === "doctor" && <Briefcase size={18} />}
@@ -302,12 +305,13 @@ export default function JSSAbhiyanLogin() {
                   </div>
                   <span className="truncate">
                     {formData.role === "applicant" ? "Applicant (अभ्यर्थी)" :
-                      formData.role === "employee" ? "Employee (कर्मचारी)" :
-                        formData.role === "pharmacy" ? "Pharmacy (फार्मेसी)" :
-                          formData.role === "doctor" ? "Doctor (डॉक्टर)" :
-                            formData.role === "cardHolder" ? "Card Holder (कार्ड धारक)" :
-                              formData.role === "staff" ? "Administrative Staff (प्रशासनिक कर्मचारी)" :
-                                "Administrator (व्यवस्थापक)"}
+                      formData.role === "donor" ? "Donor (दाता)" :
+                        formData.role === "employee" ? "Employee (कर्मचारी)" :
+                          formData.role === "pharmacy" ? "Pharmacy (फार्मेसी)" :
+                            formData.role === "doctor" ? "Doctor (डॉक्टर)" :
+                              formData.role === "cardHolder" ? "Card Holder (कार्ड धारक)" :
+                                formData.role === "staff" ? "Administrative Staff (प्रशासनिक कर्मचारी)" :
+                                  "Administrator (व्यवस्थापक)"}
                   </span>
                   <div
                     className="absolute right-3 transition-transform duration-300"
@@ -330,6 +334,7 @@ export default function JSSAbhiyanLogin() {
                     >
                       {[
                         { value: "applicant", label: "Applicant", hindi: "आवेदक", icon: User },
+                        { value: "donor", label: "Donor", hindi: "दाता", icon: HeartHandshake },
                         { value: "employee", label: "Employee", hindi: "कर्मचारी", icon: Briefcase },
                         //{ value: "cardHolder", label: "Card Holder", hindi: "कार्ड धारक", icon: CreditCard },
                         // { value: "pharmacy", label: "Pharmacy", hindi: "फार्मेसी", icon: Briefcase },

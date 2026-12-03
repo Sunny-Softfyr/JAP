@@ -79,26 +79,26 @@ const ApplicationSlip = ({
         संस्था केवल परियोजना की सह-समन्वयक मात्र है।
       </div>
 
-      {/* ── Post title banner ─────────────────────────────────────────── */}
-      <div style={styles.banner}>{postTitle} Recruitment</div>
-
-      {/* ── Advt / Application Slip / Date strip ─────────────────────── */}
-      <div style={styles.strip}>
-        <span>
-          <strong>Advt. No.:</strong> {advtNo}
-        </span>
-        <span style={styles.stripCenter}>Application Slip</span>
-        <span>
-          <strong>Date:</strong> {currentDate}
-        </span>
+      {/* ── Dark Green Application Title Section ──────────────────────── */}
+      <div style={styles.titleSection}>
+        <div style={styles.banner}>{postTitle} Recruitment</div>
+        <div style={styles.strip}>
+          <span>
+            <strong>Advt. No.:</strong> {advtNo}
+          </span>
+          <span style={styles.stripCenter}>Application Slip</span>
+          <span>
+            <strong>Date:</strong> {currentDate}
+          </span>
+        </div>
       </div>
 
-      {/* ── Post applied + Application number ────────────────────────── */}
+      {/* ── Post applied + Prominent Application number ───────────────── */}
       <div style={styles.postRow}>
-        <span>
-          <strong>Post Applied for:</strong> {postTitle}
+        <span style={{ color: "#24352B" }}>
+          <strong style={{ color: "#176B3A" }}>Post Applied for:</strong> {postTitle}
         </span>
-        <span>
+        <span style={styles.appNoBadge}>
           <strong>Application No.:</strong> {applicationNumber}
         </span>
       </div>
@@ -233,9 +233,10 @@ const ApplicationSlip = ({
       {/* ── Footer URL ────────────────────────────────────────────────── */}
       <div style={styles.footer}>
         <span>
-          https://janarogyapariyojana.com//fill_application_print?oid={formData._id || formData.id || applicationNumber}
+          <strong style={{ color: "#176B3A" }}>Jan Arogya Pariyojana</strong> ·{" "}
+          https://janarogyapariyojana.com/fill_application_print?oid={formData._id || formData.id || applicationNumber}
         </span>
-        <span>1/1</span>
+        <span style={{ fontWeight: 700, color: "#176B3A" }}>1/1</span>
       </div>
     </div>
   );
@@ -244,22 +245,23 @@ const ApplicationSlip = ({
 /* ── Styles ───────────────────────────────────────────────────────────────── */
 const styles = {
   page: {
-    background: "#fff",
-    fontFamily: "'Times New Roman', Times, serif",
-    color: "#111",
+    background: "#FFFFFF",
+    fontFamily: "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+    color: "#24352B",
     maxWidth: "900px",
     margin: "0 auto",
-    padding: "14px 60px 22px 60px",
+    padding: "18px 44px 24px 44px",
     boxSizing: "border-box",
     fontSize: "13px",
   },
   printBar: {
     display: "flex",
     justifyContent: "space-between",
-    fontSize: "11.5px",
-    color: "#444",
+    fontSize: "11px",
+    color: "#64756A",
     paddingBottom: "6px",
-    marginBottom: "14px",
+    marginBottom: "12px",
+    borderBottom: "1px solid #CDE8D2",
   },
 
   /* Big logo — full width, no text beside it */
@@ -278,76 +280,120 @@ const styles = {
     fontFamily: "'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal', Arial, sans-serif",
     fontSize: "13px",
     fontWeight: 600,
-    color: "#1a4d2e",
-    marginBottom: "10px",
+    color: "#176B3A",
+    paddingBottom: "10px",
+    marginBottom: "12px",
+    borderBottom: "2px solid #CDE8D2",
     lineHeight: 1.4,
   },
 
+  titleSection: {
+    background: "#176B3A",
+    color: "#FFFFFF",
+    borderRadius: "6px",
+    overflow: "hidden",
+    marginBottom: "10px",
+    border: "1px solid #176B3A",
+  },
   banner: {
-    border: "1px solid #555",
     textAlign: "center",
-    padding: "5px 0",
-    fontWeight: "bold",
-    fontSize: "14px",
-    marginBottom: "6px",
+    padding: "8px 14px",
+    fontWeight: 700,
+    fontSize: "15px",
+    letterSpacing: "0.3px",
+    borderBottom: "1px solid rgba(255,255,255,0.22)",
+    color: "#FFFFFF",
   },
   strip: {
-    border: "1px solid #555",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: "6px 12px",
-    marginBottom: "10px",
-    fontSize: "13px",
+    padding: "8px 14px",
+    fontSize: "12.5px",
+    background: "#238B45",
+    color: "#FFFFFF",
   },
   stripCenter: {
-    fontWeight: "bold",
+    fontWeight: 800,
     fontSize: "15px",
+    letterSpacing: "0.4px",
+    textTransform: "uppercase",
   },
   postRow: {
     display: "flex",
     justifyContent: "space-between",
-    marginBottom: "10px",
-    fontSize: "14px",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "8px",
+    padding: "10px 14px",
+    marginBottom: "14px",
+    fontSize: "13.5px",
+    background: "#F0F8F1",
+    border: "1px solid #CDE8D2",
+    borderLeft: "4px solid #176B3A",
+    borderRadius: "4px",
+  },
+  appNoBadge: {
+    background: "#FFFFFF",
+    color: "#176B3A",
+    border: "1.5px solid #35A853",
+    padding: "4px 10px",
+    borderRadius: "4px",
+    fontSize: "13px",
   },
   sectionHead: {
-    fontWeight: "bold",
+    fontWeight: 700,
     fontSize: "14px",
-    marginBottom: "5px",
+    color: "#176B3A",
+    paddingBottom: "5px",
+    marginBottom: "8px",
+    borderBottom: "2px solid #35A853",
+    pageBreakAfter: "avoid",
+    breakAfter: "avoid",
   },
   detailsRow: {
     display: "flex",
-    gap: "14px",
-    marginBottom: "4px",
+    gap: "16px",
+    marginBottom: "6px",
     alignItems: "flex-start",
+    pageBreakInside: "avoid",
+    breakInside: "avoid",
   },
   table: {
     borderCollapse: "collapse",
     flex: 1,
+    width: "100%",
   },
   tdLabel: {
-    fontWeight: "bold",
+    fontWeight: 600,
+    color: "#64756A",
     paddingRight: "16px",
-    paddingTop: "3px",
-    paddingBottom: "3px",
+    paddingTop: "4px",
+    paddingBottom: "4px",
     verticalAlign: "top",
     whiteSpace: "nowrap",
     width: "190px",
-    fontSize: "13px",
+    fontSize: "12.5px",
+    borderBottom: "1px solid #F0F8F1",
   },
   tdValue: {
-    paddingTop: "3px",
-    paddingBottom: "3px",
+    paddingTop: "4px",
+    paddingBottom: "4px",
     verticalAlign: "top",
     fontSize: "13px",
+    color: "#24352B",
+    fontWeight: 500,
     lineHeight: "1.45",
+    wordBreak: "break-word",
+    borderBottom: "1px solid #F0F8F1",
   },
   photoBox: {
     flexShrink: 0,
     width: "132px",
     height: "158px",
-    border: "1px solid #888",
-    background: "#ffffff",
+    border: "2px solid #35A853",
+    borderRadius: "6px",
+    background: "#F0F8F1",
     overflow: "hidden",
   },
   checkRow: {
@@ -355,57 +401,73 @@ const styles = {
     alignItems: "flex-start",
     gap: "8px",
     marginBottom: "10px",
-    fontSize: "13px",
+    fontSize: "12.5px",
+    color: "#24352B",
   },
   checkbox: {
     marginTop: "2px",
     flexShrink: 0,
     width: "14px",
     height: "14px",
+    accentColor: "#176B3A",
   },
   sigWrapper: {
     display: "flex",
     justifyContent: "flex-end",
     marginBottom: "18px",
+    pageBreakInside: "avoid",
+    breakInside: "avoid",
   },
   sigBlock: {
     textAlign: "center",
   },
   sigBox: {
-    border: "1px solid #aaa",
-    width: "145px",
-    height: "62px",
-    background: "#ffffff",
+    border: "1.5px solid #CDE8D2",
+    borderRadius: "4px",
+    width: "150px",
+    height: "64px",
+    background: "#F0F8F1",
     marginBottom: "4px",
     overflow: "hidden",
   },
   sigLabel: {
-    fontSize: "13px",
+    fontSize: "12px",
+    fontWeight: 600,
+    color: "#176B3A",
   },
   summaryTable: {
     width: "100%",
     borderCollapse: "collapse",
-    fontSize: "13px",
+    fontSize: "12.5px",
     textAlign: "center",
-    marginBottom: "16px",
+    marginBottom: "14px",
+    pageBreakInside: "avoid",
+    breakInside: "avoid",
   },
   th: {
-    border: "1px solid #555",
-    padding: "6px 10px",
-    fontWeight: "bold",
-    background: "#fff",
+    border: "1px solid #176B3A",
+    padding: "8px 10px",
+    fontWeight: 700,
+    background: "#176B3A",
+    color: "#FFFFFF",
   },
   td: {
-    border: "1px solid #555",
-    padding: "6px 10px",
+    border: "1px solid #CDE8D2",
+    padding: "8px 10px",
+    background: "#F0F8F1",
+    color: "#24352B",
+    fontWeight: 500,
   },
   footer: {
     display: "flex",
     justifyContent: "space-between",
+    alignItems: "center",
     fontSize: "11px",
-    color: "#555",
-    borderTop: "1px solid #ddd",
-    paddingTop: "6px",
+    color: "#64756A",
+    borderTop: "1.5px solid #CDE8D2",
+    background: "#F0F8F1",
+    padding: "8px 12px",
+    borderRadius: "4px",
   },
 };
 

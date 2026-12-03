@@ -6,6 +6,7 @@ import { SYSTEM_MODULES, SIDEBAR_GROUPS } from "../config/modulesConfig";
 import {
   LayoutDashboard,
   FileText,
+  User,
   Users,
   ImageIcon,
   Settings,
@@ -183,6 +184,16 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
       );
       base.push({ name: "Logout", icon: LogOut, path: "/logout?role=applicant" });
       return base;
+    }
+
+    if (role === "donor") {
+      return [
+        { id: "donor_dashboard", name: "Dashboard", icon: LayoutDashboard, path: "/donor/dashboard" },
+        { id: "donor_donations", name: "My Donations", icon: HeartHandshake, path: "/donor/donations" },
+        { id: "donor_certificates", name: "My Certificates", icon: Award, path: "/donor/certificates" },
+        { id: "donor_profile", name: "My Profile", icon: User, path: "/donor/profile" },
+        { id: "donor_logout", name: "Logout", icon: LogOut, path: "/logout?role=donor" },
+      ];
     }
 
     if (role === "admin" || role === "superadmin") {
@@ -546,7 +557,9 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
                             ? "Doctor Portal"
                             : role === "cardHolder"
                               ? "Cardholder Portal"
-                              : "Applicant Portal"}
+                              : role === "donor"
+                                ? "Donor Portal"
+                                : "Applicant Portal"}
                 </span>
               </div>
               {role === "employee" && employeeProfile?.designation && (

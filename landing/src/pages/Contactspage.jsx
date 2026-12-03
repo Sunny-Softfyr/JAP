@@ -32,7 +32,7 @@ export default function ContactsPage() {
     try {
       const BASE_URL = import.meta.env.VITE_API_URL
         ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")
-        : "http://localhost:3005";
+        : (import.meta.env.DEV ? "http://localhost:3005" : "https://api.janarogyapariyojana.com");
 
       const response = await fetch(`${BASE_URL}/api/enquiries`, {
         method: "POST",

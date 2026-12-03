@@ -194,8 +194,9 @@ const AdminAttendance = ({
       if (blockFilter && blockFilter !== "all") params.append("block", blockFilter);
       if (panchayatFilter && panchayatFilter !== "all") params.append("panchayat", panchayatFilter);
 
+      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com/api");
       const res = await axios.get(
-        `${import.meta.env.VITE_API_URL}/goal-config/admin/attendance?${params.toString()}`,
+        `${apiUrl}/goal-config/admin/attendance?${params.toString()}`,
         {
           headers: { Authorization: `Bearer ${token}` },
           responseType: 'blob'
@@ -676,9 +677,9 @@ const AdminAttendance = ({
                       <td className="px-6 py-5 text-center">
                         {item.checkIn?.selfie ? (
                           <img
-                            src={`${import.meta.env.VITE_API_URL}${item.checkIn.selfie}`}
+                            src={`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com/api")}${item.checkIn.selfie}`}
                             alt="Selfie"
-                            onClick={() => setSelectedSelfie(`${import.meta.env.VITE_API_URL}${item.checkIn.selfie}`)}
+                            onClick={() => setSelectedSelfie(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com/api")}${item.checkIn.selfie}`)}
                             className="w-10 h-10 object-cover border-2 border-black hover:border-[#159447] cursor-pointer transition-all mx-auto rounded-none shadow-sm hover:scale-105"
                           />
                         ) : (

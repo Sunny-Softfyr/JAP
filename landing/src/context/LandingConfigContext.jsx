@@ -10,7 +10,7 @@ export const LandingConfigProvider = ({ children }) => {
     const fetchConfig = async () => {
       try {
         setLoadingConfig(true);
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3005/api';
+        const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.janarogyapariyojana.com/api');
         const res = await fetch(`${apiUrl}/landing-config`);
         const data = await res.json();
         setLandingConfig(data);

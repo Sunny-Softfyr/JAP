@@ -5,6 +5,7 @@ import User from "../models/User.js";
 import Session from "../models/Session.js";
 import Application from "../models/Application.js";
 import Employee from "../models/Employee.js";
+import Donation from "../models/Donation.js";
 import {
   normalizeLookupPhone,
   getPhoneLookupCandidates,
@@ -382,7 +383,36 @@ function getClientIpKey(req) {
   return req.ip || req.socket?.remoteAddress || "unknown";
 }
 
-async function checkPasswordlessEligibility(user) {
+const DONOR_NOT_FOUND_MSG =
+  "No verified successful donation found for this mobile number.";
+
+async function findEligibleDonationForPhone(normalizedPhone) {
+  if (!normalizedPhone) return null;
+  return Donation.findOne({
+    donorPhone: normalizedPhone,
+    paymentStatus: "paid",
+    donationStatus: "completed",
+  })
+    .sort({ verifiedAt: -1, createdAt: -1 })
+    .lean();
+}
+
+async function checkPasswordlessEligibility(user, requestedRole = null) {
+  const effectiveRole = requestedRole === "donor" ? "donor" : user.role;
+
+  if (effectiveRole === "donor") {
+    const eligibleDonation = await findEligibleDonationForPhone(user.phone);
+    if (!eligibleDonation) {
+      return {
+        eligible: false,
+        status: 404,
+        error: "Donation not found",
+        message: DONOR_NOT_FOUND_MSG,
+      };
+    }
+    return { eligible: true, eligibleDonation };
+  }
+
   if (user.role === "applicant") {
     const hasApplication = await Application.exists({ createdBy: user._id });
     if (!hasApplication) {
@@ -435,7 +465,7 @@ router.post(
       const { phone: rawPhone, role } = req.body;
       const normalizedPhone = normalizeLookupPhone(String(rawPhone || ""));
       const isApplicantOrEmployeeRequest =
-        role === "applicant" || role === "employee" || !role;
+        role === "applicant" || role === "employee" || role === "donor" || !role;
 
       if (isApplicantOrEmployeeRequest && !normalizedPhone) {
         return res.status(400).json({
@@ -459,11 +489,49 @@ router.post(
       }
 
       let user = matches[0] || null;
+
+      // Donor login: verify verified successful donation first, and auto-create a single User if none exists
+      if (role === "donor") {
+        const eligibleDonation = await findEligibleDonationForPhone(normalizedPhone);
+        if (!eligibleDonation) {
+          return res.status(404).json({
+            error: "Not found",
+            message: DONOR_NOT_FOUND_MSG,
+          });
+        }
+        if (!user) {
+          let emailToStore = undefined;
+          if (eligibleDonation.donorEmail) {
+            const emailOwner = await User.findOne({ email: eligibleDonation.donorEmail.toLowerCase() })
+              .select("_id")
+              .lean();
+            if (!emailOwner) {
+              emailToStore = eligibleDonation.donorEmail.toLowerCase();
+            }
+          }
+          try {
+            user = await User.create({
+              phone: normalizedPhone,
+              email: emailToStore,
+              role: "donor",
+              name: eligibleDonation.donorName || "",
+              address: eligibleDonation.permanentAddress || "",
+            });
+          } catch (createErr) {
+            if (createErr?.code === 11000) {
+              user = await User.findOne({ phone: { $in: candidates } });
+            } else {
+              throw createErr;
+            }
+          }
+        }
+      }
+
       const isPasswordlessDbRole =
-        user && (user.role === "applicant" || user.role === "employee");
+        user && (user.role === "applicant" || user.role === "employee" || user.role === "donor");
 
       // Decide branch using DB role first, or requested role when no user exists
-      if (isPasswordlessDbRole || (!user && isApplicantOrEmployeeRequest)) {
+      if (isPasswordlessDbRole || (!user && isApplicantOrEmployeeRequest) || role === "donor") {
         const clientIp = getClientIpKey(req);
         const ipLimit = checkRateLimit(
           `send:ip:${clientIp}`,
@@ -492,6 +560,12 @@ router.post(
         }
 
         if (!user) {
+          if (role === "donor") {
+            return res.status(404).json({
+              error: "Not found",
+              message: DONOR_NOT_FOUND_MSG,
+            });
+          }
           if (role === "employee") {
             return res.status(403).json({
               error: "Access denied",
@@ -504,14 +578,22 @@ router.post(
           });
         }
 
-        if (role && user.role !== role) {
+        if (role === "donor") {
+          if (!["donor", "applicant", "employee"].includes(user.role)) {
+            return res.status(403).json({
+              error: "Access denied",
+              message: DONOR_NOT_FOUND_MSG,
+            });
+          }
+        } else if (role && user.role !== role) {
           return res.status(403).json({
             error: "Access denied",
             message: `This account is registered as ${user.role}, not ${role}`,
           });
         }
 
-        const eligibility = await checkPasswordlessEligibility(user);
+        const effectiveOtpRole = role === "donor" ? "donor" : user.role;
+        const eligibility = await checkPasswordlessEligibility(user, effectiveOtpRole);
         if (!eligibility.eligible) {
           return res.status(eligibility.status).json({
             error: eligibility.error,
@@ -540,14 +622,14 @@ router.post(
           otp,
           userId: user._id.toString(),
           phone: normalizedPhone,
-          role: user.role,
+          role: effectiveOtpRole,
           purpose: "login",
         });
 
         user.loginOtpHash = otpHash;
         user.loginOtpExpiry = new Date(Date.now() + OTP_EXPIRY_MS);
         user.loginOtpPurpose = "login";
-        user.loginOtpRole = user.role;
+        user.loginOtpRole = effectiveOtpRole;
         user.loginOtpAttempts = 0;
         user.loginOtpSentAt = new Date();
         await user.save();
@@ -667,7 +749,7 @@ router.post(
       const { phone: rawPhone, otp, role } = req.body;
       const normalizedPhone = normalizeLookupPhone(String(rawPhone || ""));
       const isApplicantOrEmployeeRequest =
-        role === "applicant" || role === "employee" || !role;
+        role === "applicant" || role === "employee" || role === "donor" || !role;
 
       if (isApplicantOrEmployeeRequest && !normalizedPhone) {
         return res.status(400).json({
@@ -691,9 +773,9 @@ router.post(
 
       const user = matches[0] || null;
       const isPasswordlessDbRole =
-        user && (user.role === "applicant" || user.role === "employee");
+        user && (user.role === "applicant" || user.role === "employee" || user.role === "donor");
 
-      if (isPasswordlessDbRole || (!user && isApplicantOrEmployeeRequest)) {
+      if (isPasswordlessDbRole || (!user && isApplicantOrEmployeeRequest) || role === "donor") {
         const clientIp = getClientIpKey(req);
         const ipLimit = checkRateLimit(
           `verify:ip:${clientIp}`,
@@ -722,6 +804,12 @@ router.post(
         }
 
         if (!user) {
+          if (role === "donor") {
+            return res.status(404).json({
+              error: "Not found",
+              message: DONOR_NOT_FOUND_MSG,
+            });
+          }
           if (role === "employee") {
             return res.status(403).json({
               error: "Access denied",
@@ -734,15 +822,24 @@ router.post(
           });
         }
 
-        if (role && user.role !== role) {
+        if (role === "donor") {
+          if (!["donor", "applicant", "employee"].includes(user.role)) {
+            return res.status(403).json({
+              error: "Access denied",
+              message: DONOR_NOT_FOUND_MSG,
+            });
+          }
+        } else if (role && user.role !== role) {
           return res.status(403).json({
             error: "Access denied",
             message: `This account is registered as ${user.role}, not ${role}`,
           });
         }
 
+        const effectiveOtpRole = role === "donor" ? "donor" : user.role;
+
         // Re-check eligibility at verification before creating session
-        const eligibility = await checkPasswordlessEligibility(user);
+        const eligibility = await checkPasswordlessEligibility(user, effectiveOtpRole);
         if (!eligibility.eligible) {
           return res.status(eligibility.status).json({
             error: eligibility.error,
@@ -754,7 +851,7 @@ router.post(
           !user.loginOtpHash ||
           !user.loginOtpExpiry ||
           user.loginOtpPurpose !== "login" ||
-          user.loginOtpRole !== user.role
+          user.loginOtpRole !== effectiveOtpRole
         ) {
           return res.status(401).json({ error: "Invalid or expired OTP" });
         }
@@ -798,7 +895,7 @@ router.post(
           otp: String(otp).trim(),
           userId: user._id.toString(),
           phone: normalizedPhone,
-          role: user.role,
+          role: effectiveOtpRole,
           purpose: "login",
         });
 
@@ -808,7 +905,7 @@ router.post(
               _id: user._id,
               loginOtpHash: user.loginOtpHash,
               loginOtpPurpose: "login",
-              loginOtpRole: user.role,
+              loginOtpRole: effectiveOtpRole,
             },
             { $inc: { loginOtpAttempts: 1 } },
             { new: true },
@@ -840,7 +937,7 @@ router.post(
             _id: user._id,
             loginOtpHash: user.loginOtpHash,
             loginOtpPurpose: "login",
-            loginOtpRole: user.role,
+            loginOtpRole: effectiveOtpRole,
             loginOtpAttempts: { $lt: OTP_MAX_ATTEMPTS },
             loginOtpExpiry: { $gt: new Date() },
           },
@@ -863,7 +960,8 @@ router.post(
         const token = generateToken({
           id: consumedUser._id.toString(),
           email: consumedUser.email || consumedUser.phone,
-          role: consumedUser.role,
+          role: effectiveOtpRole,
+          ...(effectiveOtpRole === "donor" ? { loginRole: "donor" } : {}),
         });
 
         return res.json({
@@ -874,7 +972,7 @@ router.post(
               id: consumedUser._id,
               email: consumedUser.email,
               phone: consumedUser.phone,
-              role: consumedUser.role,
+              role: effectiveOtpRole,
               isPasswordSet: consumedUser.isPasswordSet || false,
             },
             token,

@@ -1881,261 +1881,261 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
 
             {/* RIGHT COLUMN — CONTACT INFORMATION */}
             <div className="ft-contact-col">
-                <h4
-                  className="ft-heading"
+              <h4
+                className="ft-heading"
+                style={{
+                  fontSize: 17,
+                  fontWeight: 900,
+                  color: "#14532D",
+                  margin: "0 0 18px",
+                  letterSpacing: "0.04em",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                <span
                   style={{
-                    fontSize: 17,
-                    fontWeight: 900,
-                    color: "#14532D",
-                    margin: "0 0 18px",
-                    letterSpacing: "0.04em",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
+                    width: 4,
+                    height: 18,
+                    background: "#DC2626",
+                    borderRadius: 2,
+                    display: "inline-block",
                   }}
-                >
-                  <span
-                    style={{
-                      width: 4,
-                      height: 18,
-                      background: "#DC2626",
-                      borderRadius: 2,
-                      display: "inline-block",
-                    }}
-                  />
-                  CONTACT INFO
-                </h4>
+                />
+                CONTACT INFO
+              </h4>
 
-                <div
-                  className="ft-contact"
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                  }}
-                >
-                  <div className="ft-contact-item" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div
-                      style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: "50%",
-                        background: "#ffffff",
-                        border: "1px solid #bbf7d0",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "#15803D",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                    </div>
-                    <a
-                      href="tel:+919801060798"
-                      style={{
-                        color: "#263238",
-                        textDecoration: "none",
-                        fontSize: 14.5,
-                        fontWeight: 600,
-                      }}
-                      className="ft-contact-anchor"
-                    >
-                      <strong style={{ color: "#14532D" }}>Helpline No. 1:</strong> +91-9801060798
-                    </a>
-                  </div>
-
-                  <div className="ft-contact-item" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div
-                      style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: "50%",
-                        background: "#ffffff",
-                        border: "1px solid #bbf7d0",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "#15803D",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                    </div>
-                    <a
-                      href="mailto:support@janarogyapariyojana.com"
-                      style={{
-                        color: "#263238",
-                        textDecoration: "none",
-                        fontSize: 14.5,
-                        fontWeight: 600,
-                      }}
-                      className="ft-contact-anchor"
-                    >
-                      <strong style={{ color: "#14532D" }}>Email:</strong> support@janarogyapariyojana.com
-                    </a>
-                  </div>
-
-                  <button
-                    onClick={() => openLandingPath("/contacts")}
-                    className="ft-contact-link"
-                    style={{
-                      color: "#15803D",
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      textAlign: "left",
-                      padding: "4px 0",
-                      lineHeight: 1.5,
-                      fontSize: 13.5,
-                      fontWeight: 700,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 5,
-                      marginTop: 4,
-                      transition: "all 0.2s",
-                    }}
-                  >
-                    <span>To know our all office branch addresses click here</span>
-                    <span>➔</span>
-                  </button>
-
+              <div
+                className="ft-contact"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 12,
+                }}
+              >
+                <div className="ft-contact-item" style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div
                     style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: "50%",
+                      background: "#ffffff",
+                      border: "1px solid #bbf7d0",
                       display: "flex",
                       alignItems: "center",
-                      gap: 10,
-                      marginTop: 8,
-                      flexWrap: "wrap",
+                      justifyContent: "center",
+                      color: "#15803D",
+                      flexShrink: 0,
                     }}
-                    className="ft-social-row"
                   >
-                    {socialLinks.map((s, idx) => (
-                      <a
-                        key={idx}
-                        href={s.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: "50%",
-                          background: s.bg,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "#fff",
-                          textDecoration: "none",
-                          boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
-                          transition: "transform 0.2s, box-shadow 0.2s",
-                        }}
-                        className="ft-social-btn"
-                      >
-                        {s.content}
-                      </a>
-                    ))}
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                   </div>
+                  <a
+                    href="tel:+919801060798"
+                    style={{
+                      color: "#263238",
+                      textDecoration: "none",
+                      fontSize: 14.5,
+                      fontWeight: 600,
+                    }}
+                    className="ft-contact-anchor"
+                  >
+                    <strong style={{ color: "#14532D" }}>Helpline No. 1:</strong> +91-9801060798
+                  </a>
                 </div>
-            </div>
-            </div>
 
-            {/* OWNED BY — HIGHLIGHTED ORGANISATION IDENTITY SECTION */}
+                <div className="ft-contact-item" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: "50%",
+                      background: "#ffffff",
+                      border: "1px solid #bbf7d0",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "#15803D",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                  </div>
+                  <a
+                    href="mailto:support@janarogyapariyojana.com"
+                    style={{
+                      color: "#263238",
+                      textDecoration: "none",
+                      fontSize: 14.5,
+                      fontWeight: 600,
+                    }}
+                    className="ft-contact-anchor"
+                  >
+                    <strong style={{ color: "#14532D" }}>Email:</strong> support@janarogyapariyojana.com
+                  </a>
+                </div>
+
+                <button
+                  onClick={() => openLandingPath("/contacts")}
+                  className="ft-contact-link"
+                  style={{
+                    color: "#15803D",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    padding: "4px 0",
+                    lineHeight: 1.5,
+                    fontSize: 13.5,
+                    fontWeight: 700,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 5,
+                    marginTop: 4,
+                    transition: "all 0.2s",
+                  }}
+                >
+                  <span>To know our all office branch addresses click here</span>
+                  <span>➔</span>
+                </button>
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    marginTop: 8,
+                    flexWrap: "wrap",
+                  }}
+                  className="ft-social-row"
+                >
+                  {socialLinks.map((s, idx) => (
+                    <a
+                      key={idx}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: "50%",
+                        background: s.bg,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#fff",
+                        textDecoration: "none",
+                        boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+                        transition: "transform 0.2s, box-shadow 0.2s",
+                      }}
+                      className="ft-social-btn"
+                    >
+                      {s.content}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* OWNED BY — HIGHLIGHTED ORGANISATION IDENTITY SECTION */}
+          <div
+            className="ft-proposed-section-wrap"
+            style={{
+              maxWidth: 1400,
+              margin: "0 auto",
+              padding: "0 32px 32px",
+              boxSizing: "border-box",
+              width: "100%",
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
             <div
-              className="ft-proposed-section-wrap"
+              className="ft-proposed-card"
               style={{
-                maxWidth: 1400,
-                margin: "0 auto",
-                padding: "0 32px 32px",
-                boxSizing: "border-box",
                 width: "100%",
+                maxWidth: 920,
+                background: "linear-gradient(135deg, #ffffff 0%, #F4FAF5 100%)",
+                border: "1.5px solid #bbf7d0",
+                borderRadius: 14,
+                boxShadow: "0 4px 16px rgba(20, 83, 45, 0.06)",
+                padding: "20px 28px",
+                textAlign: "center",
                 display: "flex",
-                justifyContent: "center",
+                flexDirection: "column",
+                alignItems: "center",
+                boxSizing: "border-box",
+                position: "relative",
               }}
             >
               <div
-                className="ft-proposed-card"
+                className="ft-proposed-label"
                 style={{
-                  width: "100%",
-                  maxWidth: 920,
-                  background: "linear-gradient(135deg, #ffffff 0%, #F4FAF5 100%)",
-                  border: "1.5px solid #bbf7d0",
-                  borderRadius: 14,
-                  boxShadow: "0 4px 16px rgba(20, 83, 45, 0.06)",
-                  padding: "20px 28px",
-                  textAlign: "center",
-                  display: "flex",
-                  flexDirection: "column",
+                  fontSize: 11,
+                  fontWeight: 800,
+                  color: "#15803D",
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  marginBottom: 6,
+                  display: "inline-flex",
                   alignItems: "center",
-                  boxSizing: "border-box",
-                  position: "relative",
+                  gap: 6,
+                  background: "#E8F5E9",
+                  padding: "3px 14px",
+                  borderRadius: 20,
+                  border: "1px solid #c8e6c9",
                 }}
               >
-                <div
-                  className="ft-proposed-label"
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 800,
-                    color: "#15803D",
-                    letterSpacing: "0.14em",
-                    textTransform: "uppercase",
-                    marginBottom: 6,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    background: "#E8F5E9",
-                    padding: "3px 14px",
-                    borderRadius: 20,
-                    border: "1px solid #c8e6c9",
-                  }}
-                >
-                  Owned BY
-                </div>
-
-                <div
-                  className="ft-proposed-heading"
-                  style={{
-                    fontSize: 24,
-                    fontWeight: 900,
-                    color: "#14532D",
-                    letterSpacing: "0.02em",
-                    lineHeight: 1.3,
-                    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-                    textTransform: "uppercase",
-                    margin: "4px 0 10px",
-                  }}
-                >
-                  JAN KALYAN EDUCATION AND HEALTH COUNCIL
-                </div>
-
-                <div
-                  className="ft-proposed-sub"
-                  style={{
-                    fontSize: "clamp(13.5px, 2.2vw, 17px)",
-                    fontWeight: 600,
-                    color: "#15803D",
-                    letterSpacing: "normal",
-                    lineHeight: 1.45,
-                    textAlign: "center",
-                    margin: "0 0 10px",
-                    padding: "0 8px",
-                    wordBreak: "normal",
-                    overflowWrap: "break-word",
-                  }}
-                >
-                  संस्था केवल परियोजना की सह-संयोजक मात्र है।
-                </div>
-
-                <div
-                  className="ft-proposed-accent"
-                  style={{
-                    width: 72,
-                    height: 2.5,
-                    background: "linear-gradient(90deg, transparent, #15803D, transparent)",
-                    borderRadius: 2,
-                  }}
-                />
+                Owned BY
               </div>
+
+              <div
+                className="ft-proposed-heading"
+                style={{
+                  fontSize: 24,
+                  fontWeight: 900,
+                  color: "#14532D",
+                  letterSpacing: "0.02em",
+                  lineHeight: 1.3,
+                  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                  textTransform: "uppercase",
+                  margin: "4px 0 10px",
+                }}
+              >
+                JAN KALYAN EDUCATION AND HEALTH COUNCIL
+              </div>
+
+              <div
+                className="ft-proposed-sub"
+                style={{
+                  fontSize: "clamp(13.5px, 2.2vw, 17px)",
+                  fontWeight: 600,
+                  color: "#15803D",
+                  letterSpacing: "normal",
+                  lineHeight: 1.45,
+                  textAlign: "center",
+                  margin: "0 0 10px",
+                  padding: "0 8px",
+                  wordBreak: "normal",
+                  overflowWrap: "break-word",
+                }}
+              >
+                संस्था केवल परियोजना की सह-संयोजक मात्र है।
+              </div>
+
+              <div
+                className="ft-proposed-accent"
+                style={{
+                  width: 72,
+                  height: 2.5,
+                  background: "linear-gradient(90deg, transparent, #15803D, transparent)",
+                  borderRadius: 2,
+                }}
+              />
             </div>
+          </div>
 
           {/* COPYRIGHT SECTION — Separate Full-Width Deep Green Strip */}
           <div
@@ -5064,36 +5064,37 @@ export default function JobDetail() {
                 fontFamily: "'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal', Arial, sans-serif",
                 fontSize: 13,
                 fontWeight: 600,
-                color: "#1a4d2e",
+                color: "#176B3A",
                 background: "#fff",
                 padding: "6px 12px",
-                borderBottom: "1px solid #e0e0e0",
+                borderBottom: "2px solid #CDE8D2",
                 lineHeight: 1.4,
               }}
             >
               संस्था केवल परियोजना की सह-समन्वयक मात्र है।
             </div>
 
-            {/* Black Recruitment Title Bar */}
+            {/* Dark Green Recruitment Title Bar */}
             <div
               style={{
-                background: "#000",
-                color: "#fff",
-                padding: "12px 20px",
+                background: "#176B3A",
+                color: "#FFFFFF",
+                padding: "10px 20px",
                 textAlign: "center",
                 fontWeight: 700,
                 fontSize: 15,
                 letterSpacing: 0.5,
+                borderBottom: "1px solid rgba(255,255,255,0.22)",
               }}
             >
               {job?.postTitle?.en || job?.post?.en || ""} Recruitment
             </div>
 
-            {/* Application Details Black Bar */}
+            {/* Application Details Green Bar */}
             <div
               style={{
-                background: "#000",
-                color: "#fff",
+                background: "#238B45",
+                color: "#FFFFFF",
                 padding: "10px 20px",
                 display: "flex",
                 justifyContent: "space-between",
@@ -5106,9 +5107,11 @@ export default function JobDetail() {
               <div
                 style={{
                   fontSize: 16,
-                  fontWeight: 700,
+                  fontWeight: 800,
                   textAlign: "center",
                   flex: 1,
+                  letterSpacing: 0.4,
+                  textTransform: "uppercase",
                 }}
               >
                 Application Slip
@@ -5131,15 +5134,30 @@ export default function JobDetail() {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                padding: "16px 20px",
-                background: "#f9f9f9",
-                borderBottom: "1px solid #e0e0e0",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 8,
+                padding: "14px 20px",
+                background: "#F0F8F1",
+                borderBottom: "1px solid #CDE8D2",
+                borderLeft: "4px solid #176B3A",
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 600 }}>
-                Post Applied for: {job?.postTitle?.en || job?.post?.en || ""}
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: "#24352B" }}>
+                <span style={{ color: "#176B3A" }}>Post Applied for:</span>{" "}
+                {job?.postTitle?.en || job?.post?.en || ""}
               </div>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  background: "#FFFFFF",
+                  color: "#176B3A",
+                  border: "1.5px solid #35A853",
+                  padding: "4px 10px",
+                  borderRadius: 4,
+                }}
+              >
                 Application No.: {submittedApplication.applicationNumber || formData.applicationNumber}
               </div>
             </div>
@@ -5153,12 +5171,14 @@ export default function JobDetail() {
             >
               <h3
                 style={{
-                  fontSize: 16,
-                  fontWeight: 900,
-                  color: "#000",
+                  fontSize: 15,
+                  fontWeight: 800,
+                  color: "#176B3A",
                   marginBottom: 16,
-                  paddingBottom: 8,
-                  borderBottom: "2px solid #e0e0e0",
+                  paddingBottom: 6,
+                  borderBottom: "2px solid #35A853",
+                  pageBreakAfter: "avoid",
+                  breakAfter: "avoid",
                 }}
               >
                 Personal Details
@@ -5386,13 +5406,13 @@ export default function JobDetail() {
                 }}
               >
                 <thead>
-                  <tr style={{ background: "#1a2a4a", color: "#fff" }}>
+                  <tr style={{ background: "#176B3A", color: "#FFFFFF" }}>
                     <th
                       style={{
                         padding: "12px",
                         textAlign: "left",
                         fontWeight: 700,
-                        border: "1px solid #1a2a4a",
+                        border: "1px solid #176B3A",
                       }}
                     >
                       Application No.
@@ -5402,7 +5422,7 @@ export default function JobDetail() {
                         padding: "12px",
                         textAlign: "left",
                         fontWeight: 700,
-                        border: "1px solid #1a2a4a",
+                        border: "1px solid #176B3A",
                       }}
                     >
                       Email
@@ -5412,7 +5432,7 @@ export default function JobDetail() {
                         padding: "12px",
                         textAlign: "left",
                         fontWeight: 700,
-                        border: "1px solid #1a2a4a",
+                        border: "1px solid #176B3A",
                       }}
                     >
                       Payment Status:
@@ -5422,7 +5442,7 @@ export default function JobDetail() {
                         padding: "12px",
                         textAlign: "left",
                         fontWeight: 700,
-                        border: "1px solid #1a2a4a",
+                        border: "1px solid #176B3A",
                       }}
                     >
                       Date:
@@ -5430,12 +5450,13 @@ export default function JobDetail() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr style={{ background: "#f9f9f9" }}>
+                  <tr style={{ background: "#F0F8F1" }}>
                     <td
                       style={{
                         padding: "12px",
-                        border: "1px solid #e0e0e0",
-                        color: "#000",
+                        border: "1px solid #CDE8D2",
+                        color: "#24352B",
+                        fontWeight: 600,
                       }}
                     >
                       {submittedApplication.applicationNumber ||
@@ -5444,8 +5465,8 @@ export default function JobDetail() {
                     <td
                       style={{
                         padding: "12px",
-                        border: "1px solid #e0e0e0",
-                        color: "#000",
+                        border: "1px solid #CDE8D2",
+                        color: "#24352B",
                       }}
                     >
                       {formData.email || ""}
@@ -5453,8 +5474,8 @@ export default function JobDetail() {
                     <td
                       style={{
                         padding: "12px",
-                        border: "1px solid #e0e0e0",
-                        color: GREEN,
+                        border: "1px solid #CDE8D2",
+                        color: "#238B45",
                         fontWeight: 700,
                       }}
                     >
@@ -5463,8 +5484,8 @@ export default function JobDetail() {
                     <td
                       style={{
                         padding: "12px",
-                        border: "1px solid #e0e0e0",
-                        color: "#000",
+                        border: "1px solid #CDE8D2",
+                        color: "#24352B",
                       }}
                     >
                       {new Date().toLocaleString("en-US", {
@@ -5698,7 +5719,7 @@ export default function JobDetail() {
                   boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                 }}
               >
-                ðŸ“¥ Download PDF
+                Download PDF
               </button>
               <button
                 onClick={() => {
@@ -5716,7 +5737,7 @@ export default function JobDetail() {
                   boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                 }}
               >
-                ðŸ” Login
+                Login
               </button>
               <button
                 onClick={() => {

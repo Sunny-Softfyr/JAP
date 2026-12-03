@@ -30,7 +30,7 @@ export const testRazorpayPayout = async (req, res) => {
     // 1. Create/Get Contact
     const contactResponse = await createRazorpayXContact({
       name: name || "Test User",
-      email: email || "test@jssabhiyan.com",
+      email: email || "noreply@janarogyapariyojana.com",
       contact: phone || "9999999999",
       userId: `TEST_${Date.now()}`,
     }, true);
@@ -140,7 +140,7 @@ export const initiateAdminPayout = async (req, res) => {
         // 1. Create/Get Contact
         const contactResponse = await createRazorpayXContact({
           name: employee.accountHolderName || employee.name,
-          email: employee.userId?.email || `${employee._id}@jssabhiyan.com`,
+          email: employee.userId?.email || `${employee._id}@janarogyapariyojana.com`,
           contact: employee.userId?.phone || "9999999999",
           userId: employee._id.toString(),
         });

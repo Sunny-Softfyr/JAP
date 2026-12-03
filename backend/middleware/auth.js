@@ -50,13 +50,21 @@ export async function authenticate(req, res, next) {
       });
     }
 
+    // Support donor-scoped tokens for users who donated (including existing applicant/employee accounts)
+    const effectiveRole =
+      decoded.role === "donor" &&
+      decoded.loginRole === "donor" &&
+      ["donor", "applicant", "employee"].includes(user.role)
+        ? "donor"
+        : user.role;
+
     // Attach user to request (password is automatically excluded by toJSON)
     req.user = {
       id: user._id.toString(),
       name: user.name || "",
       email: user.email,
       phone: user.phone,
-      role: user.role,
+      role: effectiveRole,
     };
 
     // 🛡️ Session Validation for Admins & SuperAdmins

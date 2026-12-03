@@ -272,14 +272,14 @@ export async function createDonationOrder(req, res) {
           message: "Your session has expired. Please log in again before donating.",
         });
       }
-      if (requireAuth === true && authUser.role !== "applicant") {
+      if (requireAuth === true && !["applicant", "donor"].includes(authUser.role)) {
         return res.status(403).json({
           success: false,
           error: "Access denied",
-          message: "Only applicant accounts can use the Applicant Portal donation flow.",
+          message: "Only applicant or donor accounts can use this portal donation flow.",
         });
       }
-      if (authUser.role === "applicant") {
+      if (["applicant", "donor"].includes(authUser.role)) {
         donorUserId = authUser._id;
       }
     }

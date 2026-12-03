@@ -1,46 +1,95 @@
-/**
- * Centralized statutory & organization metadata for Donation / Contribution Certificates.
- * Never hardcode unverified 80G / 12A tax-deduction claims; keep them configurable via env.
- */
-export function getCertificateOrgConfig() {
-  const eightyGVerified = process.env.CERT_80G_VERIFIED === "true";
-  const eightyGIncludesAppFee = process.env.CERT_80G_INCLUDES_APP_FEE === "true";
 
-  const eightyGNumber = (process.env.CERT_80G_NUMBER || "").trim();
-  const eightyGValidTill = (process.env.CERT_80G_VALID_TILL || "").trim();
-  const twelveANumber = (process.env.CERT_12A_NUMBER || "").trim();
+/**
+ * Centralized statutory & organization metadata
+ * for Donation / Contribution Certificates.
+ *
+ * 80G / 12A details are maintained directly in this file.
+ * Displaying registration details does not itself guarantee
+ * tax deduction eligibility.
+ */
+
+export function getCertificateOrgConfig() {
+  // ==========================================
+  // 80G & 12A REGISTRATION DETAILS
+  // ==========================================
+
+  const eightyGVerified = true; // Only if actual 80G approval is verified
+  const eightyGIncludesAppFee = false;
+
+  const eightyGNumber = "AAHCJ6450BF20261";
+  const eightyGValidTill = "From TY 2026-27 to TY 2028-29";
+  const twelveANumber = "YOUR_ACTUAL_12A_REGISTRATION_NUMBER";
+
+  const eligibleDeduction =
+    "IT 80G Verification";
+
+  // ==========================================
+  // ORGANIZATION DETAILS
+  // ==========================================
 
   return {
     organizationName:
-      (process.env.CERT_ORG_NAME || "").trim() ||
       "JAN KALYAN EDUCATION AND HEALTH COUNCIL",
+
     organizationNameTitleCase:
-      (process.env.CERT_ORG_NAME_TITLE || "").trim() ||
       "Jan Kalyan Education and Health Council",
+
     projectName:
-      (process.env.CERT_PROJECT_NAME || "").trim() ||
       "JAN AROGYA PARIYOJANA",
+
     orgSubtitle:
-      (process.env.CERT_ORG_SUBTITLE || "").trim() ||
       "A Registered Non-Profit Social Welfare Organization",
+
     regType:
-      (process.env.CERT_REG_TYPE || "").trim() ||
       "Section 8 Company",
+
     panNumber:
-      (process.env.CERT_PAN_NUMBER || "").trim() ||
       "AAHCJ6450B",
-    eightyGNumber: eightyGNumber || "Pending Official Approval",
-    eightyGValidTill: eightyGValidTill || "Subject to CA / IT Approval",
-    twelveANumber: twelveANumber || "Pending Official Approval",
-    eightyGVerified,
-    eightyGIncludesAppFee,
-    signatoryTitle: "Authorized Signatory",
-    publicVerifyBaseUrl: (
-      process.env.CERT_VERIFY_BASE_URL ||
-      process.env.FRONTEND_URL ||
-      "http://localhost:5173"
-    )
-      .trim()
-      .replace(/\/+$/, ""),
+
+    // ==========================================
+    // 80G / 12A CERTIFICATE DETAILS
+    // ==========================================
+
+    eightyGNumber:
+      eightyGNumber,
+
+    eightyGValidTill:
+      eightyGValidTill,
+
+    twelveANumber:
+      twelveANumber,
+
+    eightyGVerified:
+      eightyGVerified,
+
+    eightyGIncludesAppFee:
+      eightyGIncludesAppFee,
+
+    eligibleDeduction:
+      eligibleDeduction,
+
+    // ==========================================
+    // CERTIFICATE SIGNATORY
+    // ==========================================
+
+    signatoryTitle:
+      "Authorized Signatory",
+
+    // ==========================================
+    // PUBLIC CERTIFICATE VERIFICATION URL
+    // ==========================================
+
+    publicVerifyBaseUrl:
+      (
+        process.env.CERT_VERIFY_BASE_URL ||
+        process.env.FRONTEND_URL ||
+        (
+          process.env.NODE_ENV === "production"
+            ? "https://janarogyapariyojana.com"
+            : "http://localhost:5173"
+        )
+      )
+        .trim()
+        .replace(/\/+$/, ""),
   };
 }

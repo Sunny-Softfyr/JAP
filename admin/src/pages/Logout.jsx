@@ -12,8 +12,8 @@ function getLandingWebsiteUrl() {
   if (import.meta.env.DEV) {
     return "http://localhost:5173/";
   }
-  if (typeof window !== "undefined" && window.location.origin.includes("account.jssabhiyan.com")) {
-    return window.location.origin.replace("account.jssabhiyan.com", "jssabhiyan.com") + "/";
+  if (typeof window !== "undefined" && window.location.origin.includes("profile.janarogyapariyojana.com")) {
+    return window.location.origin.replace("profile.janarogyapariyojana.com", "janarogyapariyojana.com") + "/";
   }
   return "https://janarogyapariyojana.com/";
 }

@@ -187,8 +187,9 @@ const LeadManagement = () => {
 
       const endpoint = activeTab === "all" ? "/leads" : "/leads/archived";
 
+      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com/api");
       const res = await axios.get(
-        `${import.meta.env.VITE_API_URL}${endpoint}?${params.toString()}`,
+        `${apiUrl}${endpoint}?${params.toString()}`,
         {
           headers: { Authorization: `Bearer ${token}` },
           responseType: 'blob'

@@ -108,6 +108,11 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ApplicantDashboard from "./pages/ApplicantDashboard";
 import ApplicantDonate from "./pages/Applicant/ApplicantDonate";
 import MyDonations from "./pages/Applicant/MyDonations";
+import DonorDashboard from "./pages/Donor/DonorDashboard";
+import DonorDonate from "./pages/Donor/DonorDonate";
+import DonorDonations from "./pages/Donor/DonorDonations";
+import DonorCertificates from "./pages/Donor/DonorCertificates";
+import DonorProfile from "./pages/Donor/DonorProfile";
 import DashboardRedirect from "./pages/DashboardRedirect";
 import Settings from "./pages/Settings/Settings";
 import Gallery from "./pages/Gallery/Gallery";
@@ -191,7 +196,7 @@ function GlobalPasswordModal() {
   const { session } = useAuth();
   const isOpen =
     session &&
-    !["admin", "superadmin", "applicant", "employee"].includes(session.role) &&
+    !["admin", "superadmin", "applicant", "employee", "donor"].includes(session.role) &&
     session.isPasswordSet === false;
   return <CreatePasswordModal isOpen={isOpen} />;
 }
@@ -285,6 +290,46 @@ function App() {
                 element={
                   <RequireRole allow={["applicant"]}>
                     <MyDonations />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/donor/dashboard"
+                element={
+                  <RequireRole allow={["donor"]}>
+                    <DonorDashboard />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/donor/donate"
+                element={
+                  <RequireRole allow={["donor"]}>
+                    <DonorDonate />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/donor/donations"
+                element={
+                  <RequireRole allow={["donor"]}>
+                    <DonorDonations />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/donor/certificates"
+                element={
+                  <RequireRole allow={["donor"]}>
+                    <DonorCertificates />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/donor/profile"
+                element={
+                  <RequireRole allow={["donor"]}>
+                    <DonorProfile />
                   </RequireRole>
                 }
               />

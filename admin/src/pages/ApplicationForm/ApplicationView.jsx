@@ -754,13 +754,13 @@ const ApplicationView = () => {
             position: "absolute",
             left: "-9999px",
             top: 0,
-            background: "#fff",
-            fontFamily: "'Times New Roman', Times, serif",
-            color: "#111",
+            background: "#FFFFFF",
+            fontFamily: "'Segoe UI', 'Noto Sans', Arial, sans-serif",
+            color: "#24352B",
             maxWidth: "900px",
             width: "900px",
             margin: "0 auto",
-            padding: "14px 60px 22px 60px",
+            padding: "18px 44px 24px 44px",
             boxSizing: "border-box",
             fontSize: "13px",
           }}
@@ -770,10 +770,11 @@ const ApplicationView = () => {
             style={{
               display: "flex",
               justifyContent: "space-between",
-              fontSize: "11.5px",
-              color: "#444",
+              fontSize: "11px",
+              color: "#64756A",
               paddingBottom: "6px",
-              marginBottom: "14px",
+              marginBottom: "12px",
+              borderBottom: "1px solid #CDE8D2",
             }}
           >
             <span>
@@ -818,79 +819,110 @@ const ApplicationView = () => {
               fontFamily: "'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal', Arial, sans-serif",
               fontSize: "13px",
               fontWeight: 600,
-              color: "#1a4d2e",
-              marginBottom: "10px",
+              color: "#176B3A",
+              paddingBottom: "10px",
+              marginBottom: "12px",
+              borderBottom: "2px solid #CDE8D2",
               lineHeight: 1.4,
             }}
           >
             संस्था केवल परियोजना की सह-समन्वयक मात्र है।
           </div>
 
-          {/* Post Title Banner */}
+          {/* Dark Green Application Title Section */}
           <div
             style={{
-              border: "1px solid #555",
-              textAlign: "center",
-              padding: "5px 0",
-              fontWeight: "bold",
-              fontSize: "14px",
-              marginBottom: "6px",
+              background: "#176B3A",
+              color: "#FFFFFF",
+              borderRadius: "6px",
+              overflow: "hidden",
+              marginBottom: "10px",
+              border: "1px solid #176B3A",
             }}
           >
-            {jobPosting?.postTitle?.en || jobPosting?.post?.en || "Recruitment"}
+            <div
+              style={{
+                textAlign: "center",
+                padding: "8px 14px",
+                fontWeight: 700,
+                fontSize: "15px",
+                letterSpacing: "0.3px",
+                borderBottom: "1px solid rgba(255,255,255,0.22)",
+                color: "#FFFFFF",
+              }}
+            >
+              {jobPosting?.postTitle?.en || jobPosting?.post?.en || "Recruitment"}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "8px 14px",
+                fontSize: "12.5px",
+                background: "#238B45",
+                color: "#FFFFFF",
+              }}
+            >
+              <span>
+                <strong>Advt. No.:</strong> {jobPosting?.advtNo || ""}
+              </span>
+              <span
+                style={{
+                  fontWeight: 800,
+                  fontSize: "15px",
+                  letterSpacing: "0.4px",
+                  textTransform: "uppercase",
+                }}
+              >
+                Application Slip
+              </span>
+              <span>
+                <strong>Date:</strong>{" "}
+                {new Date(application?.createdAt).toLocaleString("en-US", {
+                  month: "numeric",
+                  day: "numeric",
+                  year: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                  second: "2-digit",
+                  hour12: true,
+                })}
+              </span>
+            </div>
           </div>
 
-          {/* Advt / Application Slip / Date Strip */}
+          {/* Post Applied + Prominent Application Number */}
           <div
             style={{
-              border: "1px solid #555",
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              padding: "6px 12px",
-              marginBottom: "10px",
-              fontSize: "13px",
+              flexWrap: "wrap",
+              gap: "8px",
+              padding: "10px 14px",
+              marginBottom: "14px",
+              fontSize: "13.5px",
+              background: "#F0F8F1",
+              border: "1px solid #CDE8D2",
+              borderLeft: "4px solid #176B3A",
+              borderRadius: "4px",
             }}
           >
-            <span>
-              <strong>Advt. No.:</strong> {jobPosting?.advtNo || ""}
+            <span style={{ color: "#24352B" }}>
+              <strong style={{ color: "#176B3A" }}>Post Applied for:</strong>{" "}
+              {jobPosting?.postTitle?.en || jobPosting?.post?.en || ""}
             </span>
             <span
               style={{
-                fontWeight: "bold",
-                fontSize: "15px",
+                background: "#FFFFFF",
+                color: "#176B3A",
+                border: "1.5px solid #35A853",
+                padding: "4px 10px",
+                borderRadius: "4px",
+                fontSize: "13px",
               }}
             >
-              Application Slip
-            </span>
-            <span>
-              <strong>Date:</strong>{" "}
-              {new Date(application?.createdAt).toLocaleString("en-US", {
-                month: "numeric",
-                day: "numeric",
-                year: "numeric",
-                hour: "numeric",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: true,
-              })}
-            </span>
-          </div>
-
-          {/* Post Applied + Application Number */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginBottom: "10px",
-              fontSize: "14px",
-            }}
-          >
-            <span>
-              <strong>Post Applied for:</strong>{" "}
-              {jobPosting?.postTitle?.en || jobPosting?.post?.en || ""}
-            </span>
-            <span>
               <strong>Application No.:</strong> {application.applicationNumber || "N/A"}
             </span>
           </div>
@@ -898,12 +930,17 @@ const ApplicationView = () => {
           {/* Personal Details Heading */}
           <div
             style={{
-              fontWeight: "bold",
+              fontWeight: 700,
               fontSize: "14px",
-              marginBottom: "5px",
+              color: "#176B3A",
+              paddingBottom: "5px",
+              marginBottom: "8px",
+              borderBottom: "2px solid #35A853",
+              pageBreakAfter: "avoid",
+              breakAfter: "avoid",
             }}
           >
-            &nbsp;Personal Details
+            Personal Details
           </div>
 
           {/* Personal Details Table + Photo Box */}
@@ -1290,8 +1327,10 @@ const ApplicationView = () => {
                 flexShrink: 0,
                 width: "132px",
                 height: "158px",
-                border: "1px solid #888",
-                background: "#ffffff",
+                border: "2px solid #35A853",
+                borderRadius: "6px",
+                background: "#F0F8F1",
+                overflow: "hidden",
               }}
             >
               {application.photo ? (
@@ -1350,12 +1389,17 @@ const ApplicationView = () => {
           {/* Educational Details Heading */}
           <div
             style={{
-              fontWeight: "bold",
+              fontWeight: 700,
               fontSize: "14px",
-              marginBottom: "5px",
+              color: "#176B3A",
+              paddingBottom: "5px",
+              marginBottom: "8px",
+              borderBottom: "2px solid #35A853",
+              pageBreakAfter: "avoid",
+              breakAfter: "avoid",
             }}
           >
-            &nbsp;Educational Details
+            Educational Details
           </div>
 
           <table
@@ -1544,11 +1588,13 @@ const ApplicationView = () => {
             >
               <div
                 style={{
-                  border: "1px solid #aaa",
-                  width: "145px",
-                  height: "62px",
-                  background: "#ffffff",
+                  border: "1.5px solid #CDE8D2",
+                  borderRadius: "4px",
+                  width: "150px",
+                  height: "64px",
+                  background: "#F0F8F1",
                   marginBottom: "4px",
+                  overflow: "hidden",
                 }}
               >
                 {application.signature ? (
@@ -1566,7 +1612,9 @@ const ApplicationView = () => {
               </div>
               <div
                 style={{
-                  fontSize: "13px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "#176B3A",
                 }}
               >
                 Candidate's Signature
@@ -1579,9 +1627,11 @@ const ApplicationView = () => {
             style={{
               width: "100%",
               borderCollapse: "collapse",
-              fontSize: "13px",
+              fontSize: "12.5px",
               textAlign: "center",
-              marginBottom: "16px",
+              marginBottom: "14px",
+              pageBreakInside: "avoid",
+              breakInside: "avoid",
             }}
           >
             <thead>
@@ -1591,10 +1641,11 @@ const ApplicationView = () => {
                     <th
                       key={h}
                       style={{
-                        border: "1px solid #555",
-                        padding: "6px 10px",
-                        fontWeight: "bold",
-                        background: "#fff",
+                        border: "1px solid #176B3A",
+                        padding: "8px 10px",
+                        fontWeight: 700,
+                        background: "#176B3A",
+                        color: "#FFFFFF",
                       }}
                     >
                       {h}
@@ -1607,32 +1658,42 @@ const ApplicationView = () => {
               <tr>
                 <td
                   style={{
-                    border: "1px solid #555",
-                    padding: "6px 10px",
+                    border: "1px solid #CDE8D2",
+                    padding: "8px 10px",
+                    background: "#F0F8F1",
+                    color: "#24352B",
+                    fontWeight: 600,
                   }}
                 >
                   {application.applicationNumber || "N/A"}
                 </td>
                 <td
                   style={{
-                    border: "1px solid #555",
-                    padding: "6px 10px",
+                    border: "1px solid #CDE8D2",
+                    padding: "8px 10px",
+                    background: "#F0F8F1",
+                    color: "#24352B",
                   }}
                 >
                   {application.email || ""}
                 </td>
                 <td
                   style={{
-                    border: "1px solid #555",
-                    padding: "6px 10px",
+                    border: "1px solid #CDE8D2",
+                    padding: "8px 10px",
+                    background: "#F0F8F1",
+                    color: application.paymentStatus === "paid" ? "#238B45" : "#24352B",
+                    fontWeight: 700,
                   }}
                 >
                   {application.paymentStatus === "paid" ? "Complete" : "Pending"}
                 </td>
                 <td
                   style={{
-                    border: "1px solid #555",
-                    padding: "6px 10px",
+                    border: "1px solid #CDE8D2",
+                    padding: "8px 10px",
+                    background: "#F0F8F1",
+                    color: "#24352B",
                   }}
                 >
                   {new Date(application?.createdAt).toLocaleString("en-US", {
@@ -1654,16 +1715,20 @@ const ApplicationView = () => {
             style={{
               display: "flex",
               justifyContent: "space-between",
+              alignItems: "center",
               fontSize: "11px",
-              color: "#555",
-              borderTop: "1px solid #ddd",
-              paddingTop: "6px",
+              color: "#64756A",
+              borderTop: "1.5px solid #CDE8D2",
+              background: "#F0F8F1",
+              padding: "8px 12px",
+              borderRadius: "4px",
             }}
           >
             <span>
+              <strong style={{ color: "#176B3A" }}>Jan Arogya Pariyojana</strong> ·{" "}
               https://janarogyapariyojana.com/fill_application_print?oid={application.id || ""}
             </span>
-            <span>1/1</span>
+            <span style={{ fontWeight: 700, color: "#176B3A" }}>1/1</span>
           </div>
         </div>
       </div>

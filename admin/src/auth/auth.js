@@ -7,12 +7,13 @@ export const SUPPORTED_ROLES = [
   "staff",
   "pharmacy",
   "doctor",
+  "donor",
 ];
 
 export const LEGACY_AUTH_STORAGE_KEY = "jssa_auth";
 
 /**
- * @typedef {"admin" | "applicant" | "employee" | "cardHolder" | "superadmin" | "staff" | "pharmacy" | "doctor"} Role
+ * @typedef {"admin" | "applicant" | "employee" | "cardHolder" | "superadmin" | "staff" | "pharmacy" | "doctor" | "donor"} Role
  * @typedef {{ identifier: string, email?: string, phone?: string, role: Role, token: string, isPasswordSet?: boolean, loginAt: number }} AuthSession
  */
 
@@ -171,6 +172,11 @@ export function getRoleFromPath(pathname = window.location?.pathname || "") {
     pathname.startsWith("/mou/process/")
   ) {
     return "applicant";
+  }
+
+  // 3b. Donor routes
+  if (pathname.startsWith("/donor/") || pathname === "/donor") {
+    return "donor";
   }
 
   // 4. Employee routes
@@ -391,5 +397,6 @@ export function roleHomePath(role, employeeStatus) {
   if (role === "staff") return "/staff/profile";
   if (role === "pharmacy") return "/pharmacy/dashboard";
   if (role === "doctor") return "/doctor/dashboard";
+  if (role === "donor") return "/donor/dashboard";
   return "/";
 }

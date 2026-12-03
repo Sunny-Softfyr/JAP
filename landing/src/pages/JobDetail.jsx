@@ -5542,10 +5542,10 @@ export default function JobDetail() {
                 fontFamily: "'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal', Arial, sans-serif",
                 fontSize: 13,
                 fontWeight: 600,
-                color: "#1a4d2e",
+                color: "#176B3A",
                 background: "#fff",
                 padding: "6px 12px",
-                borderBottom: "1px solid #e0e0e0",
+                borderBottom: "2px solid #CDE8D2",
                 lineHeight: 1.4,
               }}
             >
@@ -5553,22 +5553,22 @@ export default function JobDetail() {
             </div>
             <div
               style={{
-                background: "#fff",
-                color: "#000",
-                padding: "12px 20px",
+                background: "#176B3A",
+                color: "#FFFFFF",
+                padding: "10px 20px",
                 textAlign: "center",
                 fontWeight: 700,
                 fontSize: 16,
-                borderBottom: "1px solid #e0e0e0",
+                borderBottom: "1px solid rgba(255,255,255,0.22)",
               }}
             >
               {job?.postTitle?.en || job?.post?.en || ""} Recruitment
             </div>
             <div
               style={{
-                background: "#000",
-                color: "#fff",
-                padding: "12px 20px",
+                background: "#238B45",
+                color: "#FFFFFF",
+                padding: "10px 20px",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
@@ -5582,9 +5582,11 @@ export default function JobDetail() {
               <div
                 style={{
                   fontSize: 16,
-                  fontWeight: 700,
+                  fontWeight: 800,
                   textAlign: "center",
                   flex: 1,
+                  letterSpacing: 0.4,
+                  textTransform: "uppercase",
                 }}
               >
                 Application Slip
@@ -5606,15 +5608,30 @@ export default function JobDetail() {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                padding: "16px 20px",
-                background: "#f9f9f9",
-                borderBottom: "1px solid #e0e0e0",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 8,
+                padding: "14px 20px",
+                background: "#F0F8F1",
+                borderBottom: "1px solid #CDE8D2",
+                borderLeft: "4px solid #176B3A",
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 600 }}>
-                Post Applied for: {job?.postTitle?.en || job?.post?.en || ""}
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: "#24352B" }}>
+                <span style={{ color: "#176B3A" }}>Post Applied for:</span>{" "}
+                {job?.postTitle?.en || job?.post?.en || ""}
               </div>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  background: "#FFFFFF",
+                  color: "#176B3A",
+                  border: "1.5px solid #35A853",
+                  padding: "4px 10px",
+                  borderRadius: 4,
+                }}
+              >
                 Application No.:{" "}
                 {submittedApplication.applicationNumber ||
                   formData.applicationNumber}
@@ -5623,12 +5640,14 @@ export default function JobDetail() {
             <div style={{ padding: "20px", background: "#fff" }}>
               <h3
                 style={{
-                  fontSize: 16,
-                  fontWeight: 900,
-                  color: "#000",
+                  fontSize: 15,
+                  fontWeight: 800,
+                  color: "#176B3A",
                   marginBottom: 16,
-                  paddingBottom: 8,
-                  borderBottom: "2px solid #e0e0e0",
+                  paddingBottom: 6,
+                  borderBottom: "2px solid #35A853",
+                  pageBreakAfter: "avoid",
+                  breakAfter: "avoid",
                 }}
               >
                 Personal Details
@@ -5727,8 +5746,8 @@ export default function JobDetail() {
                         width: "100%",
                         height: 180,
                         objectFit: "cover",
-                        border: "2px solid #000",
-                        borderRadius: 4,
+                        border: "2px solid #35A853",
+                        borderRadius: 6,
                         display: "block",
                       }}
                     />
@@ -5745,12 +5764,14 @@ export default function JobDetail() {
             >
               <h3
                 style={{
-                  fontSize: 16,
-                  fontWeight: 900,
-                  color: "#000",
+                  fontSize: 15,
+                  fontWeight: 800,
+                  color: "#176B3A",
                   marginBottom: 16,
-                  paddingBottom: 8,
-                  borderBottom: "2px solid #e0e0e0",
+                  paddingBottom: 6,
+                  borderBottom: "2px solid #35A853",
+                  pageBreakAfter: "avoid",
+                  breakAfter: "avoid",
                 }}
               >
                 Educational Details
@@ -5873,13 +5894,13 @@ export default function JobDetail() {
                 }}
               >
                 <thead>
-                  <tr style={{ background: "#1a2a4a", color: "#fff" }}>
+                  <tr style={{ background: "#176B3A", color: "#FFFFFF" }}>
                     <th
                       style={{
                         padding: "12px",
                         textAlign: "left",
                         fontWeight: 700,
-                        border: "1px solid #1a2a4a",
+                        border: "1px solid #176B3A",
                       }}
                     >
                       Application No.
@@ -5889,7 +5910,7 @@ export default function JobDetail() {
                         padding: "12px",
                         textAlign: "left",
                         fontWeight: 700,
-                        border: "1px solid #1a2a4a",
+                        border: "1px solid #176B3A",
                       }}
                     >
                       Email
@@ -5899,7 +5920,7 @@ export default function JobDetail() {
                         padding: "12px",
                         textAlign: "left",
                         fontWeight: 700,
-                        border: "1px solid #1a2a4a",
+                        border: "1px solid #176B3A",
                       }}
                     >
                       Payment Status
@@ -5909,7 +5930,7 @@ export default function JobDetail() {
                         padding: "12px",
                         textAlign: "left",
                         fontWeight: 700,
-                        border: "1px solid #1a2a4a",
+                        border: "1px solid #176B3A",
                       }}
                     >
                       Date:
@@ -5917,12 +5938,13 @@ export default function JobDetail() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr style={{ background: "#f9f9f9" }}>
+                  <tr style={{ background: "#F0F8F1" }}>
                     <td
                       style={{
                         padding: "12px",
-                        border: "1px solid #e0e0e0",
-                        color: "#000",
+                        border: "1px solid #CDE8D2",
+                        color: "#24352B",
+                        fontWeight: 600,
                       }}
                     >
                       {submittedApplication.applicationNumber ||
@@ -5931,8 +5953,8 @@ export default function JobDetail() {
                     <td
                       style={{
                         padding: "12px",
-                        border: "1px solid #e0e0e0",
-                        color: "#000",
+                        border: "1px solid #CDE8D2",
+                        color: "#24352B",
                       }}
                     >
                       {formData.email || ""}
@@ -5940,8 +5962,8 @@ export default function JobDetail() {
                     <td
                       style={{
                         padding: "12px",
-                        border: "1px solid #e0e0e0",
-                        color: GREEN,
+                        border: "1px solid #CDE8D2",
+                        color: "#238B45",
                         fontWeight: 700,
                       }}
                     >
@@ -5950,8 +5972,8 @@ export default function JobDetail() {
                     <td
                       style={{
                         padding: "12px",
-                        border: "1px solid #e0e0e0",
-                        color: "#000",
+                        border: "1px solid #CDE8D2",
+                        color: "#24352B",
                       }}
                     >
                       {new Date().toLocaleString("en-US", {
@@ -5970,21 +5992,22 @@ export default function JobDetail() {
             </div>
             <div
               style={{
-                padding: "16px 20px",
-                borderTop: "1px solid #e0e0e0",
+                padding: "12px 20px",
+                borderTop: "1.5px solid #CDE8D2",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
                 fontSize: 11,
-                color: "#666",
-                background: "#f9f9f9",
+                color: "#64756A",
+                background: "#F0F8F1",
               }}
             >
               <div style={{ wordBreak: "break-all" }}>
-                https://janarogyapariyojna.com/fill_application_print?oid=
+                <strong style={{ color: "#176B3A" }}>Jan Arogya Pariyojana</strong> ·{" "}
+                https://janarogyapariyojana.com/fill_application_print?oid=
                 {submittedApplication._id || submittedApplication.id}
               </div>
-              <div>1/1</div>
+              <div style={{ fontWeight: 700, color: "#176B3A" }}>1/1</div>
             </div>
             <div
               style={{

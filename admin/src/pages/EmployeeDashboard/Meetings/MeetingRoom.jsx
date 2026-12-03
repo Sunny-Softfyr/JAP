@@ -165,7 +165,7 @@ function ParticipantView({ participantId, isHandRaised }) {
           <div className={`w-28 h-28 rounded-full bg-[#1a73e8] flex items-center justify-center mb-4 transition-all shadow-2xl border-4 border-white/10 overflow-hidden ${audioLevel > 15 ? 'scale-110 border-[#159447]/50 shadow-[0_0_30px_rgba(21,148,71,0.4)]' : ''}`}>
             {profileImage ? (
               <img
-                src={profileImage.startsWith('http') ? profileImage : `${(import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/api$/, "")}${profileImage}`}
+                src={profileImage.startsWith('http') ? profileImage : `${(import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005" : "https://api.janarogyapariyojana.com")).replace(/\/api$/, "")}${profileImage}`}
                 className="w-full h-full object-cover"
                 onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
               />
@@ -1032,7 +1032,7 @@ function MeetingView({ roomId, onLeave, initialMicOn: previewMic, setInitialMicO
     const handleUnload = () => {
       if (joined === "JOINED") {
         // Use sendBeacon for more reliability on unload
-        const url = `${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/meetings/leave/${roomId}`;
+        const url = `${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.janarogyapariyojana.com/api')}/meetings/leave/${roomId}`;
         const token = localStorage.getItem('jssa_token');
         if (token) {
           // We can't easily use sendBeacon with custom headers, so we just try our best

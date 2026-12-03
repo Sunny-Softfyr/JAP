@@ -57,6 +57,7 @@ import enquiryRoutes from "./routes/enquiries.js";
 import certificateRoutes from "./routes/certificateRoutes.js";
 import customCertificateRoutes from "./routes/customCertificateRoutes.js";
 import donationRoutes from "./routes/donations.js";
+import donorRoutes from "./routes/donor.js";
 import { connectDB } from "./config/database.js";
 import { initScheduledSms, initClaimEscalationCron, initCertificateAutoAssignCron, initGalleryPromoCron } from "./scheduler.js";
 import path from "path";
@@ -117,9 +118,11 @@ app.use(cors({
     if (!isDevelopment) {
       try {
         const { hostname, protocol } = new URL(origin);
-        const isHttp = protocol === "http:" || protocol === "https:";
-        const isJssaDomain = hostname === "jssabhiyan.com" || hostname.endsWith(".jssabhiyan.com");
-        if (isHttp && isJssaDomain) {
+        const isHttps = protocol === "https:";
+        const isJapDomain =
+          hostname === "janarogyapariyojana.com" ||
+          hostname.endsWith(".janarogyapariyojana.com");
+        if (isHttps && isJapDomain) {
           return callback(null, true);
         }
       } catch (e) {
@@ -271,6 +274,7 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/certificates", certificateRoutes);
 app.use("/api/custom-certificates", customCertificateRoutes);
 app.use("/api/donations", donationRoutes);
+app.use("/api/donor", donorRoutes);
 
 // 404 handler
 app.use((req, res) => {

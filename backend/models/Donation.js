@@ -195,6 +195,7 @@ donationSchema.index({ paymentStatus: 1, createdAt: -1 });
 donationSchema.index({ purposeId: 1, paymentStatus: 1 });
 donationSchema.index({ donorEmail: 1, donorPhone: 1 });
 donationSchema.index({ donorUserId: 1, createdAt: -1 });
+donationSchema.index({ donorPhone: 1, paymentStatus: 1, donationStatus: 1, createdAt: -1 });
 
 const Donation = mongoose.model("Donation", donationSchema);
 

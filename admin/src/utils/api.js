@@ -2676,7 +2676,98 @@ export const api = {
   pharmacyProducts: pharmacyProductsAPI,
   pharmacyBills: pharmacyBillsAPI,
   donations: donationsAPI,
+  donor: {
+    getDashboard: async () => apiRequest("/donor/dashboard", { method: "GET" }),
+    getDonations: async (params = {}) => {
+      const clean = Object.fromEntries(
+        Object.entries(params).filter(([, v]) => v !== "" && v !== undefined && v !== null),
+      );
+      const q = new URLSearchParams(clean).toString();
+      return apiRequest(`/donor/donations${q ? `?${q}` : ""}`, { method: "GET" });
+    },
+    getCertificates: async (params = {}) => {
+      const clean = Object.fromEntries(
+        Object.entries(params).filter(([, v]) => v !== "" && v !== undefined && v !== null),
+      );
+      const q = new URLSearchParams(clean).toString();
+      return apiRequest(`/donor/certificates${q ? `?${q}` : ""}`, { method: "GET" });
+    },
+    downloadCertificate: async (donationId) => {
+      const { token } = resolveAuthInfo("donor");
+      const response = await fetch(
+        `${API_BASE_URL}/donor/certificates/${encodeURIComponent(donationId)}/download`,
+        {
+          method: "GET",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        },
+      );
+      if (!response.ok) {
+        let errMsg = "Failed to download certificate.";
+        try {
+          const data = await response.json();
+          errMsg = data?.message || data?.error || errMsg;
+        } catch {
+          // non-JSON error
+        }
+        throw new Error(errMsg);
+      }
+      const blob = await response.blob();
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const match = disposition.match(/filename="?([^"]+)"?/i);
+      const filename = match?.[1] || `Certificate-${donationId}.pdf`;
+      return { blob, filename };
+    },
+    getProfile: async () => apiRequest("/donor/profile", { method: "GET" }),
+    updateProfile: async (data) =>
+      apiRequest("/donor/profile", { method: "PUT", body: JSON.stringify(data) }),
+  },
   landingConfig: landingConfigAPI,
+};
+
+export const donorAPI = {
+  getDashboard: async () => apiRequest("/donor/dashboard", { method: "GET" }),
+  getDonations: async (params = {}) => {
+    const clean = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== "" && v !== undefined && v !== null),
+    );
+    const q = new URLSearchParams(clean).toString();
+    return apiRequest(`/donor/donations${q ? `?${q}` : ""}`, { method: "GET" });
+  },
+  getCertificates: async (params = {}) => {
+    const clean = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== "" && v !== undefined && v !== null),
+    );
+    const q = new URLSearchParams(clean).toString();
+    return apiRequest(`/donor/certificates${q ? `?${q}` : ""}`, { method: "GET" });
+  },
+  downloadCertificate: async (donationId) => {
+    const { token } = resolveAuthInfo("donor");
+    const response = await fetch(
+      `${API_BASE_URL}/donor/certificates/${encodeURIComponent(donationId)}/download`,
+      {
+        method: "GET",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      },
+    );
+    if (!response.ok) {
+      let errMsg = "Failed to download certificate.";
+      try {
+        const data = await response.json();
+        errMsg = data?.message || data?.error || errMsg;
+      } catch {
+        // non-JSON error
+      }
+      throw new Error(errMsg);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || `Certificate-${donationId}.pdf`;
+    return { blob, filename };
+  },
+  getProfile: async () => apiRequest("/donor/profile", { method: "GET" }),
+  updateProfile: async (data) =>
+    apiRequest("/donor/profile", { method: "PUT", body: JSON.stringify(data) }),
 };
 
 export default apiRequest;

@@ -1749,7 +1749,7 @@ const AuthorizationTemplate = ({ application, formData, empId, logo, detectedPos
     const fetchConfigs = async () => {
       try {
         const token = getToken();
-        const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.janarogyapariyojana.com/health')}/goal-config/employee-configs`, {
+        const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.janarogyapariyojana.com/api')}/goal-config/employee-configs`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
         const data = await res.json();
@@ -2201,7 +2201,7 @@ const MOUTemplate = ({ application, formData, empId, logo, detectedPost, detecte
     const fetchGoalConfigs = async () => {
       try {
         const token = getToken();
-        const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.janarogyapariyojana.com')}/goal-config/employee-configs`, {
+        const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3005/api' : 'https://api.janarogyapariyojana.com/api')}/goal-config/employee-configs`, {
           headers: token ? {
             'Authorization': `Bearer ${token}`
           } : {}

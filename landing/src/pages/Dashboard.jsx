@@ -4601,7 +4601,7 @@ function FeedSlider({ feeds, setSelectedFeed }) {
 
   const BASE_URL = import.meta.env.VITE_API_URL
     ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")
-    : "http://localhost:3005";
+    : (import.meta.env.DEV ? "http://localhost:3005" : "https://api.janarogyapariyojana.com");
   const getImageUrl = (rawUrl) => {
     if (!rawUrl) return "";
     const url = rawUrl.replace(/\\/g, "/");
@@ -6027,7 +6027,7 @@ function HomePage({ onNavigate }) {
 
   const BASE_URL = import.meta.env.VITE_API_URL
     ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")
-    : "http://localhost:3005";
+    : (import.meta.env.DEV ? "http://localhost:3005" : "https://api.janarogyapariyojana.com");
 
   const getImageUrl = (rawUrl) => {
     if (!rawUrl) return "";
@@ -7480,7 +7480,7 @@ function HomePage({ onNavigate }) {
           {selectedFeed && (() => {
             const BASE_URL = import.meta.env.VITE_API_URL
               ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")
-              : "http://localhost:3005";
+              : (import.meta.env.DEV ? "http://localhost:3005" : "https://api.janarogyapariyojana.com");
             const getImageUrl = (url) => {
               if (!url) return "";
               if (url.startsWith("http")) return url;
@@ -7650,7 +7650,7 @@ function FeedsPage() {
 
   const BASE_URL = import.meta.env.VITE_API_URL
     ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")
-    : "http://localhost:3005";
+    : (import.meta.env.DEV ? "http://localhost:3005" : "https://api.janarogyapariyojana.com");
   const getImageUrl = (rawUrl) => {
     if (!rawUrl) return "";
     const url = rawUrl.replace(/\\/g, "/");

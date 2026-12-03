@@ -123,8 +123,9 @@ const AdminResignationManagement = () => {
       if (blockFilter !== "all") params.append("block", blockFilter);
       if (panchayatFilter !== "all") params.append("panchayat", panchayatFilter);
 
+      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com/api");
       const res = await axios.get(
-        `${import.meta.env.VITE_API_URL}/resignations/admin/all?${params.toString()}`,
+        `${apiUrl}/resignations/admin/all?${params.toString()}`,
         { 
           headers: { Authorization: `Bearer ${token}` },
           responseType: 'blob' 

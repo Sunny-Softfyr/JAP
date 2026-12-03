@@ -242,7 +242,7 @@ export const approveWithdrawal = async (req, res) => {
       // 1. Create/Get Contact
       const contactResponse = await createRazorpayXContact({
         name: withdrawal.bankDetails.accountHolderName,
-        email: withdrawal.userId.email || "test@jssabhiyan.com",
+        email: withdrawal.userId.email || "noreply@janarogyapariyojana.com",
         contact: withdrawal.userId.phone || "9999999999",
         userId: withdrawal.userId._id.toString()
       });

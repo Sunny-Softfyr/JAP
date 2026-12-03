@@ -158,8 +158,9 @@ const AdminWalletManagement = () => {
       if (blockFilter !== "all") params.append("block", blockFilter);
       if (panchayatFilter !== "all") params.append("panchayat", panchayatFilter);
 
+      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com/api");
       const res = await axios.get(
-        `${import.meta.env.VITE_API_URL}/wallet/admin/employees/export-csv?${params.toString()}`,
+        `${apiUrl}/wallet/admin/employees/export-csv?${params.toString()}`,
         {
           headers: { Authorization: `Bearer ${token}` },
           responseType: 'blob'

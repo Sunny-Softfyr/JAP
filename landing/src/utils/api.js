@@ -145,6 +145,11 @@ export const galleryAPI = {
     const query = active !== null ? `?active=${active}` : "";
     return apiRequest(`/gallery${query}`, { method: "GET" });
   },
+  appreciate: async (id) => {
+    return apiRequest(`/gallery/${encodeURIComponent(id)}/appreciate`, {
+      method: "POST",
+    });
+  },
 };
 
 /**
@@ -265,6 +270,12 @@ export const donationsAPI = {
     const match = disposition.match(/filename="?([^"]+)"?/i);
     const filename = match?.[1] || `Certificate-${donationId}.pdf`;
     return { blob, filename };
+  },
+};
+
+export const landingConfigAPI = {
+  getCareersYoutubeUrl: async () => {
+    return apiRequest("/landing-config/careers-youtube", { method: "GET" });
   },
 };
 

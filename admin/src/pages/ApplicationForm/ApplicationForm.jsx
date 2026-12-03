@@ -468,9 +468,7 @@ const ApplicationForm = () => {
                           >
                             <Users className="w-5 h-5" />
                             <span className="text-lg font-bold">
-                              {Math.floor(
-                                (job.applicationCount || 0) / 10,
-                              ).toLocaleString()}
+                              {(job.applicationCount || 0).toLocaleString()}
                             </span>
                           </div>
                           <p className="text-xs text-gray-500">Applications</p>

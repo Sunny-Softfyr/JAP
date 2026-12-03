@@ -1,6 +1,14 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { jobPostingsAPI } from "../utils/api.js";
+import {
+  BriefcaseBusiness,
+  Users,
+  Landmark,
+  Archive,
+  ChevronRight,
+  Play,
+} from "lucide-react";
+import { jobPostingsAPI, landingConfigAPI } from "../utils/api.js";
 
 const GREEN = "#3AB000";
 
@@ -783,8 +791,9 @@ function JobDetailPage({ job, onBack, onApply }) {
       >
         {/* ── Main green-bordered table ── */}
         <div
+          className="jobs-detail-outer-container"
           style={{
-            border: `2px solid ${GREEN}`,
+            border: "3px solid #267B36",
             borderRadius: 4,
             overflow: "hidden",
           }}
@@ -799,7 +808,7 @@ function JobDetailPage({ job, onBack, onApply }) {
           <div className="jobs-detail-download-row">
             <div
               className="jobs-detail-download-cell"
-              style={{ borderRight: `1px solid ${GREEN}55` }}
+              style={{ borderRight: "1px solid #A5C5AA" }}
             >
               <div className="advt-label">Advt No: {job.advt}</div>
               {job.date && <div className="advt-date">Date: {job.date}</div>}
@@ -869,7 +878,7 @@ function JobDetailPage({ job, onBack, onApply }) {
               {/* English half */}
               <div
                 className="jobs-detail-lang-cell"
-                style={{ borderRight: `1px solid #b8dda0` }}
+                style={{ borderRight: "1px solid #A5C5AA" }}
               >
                 <div className="jobs-detail-key">{d.en[i]?.[0] || ""}</div>
                 <div className="jobs-detail-colon">:</div>
@@ -916,7 +925,29 @@ function JobDetailPage({ job, onBack, onApply }) {
 }
 
 /* ── Vacancy item — lighter weight, no duplicate bold advt ── */
-function VacancyItem({ job, onClick, disabled = false }) {
+function getVacancyIcon(job, isOld = false) {
+  if (isOld) {
+    return (
+      <Archive
+        size={17}
+        strokeWidth={2}
+        style={{ color: "#6b7280", flexShrink: 0, marginTop: 4 }}
+        aria-hidden="true"
+      />
+    );
+  }
+  const titleText = String(job?.title || "").toLowerCase();
+  const iconStyle = { color: "#267B36", flexShrink: 0, marginTop: 4 };
+  if (titleText.includes("panchayat") || titleText.includes("पंचायत")) {
+    return <Landmark size={17} strokeWidth={2} style={iconStyle} aria-hidden="true" />;
+  }
+  if (titleText.includes("supervisor") || titleText.includes("पर्यवेक्षक")) {
+    return <Users size={17} strokeWidth={2} style={iconStyle} aria-hidden="true" />;
+  }
+  return <BriefcaseBusiness size={17} strokeWidth={2} style={iconStyle} aria-hidden="true" />;
+}
+
+function VacancyItem({ job, onClick, disabled = false, isOld = false }) {
   return (
     <div>
       <div
@@ -924,7 +955,7 @@ function VacancyItem({ job, onClick, disabled = false }) {
           if (disabled) return;
           onClick(job);
         }}
-        className={`jobs-vacancy-item ${disabled ? "jobs-vacancy-item--disabled" : ""}`}
+        className={`jobs-vacancy-item ${disabled ? "jobs-vacancy-item--disabled" : ""} ${isOld ? "jobs-vacancy-item--old" : ""}`}
         role="button"
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : 0}
@@ -933,12 +964,8 @@ function VacancyItem({ job, onClick, disabled = false }) {
           if (e.key === "Enter" || e.key === " ") onClick(job);
         }}
       >
-        <span
-          style={{ fontWeight: 600, flexShrink: 0, marginTop: 1, color: GREEN }}
-        >
-          &gt;&gt;
-        </span>
-        <span>
+        {getVacancyIcon(job, isOld)}
+        <span className="jobs-vacancy-title">
           {/* Show only the combined title text in English + Hindi */}
           {job.title}
           {job.isNew && (
@@ -946,13 +973,14 @@ function VacancyItem({ job, onClick, disabled = false }) {
               style={{
                 display: "inline-block",
                 fontSize: 10,
-                fontWeight: 900,
-                padding: "1px 6px",
+                fontWeight: 700,
+                padding: "2px 7px",
                 borderRadius: 3,
-                marginLeft: 6,
+                marginLeft: 8,
                 verticalAlign: "middle",
                 color: "#fff",
-                animation: "newBadgeJob 1.5s infinite",
+                background: "#267B36",
+                letterSpacing: "0.03em",
               }}
             >
               NEW
@@ -963,10 +991,10 @@ function VacancyItem({ job, onClick, disabled = false }) {
               style={{
                 display: "inline-block",
                 fontSize: 10,
-                fontWeight: 900,
-                padding: "1px 6px",
+                fontWeight: 700,
+                padding: "2px 7px",
                 borderRadius: 3,
-                marginLeft: 6,
+                marginLeft: 8,
                 verticalAlign: "middle",
                 color: "#fff",
                 background: "#6b7280",
@@ -976,8 +1004,16 @@ function VacancyItem({ job, onClick, disabled = false }) {
             </span>
           )}
         </span>
+        {!isOld && (
+          <ChevronRight
+            size={18}
+            strokeWidth={2}
+            style={{ color: "#267B36", flexShrink: 0, marginLeft: "auto", marginTop: 3 }}
+            aria-hidden="true"
+          />
+        )}
       </div>
-      <div style={{ borderBottom: "1px dashed #ccc", margin: "0 8px" }} />
+      <div style={{ borderBottom: "1px dashed #d1d5db", margin: "0 8px" }} />
     </div>
   );
 }
@@ -1094,12 +1130,12 @@ const jobsCSS = `
     border: none; cursor: pointer; border-radius: 4px;
   }
 
-  /* ── Vacancy item: wider padding, normal weight ── */
+  /* ── Vacancy item: wider padding, medium weight ── */
   .jobs-vacancy-item {
     padding: 13px 28px;
     font-size: 15px;
-    font-weight: 400;
-    color: #1a2a4a;
+    font-weight: 500;
+    color: #203653;
     line-height: 1.7;
     cursor: pointer;
     display: flex;
@@ -1108,8 +1144,18 @@ const jobsCSS = `
     transition: none;
   }
 
+  .jobs-vacancy-title {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .jobs-vacancy-item--old {
+    color: #6b7280;
+  }
+
   .jobs-vacancy-item--disabled {
-    opacity: 0.65;
+    opacity: 0.75;
     cursor: not-allowed;
   }
 
@@ -1121,7 +1167,7 @@ const jobsCSS = `
   }
 
   .jobs-list-heading {
-    font-weight: 400; font-size: 20px; color: #1a2a4a; margin-bottom: 8px;
+    font-weight: 600; font-size: 20px; color: #267B36; margin-bottom: 8px;
   }
 
   .jobs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -1132,15 +1178,14 @@ const jobsCSS = `
     background: #c2fbd7;
     padding: 8px 14px;
     text-align: center;
-    border-left: 1px solid green;
-    border-right: 1px solid green;
+    border-bottom: 1px solid #A5C5AA;
     font-size: 13px; font-weight: 700; color: #1a2a4a; line-height: 1.6;
   }
 
   /* ── Download row ── */
   .jobs-detail-download-row {
     display: grid; grid-template-columns: 1fr 1fr;
-    border-bottom: 2px solid green; background: #c2fbd7;
+    border-bottom: 1px solid #A5C5AA; background: #c2fbd7;
   }
   .jobs-detail-download-cell { padding: 18px 20px; background: transparent; text-align: center; }
   .jobs-detail-download-cell .advt-label { font-weight: 900; font-size: 16px; color: #1a2a4a; margin-bottom: 4px; }
@@ -1170,7 +1215,7 @@ const jobsCSS = `
   /* ── Data rows — WHITE background ── */
   .jobs-detail-row {
     display: grid; grid-template-columns: 1fr 1fr;
-    border-bottom: 1px solid #c8e6c0;
+    border-bottom: 1px solid #A5C5AA;
   }
   .jobs-detail-row:last-child { border-bottom: none; }
   .jobs-detail-row.row-odd  { background: #ffffff; }
@@ -1181,11 +1226,11 @@ const jobsCSS = `
     padding: 12px 10px 12px 12px;
     font-weight: 400; font-size: 14px;
     color: #1a2a4a; line-height: 1.5;
-    border-right: 1px solid #b8dda0;
+    border-right: 1px solid #A5C5AA;
   }
   .jobs-detail-colon {
     padding: 12px 0; font-size: 14px; color: #555;
-    text-align: center; border-right: 1px solid #b8dda0;
+    text-align: center; border-right: 1px solid #A5C5AA;
     vertical-align: top; display: flex; align-items: flex-start; justify-content: center;
   }
   .jobs-detail-val { padding: 12px 12px; font-size: 14px; color: #333; line-height: 1.6; }
@@ -1196,14 +1241,14 @@ const jobsCSS = `
     .jobs-vacancy-item {
       padding: 12px 10px;
       font-size: 15px;
-      font-weight: 400;
+      font-weight: 500;
       gap: 8px;
       flex-wrap: nowrap;
       white-space: normal;
       overflow: visible;
       line-height: 1.6;
     }
-    .jobs-vacancy-item span:last-child {
+    .jobs-vacancy-item .jobs-vacancy-title {
       flex: 1;
       min-width: 0;
       white-space: normal;
@@ -1245,6 +1290,28 @@ export default function JobsPage() {
   const [latestJobs, setLatestJobs] = useState([]);
   const [oldJobs, setOldJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [careersYoutubeUrl, setCareersYoutubeUrl] = useState("");
+  const [loadingYoutubeUrl, setLoadingYoutubeUrl] = useState(true);
+  const [youtubeNotice, setYoutubeNotice] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    landingConfigAPI
+      .getCareersYoutubeUrl()
+      .then((res) => {
+        if (!mounted) return;
+        setCareersYoutubeUrl(String(res?.careersYoutubeUrl || "").trim());
+      })
+      .catch(() => {
+        if (mounted) setCareersYoutubeUrl("");
+      })
+      .finally(() => {
+        if (mounted) setLoadingYoutubeUrl(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -1342,49 +1409,119 @@ export default function JobsPage() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "flex-start",
-                gap: 8,
-                flexWrap: "nowrap",
-                whiteSpace: "nowrap",
+                gap: 10,
+                flexWrap: "wrap",
                 maxWidth: "100%",
-                overflowX: "auto",
               }}
             >
-              <a
-                href="https://youtu.be/GVJ5RN5bl00"
-                style={{
-                  display: "inline-flex",
-                  color: "#0a58ca",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  flexShrink: 0,
-                  width: "fit-content",
-                }}
-              >
-                आवेदन पत्र कैसे भरें? / How to fill out the application form?
-              </a>
-              <a
-                href="https://youtu.be/GVJ5RN5bl00"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  height: 30,
-                  padding: "0 12px",
-                  borderRadius: 999,
-                  background: "#ff0000",
-                  color: "#fff",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  lineHeight: 1,
-                  flexShrink: 0,
-                }}
-              >
-                YouTube
-              </a>
+              {careersYoutubeUrl ? (
+                <>
+                  <a
+                    href={careersYoutubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "inline-flex",
+                      color: "#0a58ca",
+                      fontWeight: 600,
+                      textDecoration: "none",
+                      whiteSpace: "normal",
+                    }}
+                  >
+                    आवेदन पत्र कैसे भरें? / How to fill out the application form?
+                  </a>
+                  <a
+                    href={careersYoutubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 5,
+                      height: 30,
+                      padding: "0 12px",
+                      borderRadius: 999,
+                      background: "#ff0000",
+                      color: "#fff",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      textDecoration: "none",
+                      lineHeight: 1,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Play size={12} fill="#fff" strokeWidth={0} aria-hidden="true" />
+                    YouTube
+                  </a>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setYoutubeNotice(
+                        loadingYoutubeUrl
+                          ? "Loading tutorial video link..."
+                          : "Tutorial video is not configured yet."
+                      )
+                    }
+                    style={{
+                      display: "inline-flex",
+                      color: "#6b7280",
+                      fontWeight: 600,
+                      background: "transparent",
+                      border: "none",
+                      padding: 0,
+                      cursor: "default",
+                      textAlign: "left",
+                      whiteSpace: "normal",
+                    }}
+                  >
+                    आवेदन पत्र कैसे भरें? / How to fill out the application form?
+                  </button>
+                  <button
+                    type="button"
+                    aria-disabled="true"
+                    onClick={() =>
+                      setYoutubeNotice(
+                        loadingYoutubeUrl
+                          ? "Loading tutorial video link..."
+                          : "Tutorial video is not configured yet."
+                      )
+                    }
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 5,
+                      height: 30,
+                      padding: "0 12px",
+                      borderRadius: 999,
+                      border: "none",
+                      background: "#ff0000",
+                      opacity: 0.55,
+                      color: "#fff",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      lineHeight: 1,
+                      flexShrink: 0,
+                      cursor: "not-allowed",
+                    }}
+                  >
+                    <Play size={12} fill="#fff" strokeWidth={0} aria-hidden="true" />
+                    YouTube
+                  </button>
+                  {youtubeNotice && (
+                    <span style={{ fontSize: 12, color: "#6b7280", width: "100%" }}>
+                      {youtubeNotice}
+                    </span>
+                  )}
+                </>
+              )}
             </div>
             <div
-              style={{ borderBottom: `1px solid ${GREEN}`, marginBottom: 4 }}
+              style={{ borderBottom: "2px solid #267B36", marginBottom: 4 }}
             />
             {latestJobs.length > 0 ? (
               latestJobs.map((job) => (
@@ -1403,7 +1540,7 @@ export default function JobsPage() {
           <div>
             <h2 className="jobs-list-heading">List of Old Vacancies</h2>
             <div
-              style={{ borderBottom: `1px solid ${GREEN}`, marginBottom: 4 }}
+              style={{ borderBottom: "2px solid #267B36", marginBottom: 4 }}
             />
             {oldJobs.length > 0 ? (
               oldJobs.map((job) => (
@@ -1412,6 +1549,7 @@ export default function JobsPage() {
                   job={job}
                   onClick={openDetail}
                   disabled
+                  isOld
                 />
               ))
             ) : (
@@ -1430,7 +1568,7 @@ export default function JobsPage() {
 }
 // import { useState, useEffect } from "react";
 // import { useNavigate } from "react-router-dom";
-// import { jobPostingsAPI } from "../utils/api.js";
+// import { jobPostingsAPI, landingConfigAPI } from "../utils/api.js";
 
 // const GREEN = "#3AB000";
 

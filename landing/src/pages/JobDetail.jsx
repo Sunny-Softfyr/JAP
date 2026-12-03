@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { jobPostingsAPI, paymentsAPI } from "../utils/api.js";
+import FloatingContactIcons from "../components/FloatingContactIcons";
 import logo from "../assets/jan-arogya-full-logo.png";
 import logo1 from "../assets/jss.png";
 import swachhBharat from "../assets/Swachh.png";
@@ -291,16 +292,34 @@ const jobsCSS = `
       border-radius: 7px !important;
     }
   }
-  .footer-inner  { flex-direction: row; }
-  .ft-heading    { font-size: 18px; }
-  .ft-list       { gap: 14px; }
-  .ft-link       { font-size: 16px; font-weight: 500; }
-  .ft-logo-wrap  { padding: 0 40px; }
-  .ft-logo-img   { width: 280px; height: auto; }
-  .ft-contact    { gap: 14px; }
-  .ft-contact-item { font-size: 16px; font-weight: 500; color: #ffffff; }
-  .ft-contact-link { font-size: 16px; font-weight: 500; margin-top: 6px; }
-  .ft-copyright  { font-size: 14px; padding: 16px 0; margin-top: 40px; }
+  .ft-link:hover {
+    color: #15803D !important;
+    transform: translateX(4px);
+  }
+  .ft-contact-anchor:hover {
+    color: #15803D !important;
+    text-decoration: underline !important;
+  }
+  .ft-contact-link:hover {
+    color: #14532D !important;
+    transform: translateX(3px);
+  }
+  .ft-social-btn:hover {
+    transform: translateY(-2px) scale(1.08) !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25) !important;
+  }
+  @media (min-width: 768px) and (max-width: 1024px) {
+    .footer-inner {
+      grid-template-columns: 1.2fr 1fr 1.2fr !important;
+      gap: 24px !important;
+      padding: 36px 20px 28px !important;
+    }
+    .ft-heading { font-size: 15.5px !important; margin-bottom: 14px !important; }
+    .ft-link { font-size: 13.5px !important; }
+    .ft-contact-item { font-size: 13px !important; }
+    .ft-proposed-section-wrap { padding: 0 20px 28px !important; }
+    .ft-proposed-heading { font-size: 21px !important; }
+  }
 
   @media (max-width: 767px) {
     .hdr-desktop     { display: none !important; }
@@ -416,23 +435,6 @@ const jobsCSS = `
     .ft-proposed-heading { font-size: 16.5px !important; line-height: 1.35 !important; margin: 4px 0 8px !important; }
     .ft-proposed-accent { width: 50px !important; height: 2px !important; }
     .ft-copyright { font-size: 11.5px !important; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important; line-height: 1.5 !important; margin-top: 0 !important; }
-
-    .floating-phone-wrap {
-      left: 12px !important;
-      bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
-    }
-    .floating-whatsapp-wrap {
-      right: 12px !important;
-      bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
-    }
-    .floating-action-btn {
-      width: 42px !important;
-      height: 42px !important;
-    }
-    .floating-action-btn svg {
-      width: 21px !important;
-      height: 21px !important;
-    }
   }
 
   .tb-actions {
@@ -763,61 +765,6 @@ function AshokaChakra({ size = 44 }) {
 function SharedLayout({ children, navigate }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchParams] = useSearchParams();
-  const phoneWrapRef = useRef(null);
-  const whatsappWrapRef = useRef(null);
-
-  useEffect(() => {
-    let rafId = null;
-
-    const updateFloatingPosition = () => {
-      rafId = null;
-      const phoneEl = phoneWrapRef.current;
-      const waEl = whatsappWrapRef.current;
-      if (!phoneEl && !waEl) return;
-
-      const copyrightEl = document.querySelector(".ft-copyright");
-      if (!copyrightEl) {
-        if (phoneEl) phoneEl.style.transform = "";
-        if (waEl) waEl.style.transform = "";
-        return;
-      }
-
-      const copyrightTop = copyrightEl.getBoundingClientRect().top;
-      const viewportHeight = window.innerHeight;
-      const sampleEl = phoneEl || waEl;
-      const buttonBottomOffset = parseFloat(window.getComputedStyle(sampleEl).bottom) || 0;
-      const overlap = viewportHeight - buttonBottomOffset - (copyrightTop - 16);
-      const shift = overlap > 0 ? Math.ceil(overlap) : 0;
-      const transformValue = shift > 0 ? `translateY(-${shift}px)` : "";
-
-      if (phoneEl) phoneEl.style.transform = transformValue;
-      if (waEl) waEl.style.transform = transformValue;
-    };
-
-    const scheduleUpdate = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(updateFloatingPosition);
-    };
-
-    updateFloatingPosition();
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate, { passive: true });
-    window.addEventListener("orientationchange", scheduleUpdate, { passive: true });
-
-    let ro;
-    if (typeof ResizeObserver !== "undefined" && document.body) {
-      ro = new ResizeObserver(scheduleUpdate);
-      ro.observe(document.body);
-    }
-
-    return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("orientationchange", scheduleUpdate);
-      if (ro) ro.disconnect();
-    };
-  }, []);
 
   const handleNavClick = (page) => {
     setMobileMenuOpen(false);
@@ -1734,64 +1681,8 @@ function SharedLayout({ children, navigate }) {
 
       {children}
 
-      {/* Floating buttons */}
-      <div ref={phoneWrapRef} className="floating-phone-wrap" style={{ position: "fixed", left: 20, bottom: 20, zIndex: 1000 }}>
-        <a
-          href="tel:9801060798"
-          className="floating-action-btn"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 60,
-            height: 60,
-            borderRadius: "50%",
-            background: "linear-gradient(135deg, #3AB000 0%, #2d8a00 100%)",
-            color: "#fff",
-            boxShadow: "0 4px 12px rgba(58,176,0,0.4)",
-            textDecoration: "none",
-          }}
-          title="Call Us"
-        >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-          </svg>
-        </a>
-      </div>
-      <div ref={whatsappWrapRef} className="floating-whatsapp-wrap" style={{ position: "fixed", right: 20, bottom: 20, zIndex: 1000 }}>
-        <a
-          href="https://wa.me/919801060798"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="floating-action-btn"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 60,
-            height: 60,
-            borderRadius: "50%",
-            background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)",
-            color: "#fff",
-            boxShadow: "0 4px 12px rgba(37,211,102,0.4)",
-            textDecoration: "none",
-          }}
-          title="WhatsApp"
-        >
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-          </svg>
-        </a>
-      </div>
+      {/* Floating contact icons */}
+      <FloatingContactIcons />
 
       {/* Footer — Redesigned Option 1 */}
       <footer
@@ -3465,6 +3356,19 @@ export default function JobDetail() {
   const [agreed1, setAgreed1] = useState(false);
   const [agreed2, setAgreed2] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
+  const [applicantToken, setApplicantToken] = useState(() => {
+    try {
+      return localStorage.getItem("token") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [otpModalOpen, setOtpModalOpen] = useState(false);
+  const [otpPhone, setOtpPhone] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState("");
 
   useEffect(() => {
     decodeMojibakeInElement(pageRootRef.current);
@@ -4168,7 +4072,69 @@ export default function JobDetail() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleSubmit = async () => {
+  const requestApplicantOtp = async (phoneToVerify) => {
+    const apiUrl =
+      import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || "";
+    if (!apiUrl) return;
+    setOtpLoading(true);
+    setOtpError("");
+    try {
+      const res = await fetch(`${apiUrl}/auth/nimbus-login-request`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phoneToVerify, role: "applicant" }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setOtpError(data.message || data.error || "Failed to send OTP.");
+      } else {
+        setOtpSent(true);
+      }
+    } catch (err) {
+      setOtpError(err.message || "Failed to send OTP.");
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleVerifyApplicantOtp = async (e) => {
+    e.preventDefault();
+    const apiUrl =
+      import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || "";
+    if (!otpCode.trim()) {
+      setOtpError("Please enter the OTP sent to your mobile number.");
+      return;
+    }
+    setOtpLoading(true);
+    setOtpError("");
+    try {
+      const res = await fetch(`${apiUrl}/auth/nimbus-login-verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: otpPhone,
+          otp: otpCode.trim(),
+          role: "applicant",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.data?.token) {
+        setOtpError(data.message || data.error || "Invalid OTP. Please try again.");
+        setOtpLoading(false);
+        return;
+      }
+      const verifiedToken = data.data.token;
+      setApplicantToken(verifiedToken);
+      setOtpModalOpen(false);
+      setOtpLoading(false);
+      await handleSubmit(verifiedToken);
+    } catch (err) {
+      setOtpError(err.message || "OTP verification failed.");
+      setOtpLoading(false);
+    }
+  };
+
+  const handleSubmit = async (overrideToken = null) => {
     setApplying(true);
     try {
       const apiUrl =
@@ -4204,11 +4170,19 @@ export default function JobDetail() {
         signature: signatureUrl,
         ...(refId ? { referredBy: refId } : {})
       };
+      const authToken =
+        typeof overrideToken === "string" && overrideToken
+          ? overrideToken
+          : applicantToken;
+      const applyHeaders = { "Content-Type": "application/json" };
+      if (authToken) {
+        applyHeaders.Authorization = `Bearer ${authToken}`;
+      }
       const applyResponse = await fetchWithRetry(
         `${apiUrl}/applications/apply`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: applyHeaders,
           body: JSON.stringify(requestBody),
         },
         { timeoutMs: 35000, retries: 1, retryDelayMs: 1200 },
@@ -4224,6 +4198,17 @@ export default function JobDetail() {
               "Server returned non-JSON response",
           };
       if (!applyResponse.ok) {
+        if (applyResponse.status === 401 && applyData.requiresOtp) {
+          const targetPhone = applyData.phone || normalizedMobile;
+          setOtpPhone(targetPhone);
+          setOtpCode("");
+          setOtpSent(false);
+          setOtpError("");
+          setOtpModalOpen(true);
+          setApplying(false);
+          await requestApplicantOtp(targetPhone);
+          return;
+        }
         if (applyData.errors && Array.isArray(applyData.errors))
           throw new Error(
             `Validation failed: ${applyData.errors.map((err) => err.msg || err.message).join(", ")}`,
@@ -4796,9 +4781,7 @@ export default function JobDetail() {
                     key={idx}
                     style={{
                       background: item.highlight ? "#f0fdf4" : "#f8fafc",
-                      border: item.highlight
-                        ? "1px solid #bbf7d0"
-                        : "1px solid #e2e8f0",
+                      border: "2px solid #438B58",
                       borderRadius: 8,
                       padding: "12px 16px",
                       display: "flex",
@@ -6210,6 +6193,125 @@ export default function JobDetail() {
                 Home
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {otpModalOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "rgba(0,0,0,0.55)",
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 10,
+              maxWidth: 420,
+              width: "100%",
+              padding: 24,
+              boxShadow: "0 12px 32px rgba(0,0,0,0.2)",
+            }}
+          >
+            <h3 style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 700, color: "#14532d" }}>
+              Verify Your Mobile Number
+            </h3>
+            <p style={{ margin: "0 0 16px", fontSize: 13.5, color: "#4b5563", lineHeight: 1.5 }}>
+              Mobile number <strong>{otpPhone}</strong> is already registered with an applicant account.
+              Verify via OTP to continue applying for this job with your existing account.
+            </p>
+            <form onSubmit={handleVerifyApplicantOtp}>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6, color: "#374151" }}>
+                Enter OTP
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                placeholder="Enter 6-digit OTP"
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  border: "1px solid #d1d5db",
+                  borderRadius: 6,
+                  fontSize: 15,
+                  marginBottom: 10,
+                  boxSizing: "border-box",
+                }}
+                autoFocus
+              />
+              {otpSent && !otpError && (
+                <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "#15803d" }}>
+                  OTP sent to {otpPhone}.
+                </p>
+              )}
+              {otpError && (
+                <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "#dc2626" }}>
+                  {otpError}
+                </p>
+              )}
+              <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 14 }}>
+                <button
+                  type="button"
+                  onClick={() => requestApplicantOtp(otpPhone)}
+                  disabled={otpLoading}
+                  style={{
+                    background: "#f3f4f6",
+                    color: "#374151",
+                    border: "1px solid #d1d5db",
+                    padding: "9px 14px",
+                    borderRadius: 6,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: otpLoading ? "not-allowed" : "pointer",
+                  }}
+                >
+                  Resend OTP
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOtpModalOpen(false)}
+                  disabled={otpLoading}
+                  style={{
+                    background: "#fff",
+                    color: "#4b5563",
+                    border: "1px solid #d1d5db",
+                    padding: "9px 14px",
+                    borderRadius: 6,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: otpLoading ? "not-allowed" : "pointer",
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={otpLoading}
+                  style={{
+                    background: "#267B36",
+                    color: "#fff",
+                    border: "none",
+                    padding: "9px 18px",
+                    borderRadius: 6,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: otpLoading ? "not-allowed" : "pointer",
+                  }}
+                >
+                  {otpLoading ? "Verifying..." : "Verify & Continue"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

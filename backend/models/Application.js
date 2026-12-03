@@ -230,6 +230,14 @@ applicationSchema.index({ status: 1 });
 applicationSchema.index({ createdAt: -1 });
 applicationSchema.index({ createdBy: 1 });
 applicationSchema.index({ jobPostingId: 1 });
+applicationSchema.index(
+  { createdBy: 1, jobPostingId: 1 },
+  {
+    unique: true,
+    name: "unique_createdBy_jobPostingId",
+    partialFilterExpression: { jobPostingId: { $type: "objectId" } },
+  }
+);
 
 const Application = mongoose.model("Application", applicationSchema);
 

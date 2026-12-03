@@ -1,233 +1,1031 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Heart, ImageOff, MapPin, Calendar, ChevronLeft, ChevronRight, X, Camera } from "lucide-react";
 import { galleryAPI } from "../utils/api.js";
 
-// Fallback images if API fails
-const fallbackImages = [
-  {
-    id: 1,
-    src: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&q=80",
-    category: "Health Camp",
-    title: "Medical Checkup Drive",
-    location: "Uttar Pradesh",
-    date: "2025",
-    span: "wide",
-  },
-];
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_BACKEND_URL ||
+  ""
+).replace(/\/+$/, "");
+
+const BACKEND_ORIGIN = API_BASE.replace(/\/api$/i, "");
+
+/**
+ * Resolves gallery image URLs across absolute URLs, relative paths,
+ * Windows backslashes, and legacy filename-only records.
+ */
+export function resolveImageUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return "";
+  const normalized = rawUrl.trim().replace(/\\/g, "/");
+  if (!normalized) return "";
+
+  if (/^(data:|blob:)/i.test(normalized)) return normalized;
+
+  if (/^https?:\/\//i.test(normalized)) {
+    try {
+      const parsed = new URL(normalized);
+      const isLocalHost = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+      const isUploadPath =
+        parsed.pathname.startsWith("/api/files/") ||
+        parsed.pathname.startsWith("/api/uploads/") ||
+        parsed.pathname.startsWith("/uploads/");
+      if (isLocalHost && isUploadPath && BACKEND_ORIGIN && !/localhost|127\.0\.0\.1/.test(BACKEND_ORIGIN)) {
+        return `${BACKEND_ORIGIN}${parsed.pathname}`;
+      }
+    } catch {
+      // Fall through to returning normalized URL
+    }
+    return normalized;
+  }
+
+  if (normalized.startsWith("/api/") || normalized.startsWith("/uploads/")) {
+    return `${BACKEND_ORIGIN}${normalized}`;
+  }
+
+  if (normalized.startsWith("uploads/")) {
+    return `${BACKEND_ORIGIN}/${normalized}`;
+  }
+
+  if (normalized.startsWith("gallery/")) {
+    return `${BACKEND_ORIGIN}/api/files/${normalized}`;
+  }
+
+  return `${BACKEND_ORIGIN}/api/files/gallery/${normalized.replace(/^\/+/, "")}`;
+}
+
+const APPRECIATED_STORAGE_KEY = "gallery_appreciated";
+
+function readAppreciatedIds() {
+  try {
+    const raw = window.localStorage.getItem(APPRECIATED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function saveAppreciatedId(id) {
+  try {
+    const current = readAppreciatedIds();
+    current.add(String(id));
+    window.localStorage.setItem(APPRECIATED_STORAGE_KEY, JSON.stringify([...current]));
+  } catch {
+    // Ignore storage errors (e.g. private mode / disabled storage)
+  }
+}
 
 export default function GalleryPage() {
-  const [galleryImages, setGalleryImages] = useState(fallbackImages);
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [visibleCards, setVisibleCards] = useState(new Set());
-  const [loaded, setLoaded] = useState(false);
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [selectedIndex, setSelectedIndex] = useState(null);
   const [loading, setLoading] = useState(true);
-  const cardRefs = useRef({});
+  const [loadedSrcs, setLoadedSrcs] = useState(() => new Set());
+  const [failedSrcs, setFailedSrcs] = useState(() => new Set());
+  const [appreciatedIds, setAppreciatedIds] = useState(() => readAppreciatedIds());
+  const [poppingIds, setPoppingIds] = useState(() => new Set());
+  const [appreciateError, setAppreciateError] = useState("");
 
-  // Fetch gallery images from admin panel
+  const cardTriggerRefs = useRef({});
+  const lastClickedTriggerRef = useRef(null);
+  const lightboxRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const lastAppreciateAtRef = useRef({});
+  const touchStartRef = useRef(null);
+
   useEffect(() => {
+    let active = true;
     const fetchGalleryImages = async () => {
       try {
         setLoading(true);
-        const response = await galleryAPI.getAll("true"); // Only fetch active images
-        if (response.success && response.data) {
-          // Backend returns { success: true, data: { images: [...] } }
+        const response = await galleryAPI.getAll("true");
+        if (!active) return;
+        if (response?.success && response?.data) {
           const activeImages = (response.data.images || []).filter(
-            (img) => img.isActive !== false
+            (img) => img.isActive !== false && img.isDeleted !== true
           );
-          if (activeImages.length > 0) {
-            // Transform API data to match component format
-            const transformed = activeImages.map((img, index) => ({
-              id: img._id || img.id || index + 1,
-              src: img.imageUrl,
-              category: "Gallery", // Default category since model doesn't have this field
-              title: img.title || img.imageName || `Image ${index + 1}`,
-              location: "", // Location not in model
-              date: img.createdAt
-                ? new Date(img.createdAt).getFullYear().toString()
-                : new Date().getFullYear().toString(),
-              span: getSpanForIndex(index), // Alternate span types for visual variety
-            }));
-            setGalleryImages(transformed);
-          } else {
-            // Fallback to default images if no active images
-            setGalleryImages(fallbackImages);
-          }
+          const transformed = activeImages.map((img, index) => ({
+            id: String(img._id || img.id || index + 1),
+            src: resolveImageUrl(img.imageUrl),
+            title: (img.title || "").trim() || (img.imageName || "").trim() || `Gallery Image ${index + 1}`,
+            description: (img.description || "").trim(),
+            location: (img.location || "").trim(),
+            date: img.createdAt
+              ? new Date(img.createdAt).toLocaleDateString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "",
+            displayCount: Number(img.displayCount ?? img.appreciationCount) || 0,
+          }));
+          setGalleryImages(transformed);
+        } else {
+          setGalleryImages([]);
         }
       } catch (error) {
         console.error("Failed to fetch gallery images:", error);
-        // Fallback to default images on error
-        setGalleryImages(fallbackImages);
+        if (active) setGalleryImages([]);
       } finally {
-        setLoading(false);
-        setTimeout(() => setLoaded(true), 80);
+        if (active) setLoading(false);
       }
     };
 
     fetchGalleryImages();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // All images will be same size (1:1 square)
-  const getSpanForIndex = (index) => {
-    return "normal"; // All images same size
+  const markImageLoaded = useCallback((src) => {
+    if (!src) return;
+    setLoadedSrcs((prev) => {
+      if (prev.has(src)) return prev;
+      const next = new Set(prev);
+      next.add(src);
+      return next;
+    });
+  }, []);
+
+  const markImageFailed = useCallback((src) => {
+    if (!src) return;
+    setFailedSrcs((prev) => {
+      if (prev.has(src)) return prev;
+      const next = new Set(prev);
+      next.add(src);
+      return next;
+    });
+    markImageLoaded(src);
+  }, [markImageLoaded]);
+
+  const handleAppreciate = useCallback(async (e, imageId) => {
+    e.stopPropagation();
+    const now = Date.now();
+    const lastClick = lastAppreciateAtRef.current[imageId] || 0;
+    if (now - lastClick < 150) return;
+    lastAppreciateAtRef.current[imageId] = now;
+
+    const wasAlreadyAppreciated = appreciatedIds.has(imageId);
+    setAppreciateError("");
+
+    // Optimistic +1
+    setGalleryImages((prev) =>
+      prev.map((item) =>
+        item.id === imageId
+          ? { ...item, displayCount: item.displayCount + 1 }
+          : item
+      )
+    );
+    setAppreciatedIds((prev) => {
+      const next = new Set(prev);
+      next.add(imageId);
+      return next;
+    });
+    setPoppingIds((prev) => {
+      const next = new Set(prev);
+      next.add(imageId);
+      return next;
+    });
+    setTimeout(() => {
+      setPoppingIds((prev) => {
+        if (!prev.has(imageId)) return prev;
+        const next = new Set(prev);
+        next.delete(imageId);
+        return next;
+      });
+    }, 260);
+
+    try {
+      const res = await galleryAPI.appreciate(imageId);
+      const serverCount = res?.data?.displayCount ?? res?.data?.appreciationCount;
+      if (!res?.success || typeof serverCount !== "number") {
+        throw new Error(res?.error || "Failed to save appreciation");
+      }
+      saveAppreciatedId(imageId);
+      setGalleryImages((prev) =>
+        prev.map((item) =>
+          item.id === imageId
+            ? { ...item, displayCount: serverCount }
+            : item
+        )
+      );
+    } catch (err) {
+      // Roll back optimistic increment and heart state
+      setGalleryImages((prev) =>
+        prev.map((item) =>
+          item.id === imageId
+            ? { ...item, displayCount: Math.max(0, item.displayCount - 1) }
+            : item
+        )
+      );
+      if (!wasAlreadyAppreciated) {
+        setAppreciatedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(imageId);
+          return next;
+        });
+      }
+      setAppreciateError(err?.message || "Could not save appreciation. Please try again.");
+      setTimeout(() => setAppreciateError(""), 4000);
+    }
+  }, [appreciatedIds]);
+
+  const openLightbox = (idx, triggerEl) => {
+    lastClickedTriggerRef.current = triggerEl || cardTriggerRefs.current[galleryImages[idx]?.id] || null;
+    setSelectedIndex(idx);
   };
 
+  const closeLightbox = useCallback(() => {
+    setSelectedIndex(null);
+    requestAnimationFrame(() => {
+      if (lastClickedTriggerRef.current && typeof lastClickedTriggerRef.current.focus === "function") {
+        lastClickedTriggerRef.current.focus();
+      }
+    });
+  }, []);
+
+  const goPrev = useCallback(() => {
+    setSelectedIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev));
+  }, []);
+
+  const goNext = useCallback(() => {
+    setSelectedIndex((prev) =>
+      prev !== null && prev < galleryImages.length - 1 ? prev + 1 : prev
+    );
+  }, [galleryImages.length]);
+
+  // Preload adjacent images when lightbox is open
   useEffect(() => {
-    if (!loading && galleryImages.length > 0) {
-      // Reset observer when images change
-      const observer = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => {
-            if (e.isIntersecting)
-              setVisibleCards((p) => new Set([...p, e.target.dataset.id]));
-          }),
-        { threshold: 0.08 },
-      );
-      Object.values(cardRefs.current).forEach((r) => r && observer.observe(r));
-      return () => observer.disconnect();
+    if (selectedIndex === null) return;
+    [selectedIndex - 1, selectedIndex + 1].forEach((adjIdx) => {
+      const adj = galleryImages[adjIdx];
+      if (adj?.src && !failedSrcs.has(adj.src)) {
+        const img = new window.Image();
+        img.src = adj.src;
+      }
+    });
+  }, [selectedIndex, galleryImages, failedSrcs]);
+
+  // Lock background scroll without layout shift & handle keyboard/focus trap
+  useEffect(() => {
+    if (selectedIndex === null) return;
+
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
-  }, [galleryImages, loading]);
+
+    requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeLightbox();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goPrev();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === "Tab" && lightboxRef.current) {
+        const focusables = lightboxRef.current.querySelectorAll(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
+    };
+  }, [selectedIndex, closeLightbox, goPrev, goNext]);
+
+  const selectedImage = selectedIndex !== null ? galleryImages[selectedIndex] : null;
 
   return (
-
-    <div
-      style={{
-        fontFamily: "'Mukta', sans-serif",
-        background: "#f5f5f5",
-        minHeight: "100vh",
-      }}
-    >
-
+    <div className="gal-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap');
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        :root { --green: #2e8b00; --green-dark: #1e6000; --red: #c0392b; --red-dark: #96281b; --text: #1a1a1a; --text-muted: #555; }
-
-        .gallery-wrap { padding: 24px 100px 48px; max-width: 1400px; margin: 0 auto; }
-        @media (max-width: 768px) {
-          .gallery-wrap { padding: 16px 12px 28px; }
+        .gal-page {
+          font-family: 'Segoe UI', 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+          background: #F4F9F5;
+          min-height: 70vh;
+          width: 100%;
+          box-sizing: border-box;
         }
-        .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .gal-wrap {
+          max-width: 1320px;
+          margin: 0 auto;
+          padding: 24px 24px 48px;
+          box-sizing: border-box;
+        }
+        .gal-header {
+          text-align: center;
+          margin-bottom: 24px;
+        }
+        .gal-header-top {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+        }
+        .gal-header-title {
+          margin: 0;
+          font-size: clamp(24px, 3vw, 30px);
+          font-weight: 800;
+          color: #14532D;
+          line-height: 1.2;
+          letter-spacing: -0.01em;
+        }
+        .gal-header-hi-row {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          margin-top: 4px;
+        }
+        .gal-header-line {
+          width: 32px;
+          height: 1.5px;
+          background: #86EFAC;
+          display: inline-block;
+        }
+        .gal-header-hi {
+          font-size: 15.5px;
+          font-weight: 700;
+          color: #15803D;
+          line-height: 1.3;
+        }
+        .gal-header-sub {
+          margin: 6px auto 0;
+          font-size: 13.5px;
+          color: #475569;
+          line-height: 1.5;
+          max-width: 620px;
+        }
+        .gal-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 300px));
+          gap: 20px;
+          justify-content: start;
+        }
+        @media (max-width: 1279px) {
+          .gal-grid {
+            grid-template-columns: repeat(3, minmax(0, 300px));
+          }
+        }
+        @media (max-width: 1023px) {
+          .gal-wrap {
+            padding: 20px 16px 36px;
+          }
+          .gal-grid {
+            grid-template-columns: repeat(2, minmax(0, 300px));
+            gap: 16px;
+          }
+        }
+        @media (max-width: 639px) {
+          .gal-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+          }
+          .gal-body {
+            padding: 10px 12px 12px;
+          }
+        }
+        @media (max-width: 359px) {
+          .gal-wrap {
+            padding: 16px 12px 28px;
+          }
+          .gal-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+          }
+        }
 
-        .card { position: relative; overflow: hidden; border-radius: 4px; cursor: pointer; background: #ddd; aspect-ratio: 1/1; border: 2px solid transparent; opacity: 0; transform: translateY(24px); transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.25s, box-shadow 0.25s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        .card.col-2 { grid-column: span 1; }
-        .card.row-2 { grid-row: span 1; aspect-ratio: 1/1; }
-        .card.visible { opacity: 1; transform: translateY(0); }
-        .card:hover { border-color: var(--green); box-shadow: 0 6px 24px rgba(46,139,0,0.2); z-index: 2; }
-        .card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-        .card:hover img { transform: scale(1.06); }
+        .gal-card {
+          background: #ffffff;
+          border: 1px solid #D1E7D5;
+          border-radius: 13px;
+          overflow: hidden;
+          box-shadow: 0 2px 8px rgba(20, 83, 45, 0.05);
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          transition: transform 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease;
+        }
+        @media (hover: hover) {
+          .gal-card:hover {
+            transform: translateY(-4px);
+            border-color: #15803D;
+            box-shadow: 0 8px 20px rgba(20, 83, 45, 0.11);
+          }
+          .gal-card:hover .gal-img {
+            transform: scale(1.04);
+          }
+        }
 
-        .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,60,0,0.88) 0%, rgba(0,0,0,0.2) 55%, transparent 100%); opacity: 0; transition: opacity 0.3s ease; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; }
-        .card:hover .card-overlay { opacity: 1; }
-        .card-badge { display: inline-block; padding: 3px 10px; background: var(--green); color: #fff; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 2px; margin-bottom: 6px; width: fit-content; }
-        .card-title { font-size: 1rem; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 3px; }
-        .card-loc { font-size: 0.65rem; color: rgba(255,255,255,0.7); }
-        .card-num { position: absolute; top: 8px; right: 10px; background: rgba(0,0,0,0.45); color: #fff; font-size: 0.6rem; font-weight: 700; padding: 2px 7px; border-radius: 2px; }
-        .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--green); z-index: 1; transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
-        .card:hover::before { transform: scaleX(1); }
+        .gal-media {
+          position: relative;
+          width: 100%;
+          aspect-ratio: 4 / 3;
+          background: #EDF5EE;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        .gal-img-trigger {
+          width: 100%;
+          height: 100%;
+          padding: 0;
+          border: none;
+          background: transparent;
+          cursor: pointer;
+          display: block;
+          position: relative;
+        }
+        .gal-img-trigger:focus-visible {
+          outline: 2px solid #15803D;
+          outline-offset: -2px;
+        }
+        .gal-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          transition: transform 0.28s ease;
+        }
 
-        .lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; padding: 24px; animation: lbIn 0.25s ease; }
-        @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
-        .lightbox-box { background: #fff; border-radius: 6px; overflow: hidden; max-width: 860px; width: 100%; box-shadow: 0 24px 80px rgba(0,0,0,0.5); animation: lbUp 0.3s ease; }
-        @keyframes lbUp { from { transform: translateY(30px); opacity:0; } to { transform: translateY(0); opacity:1; } }
-        .lightbox-img { width: 100%; max-height: 60vh; object-fit: contain; display: block; background: #111; }
-        .lightbox-info { padding: 18px 24px; border-top: 3px solid var(--green); display: flex; justify-content: space-between; align-items: center; }
-        .lb-badge { background: var(--green); color: #fff; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 2px; display: inline-block; margin-bottom: 6px; }
-        .lb-title { font-size: 1.15rem; font-weight: 700; color: var(--text); }
-        .lb-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
-        .lb-close { background: var(--red); color: #fff; border: none; width: 36px; height: 36px; border-radius: 3px; font-size: 1rem; cursor: pointer; font-weight: 700; transition: background 0.2s; flex-shrink: 0; }
-        .lb-close:hover { background: var(--red-dark); }
+        .gal-skeleton {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(90deg, #E6F0E8 25%, #F2F8F3 50%, #E6F0E8 75%);
+          background-size: 200% 100%;
+          animation: galShimmer 1.4s infinite linear;
+        }
+        @keyframes galShimmer {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
 
-        .page-wrap { opacity: 0; transition: opacity 0.6s ease; }
-        .page-wrap.loaded { opacity: 1; }
+        .gal-fallback {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          background: #F1F5F9;
+          color: #64748B;
+          font-size: 12.5px;
+          font-weight: 600;
+          padding: 12px;
+          text-align: center;
+        }
 
-        @media(max-width: 768px) {
-          .gallery-grid { grid-template-columns: repeat(2,1fr); }
-          .card.col-2 { grid-column: span 1; }
+        .gal-heart-btn {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          z-index: 3;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 5px 10px;
+          border-radius: 9999px;
+          border: 1px solid #E2E8F0;
+          background: rgba(255, 255, 255, 0.94);
+          color: #334155;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+          transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        @media (hover: hover) {
+          .gal-heart-btn:hover {
+            transform: scale(1.07);
+            border-color: #FECACA;
+            background: #ffffff;
+          }
+        }
+        .gal-heart-btn:focus-visible {
+          outline: 2px solid #15803D;
+          outline-offset: 2px;
+        }
+        .gal-heart-btn.is-appreciated {
+          color: #DC2626;
+          border-color: #FECACA;
+        }
+        .gal-heart-icon {
+          transition: transform 0.22s ease;
+        }
+        .gal-heart-btn.is-popping .gal-heart-icon {
+          transform: scale(1.32);
+        }
+
+        .gal-body {
+          padding: 14px 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          flex: 1;
+        }
+        .gal-title-row {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .gal-title {
+          margin: 0;
+          flex: 1 1 auto;
+          min-width: 0;
+          font-size: 15.5px;
+          font-weight: 700;
+          color: #14532D;
+          line-height: 1.35;
+          white-space: normal;
+          word-break: normal;
+          overflow-wrap: break-word;
+        }
+        .gal-title-date {
+          flex: 0 0 auto;
+          white-space: nowrap;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 12px;
+          font-weight: 600;
+          color: #64748B;
+          line-height: 1.35;
+          padding-top: 2px;
+          text-align: right;
+        }
+        .gal-title-date svg {
+          color: #15803D;
+          flex-shrink: 0;
+        }
+        @media (max-width: 479px) {
+          .gal-title-date {
+            font-size: 11px;
+          }
+          .gal-title-date svg {
+            display: none;
+          }
+        }
+        .gal-desc {
+          margin: 0;
+          font-size: 13.5px;
+          color: #475569;
+          line-height: 1.5;
+          word-break: break-word;
+        }
+        .gal-card-footer {
+          margin-top: auto;
+          padding-top: 10px;
+          border-top: 1px solid #E2EFE5;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .gal-meta {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+          font-size: 12px;
+          font-weight: 600;
+          color: #475569;
+          min-width: 0;
+        }
+        .gal-meta-item {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .gal-meta-item svg {
+          color: #15803D;
+          flex-shrink: 0;
+        }
+
+        .gal-count-note {
+          text-align: center;
+          margin-top: 28px;
+          color: #475569;
+          font-size: 13.5px;
+          font-weight: 600;
+        }
+
+        /* Lightbox */
+        .gal-lb-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 99999;
+          background: rgba(10, 18, 12, 0.9);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          box-sizing: border-box;
+        }
+        .gal-lb-dialog {
+          position: relative;
+          width: 100%;
+          max-width: 960px;
+          max-height: 92vh;
+          background: #ffffff;
+          border-radius: 12px;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+        }
+        .gal-lb-close {
+          position: absolute;
+          top: 12px;
+          right: 12px;
+          z-index: 5;
+          width: 36px;
+          height: 36px;
+          border-radius: 9999px;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          background: rgba(15, 23, 42, 0.78);
+          color: #ffffff;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+        .gal-lb-close:hover {
+          background: #DC2626;
+        }
+        .gal-lb-stage {
+          position: relative;
+          background: #0F172A;
+          width: 100%;
+          height: min(64vh, 540px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+        }
+        .gal-lb-img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+        }
+        .gal-lb-nav {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          z-index: 4;
+          width: 40px;
+          height: 40px;
+          border-radius: 9999px;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          background: rgba(15, 23, 42, 0.72);
+          color: #ffffff;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+        .gal-lb-nav:hover:not(:disabled) {
+          background: #15803D;
+        }
+        .gal-lb-nav:disabled {
+          opacity: 0.3;
+          cursor: not-allowed;
+        }
+        .gal-lb-prev { left: 12px; }
+        .gal-lb-next { right: 12px; }
+
+        .gal-lb-footer {
+          padding: 16px 20px;
+          border-top: 2px solid #D1E7D5;
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 16px;
+          background: #ffffff;
+        }
+        .gal-lb-heart {
+          position: static;
+          flex-shrink: 0;
+        }
+
+        @media (max-width: 640px) {
+          .gal-lb-backdrop {
+            padding: 10px;
+          }
+          .gal-lb-stage {
+            height: 52vh;
+          }
+          .gal-lb-footer {
+            flex-direction: column;
+            padding: 14px;
+            gap: 10px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .gal-img,
+          .gal-heart-btn,
+          .gal-heart-icon,
+          .gal-skeleton {
+            animation: none !important;
+            transition: none !important;
+          }
         }
       `}</style>
 
-      <div className={`page-wrap ${loaded ? "loaded" : ""}`}>
-        <div className="gallery-wrap">
-          {loading ? (
-            <div style={{ textAlign: "center", padding: "48px", color: "#666" }}>
-              Loading gallery images...
+      <div className="gal-wrap">
+        <div className="gal-header">
+          <div className="gal-header-top">
+            <Camera size={30} strokeWidth={1.9} color="#15803D" aria-hidden="true" />
+            <h1 className="gal-header-title">Media Gallery</h1>
+          </div>
+          <div>
+            <div className="gal-header-hi-row">
+              <span className="gal-header-line" aria-hidden="true" />
+              <span className="gal-header-hi">मीडिया गैलरी</span>
+              <span className="gal-header-line" aria-hidden="true" />
             </div>
-          ) : galleryImages.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "48px", color: "#666" }}>
-              No gallery images available.
-            </div>
-          ) : (
-            <div className="gallery-grid">
-              {galleryImages.map((img, idx) => (
-                <div
-                  key={img.id}
-                  ref={(el) => {
-                    cardRefs.current[img.id] = el;
-                  }}
-                  data-id={img.id}
-                  className={`card ${visibleCards.has(String(img.id)) ? "visible" : ""}`}
-                  style={{ transitionDelay: `${(idx % 8) * 0.06}s` }}
-                  onClick={() => setSelectedImage(img)}
-                >
-                  <img src={img.src} alt={img.title} loading="lazy" />
-                  <div className="card-num">
-                    {String(idx + 1).padStart(2, "0")}
-                  </div>
-                  <div className="card-overlay">
-                    <div className="card-badge">{img.category}</div>
-                    <div className="card-title">{img.title}</div>
-                    <div className="card-loc">
-                      📍 {img.location} · {img.date}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {!loading && galleryImages.length > 0 && (
-            <div style={{ textAlign: "center", marginTop: 32 }}>
-              <div
-                style={{
-                  color: "var(--text-muted)",
-                  fontSize: "0.85rem",
-                  fontWeight: 600,
-                }}
-              >
-                Showing {galleryImages.length} image{galleryImages.length !== 1 ? "s" : ""}
-              </div>
-            </div>
-          )}
+          </div>
+          <p className="gal-header-sub">
+            हमारी गतिविधियों, स्वास्थ्य शिविरों और जन-जागरूकता कार्यक्रमों की झलकियाँ
+          </p>
         </div>
+
+        {appreciateError && (
+          <div
+            role="alert"
+            style={{
+              marginBottom: 14,
+              padding: "8px 14px",
+              borderRadius: 8,
+              background: "#FEF2F2",
+              border: "1px solid #FECACA",
+              color: "#991B1B",
+              fontSize: 13,
+              fontWeight: 600,
+              textAlign: "center",
+            }}
+          >
+            {appreciateError}
+          </div>
+        )}
+        {loading ? (
+          <div className="gal-grid" aria-busy="true" aria-label="Loading gallery">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="gal-card">
+                <div className="gal-media">
+                  <div className="gal-skeleton" />
+                </div>
+                <div className="gal-body">
+                  <div style={{ height: 18, width: "68%", background: "#E2EFE5", borderRadius: 4 }} />
+                  <div style={{ height: 14, width: "90%", background: "#EEF6EF", borderRadius: 4 }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : galleryImages.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "56px 16px", color: "#475569", fontWeight: 600 }}>
+            No gallery images available.
+          </div>
+        ) : (
+          <>
+            <div className="gal-grid">
+              {galleryImages.map((img, idx) => {
+                const hasFailed = !img.src || failedSrcs.has(img.src);
+                const hasLoaded = loadedSrcs.has(img.src);
+                const isAppreciated = appreciatedIds.has(img.id);
+                const isPopping = poppingIds.has(img.id);
+
+                return (
+                  <article key={img.id} className="gal-card">
+                    <div className="gal-media">
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          cardTriggerRefs.current[img.id] = el;
+                        }}
+                        className="gal-img-trigger"
+                        onClick={(e) => openLightbox(idx, e.currentTarget)}
+                        aria-label={`View ${img.title} in full screen`}
+                      >
+                        {!hasLoaded && !hasFailed && <div className="gal-skeleton" aria-hidden="true" />}
+                        {hasFailed ? (
+                          <div className="gal-fallback">
+                            <ImageOff size={24} strokeWidth={1.8} aria-hidden="true" />
+                            <span>Image unavailable</span>
+                          </div>
+                        ) : (
+                          <img
+                            src={img.src}
+                            alt={img.title}
+                            loading="lazy"
+                            className="gal-img"
+                            onLoad={() => markImageLoaded(img.src)}
+                            onError={() => markImageFailed(img.src)}
+                          />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`gal-heart-btn ${isAppreciated ? "is-appreciated" : ""} ${isPopping ? "is-popping" : ""}`}
+                        onClick={(e) => handleAppreciate(e, img.id)}
+                        title="Appreciations"
+                        aria-label={`Appreciations: ${img.displayCount}`}
+                      >
+                        <Heart
+                          size={14}
+                          strokeWidth={2.2}
+                          className="gal-heart-icon"
+                          fill={isAppreciated ? "#DC2626" : "none"}
+                          color={isAppreciated ? "#DC2626" : "#334155"}
+                        />
+                        <span>{img.displayCount.toLocaleString("en-IN")}</span>
+                      </button>
+                    </div>
+
+                    <div className="gal-body">
+                      <div className="gal-title-row">
+                        <h3 className="gal-title">{img.title}</h3>
+                        {img.date && (
+                          <span className="gal-title-date">
+                            <Calendar size={12} aria-hidden="true" />
+                            <span>{img.date}</span>
+                          </span>
+                        )}
+                      </div>
+                      {img.description && <p className="gal-desc">{img.description}</p>}
+                      {img.location && (
+                        <div className="gal-card-footer">
+                          <div className="gal-meta">
+                            <span className="gal-meta-item">
+                              <MapPin size={13} aria-hidden="true" />
+                              <span>{img.location}</span>
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="gal-count-note">
+              Showing {galleryImages.length} image{galleryImages.length !== 1 ? "s" : ""}
+            </div>
+          </>
+        )}
       </div>
 
       {selectedImage && (
-        <div className="lightbox" onClick={() => setSelectedImage(null)}>
-          <div className="lightbox-box" onClick={(e) => e.stopPropagation()}>
-            <img
-              className="lightbox-img"
-              src={selectedImage.src}
-              alt={selectedImage.title}
-            />
-            <div className="lightbox-info">
-              <div>
-                {selectedImage.category && (
-                  <div className="lb-badge">{selectedImage.category}</div>
+        <div
+          className="gal-lb-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedImage.title}
+          onClick={closeLightbox}
+        >
+          <div
+            ref={lightboxRef}
+            className="gal-lb-dialog"
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => {
+              const t = e.touches?.[0];
+              if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchEnd={(e) => {
+              const start = touchStartRef.current;
+              touchStartRef.current = null;
+              const t = e.changedTouches?.[0];
+              if (!start || !t) return;
+              const dx = t.clientX - start.x;
+              const dy = t.clientY - start.y;
+              if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                if (dx < 0) goNext();
+                else goPrev();
+              }
+            }}
+          >
+            <button
+              ref={closeBtnRef}
+              type="button"
+              className="gal-lb-close"
+              onClick={closeLightbox}
+              aria-label="Close lightbox"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="gal-lb-stage">
+              {galleryImages.length > 1 && (
+                <button
+                  type="button"
+                  className="gal-lb-nav gal-lb-prev"
+                  onClick={goPrev}
+                  disabled={selectedIndex === 0}
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+              )}
+
+              {(!selectedImage.src || failedSrcs.has(selectedImage.src)) ? (
+                <div className="gal-fallback" style={{ background: "#1E293B", color: "#CBD5E1" }}>
+                  <ImageOff size={32} strokeWidth={1.8} aria-hidden="true" />
+                  <span>Image unavailable</span>
+                </div>
+              ) : (
+                <>
+                  {!loadedSrcs.has(selectedImage.src) && <div className="gal-skeleton" aria-hidden="true" />}
+                  <img
+                    src={selectedImage.src}
+                    alt={selectedImage.title}
+                    className="gal-lb-img"
+                    onLoad={() => markImageLoaded(selectedImage.src)}
+                    onError={() => markImageFailed(selectedImage.src)}
+                  />
+                </>
+              )}
+
+              {galleryImages.length > 1 && (
+                <button
+                  type="button"
+                  className="gal-lb-nav gal-lb-next"
+                  onClick={goNext}
+                  disabled={selectedIndex === galleryImages.length - 1}
+                  aria-label="Next image"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              )}
+            </div>
+
+            <div className="gal-lb-footer">
+              <div style={{ minWidth: 0 }}>
+                <h3 className="gal-title" style={{ fontSize: 17 }}>{selectedImage.title}</h3>
+                {selectedImage.description && (
+                  <p className="gal-desc" style={{ marginTop: 4 }}>{selectedImage.description}</p>
                 )}
-                <div className="lb-title">{selectedImage.title}</div>
-                {selectedImage.location && (
-                  <div className="lb-meta">
-                    📍 {selectedImage.location} &nbsp;·&nbsp; {selectedImage.date}
+                {(selectedImage.location || selectedImage.date) && (
+                  <div className="gal-meta" style={{ marginTop: 6, paddingTop: 0 }}>
+                    {selectedImage.location && (
+                      <span className="gal-meta-item">
+                        <MapPin size={13} aria-hidden="true" />
+                        <span>{selectedImage.location}</span>
+                      </span>
+                    )}
+                    {selectedImage.date && (
+                      <span className="gal-meta-item">
+                        <Calendar size={13} aria-hidden="true" />
+                        <span>{selectedImage.date}</span>
+                      </span>
+                    )}
                   </div>
                 )}
-                {!selectedImage.location && selectedImage.date && (
-                  <div className="lb-meta">{selectedImage.date}</div>
-                )}
               </div>
+
               <button
-                className="lb-close"
-                onClick={() => setSelectedImage(null)}
+                type="button"
+                className={`gal-heart-btn gal-lb-heart ${appreciatedIds.has(selectedImage.id) ? "is-appreciated" : ""} ${poppingIds.has(selectedImage.id) ? "is-popping" : ""}`}
+                onClick={(e) => handleAppreciate(e, selectedImage.id)}
+                title="Appreciations"
+                aria-label={`Appreciations: ${selectedImage.displayCount}`}
               >
-                ✕
+                <Heart
+                  size={15}
+                  strokeWidth={2.2}
+                  className="gal-heart-icon"
+                  fill={appreciatedIds.has(selectedImage.id) ? "#DC2626" : "none"}
+                  color={appreciatedIds.has(selectedImage.id) ? "#DC2626" : "#334155"}
+                />
+                <span>{selectedImage.displayCount.toLocaleString("en-IN")}</span>
               </button>
             </div>
           </div>

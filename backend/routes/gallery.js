@@ -1,7 +1,9 @@
 import express from "express";
+import mongoose from "mongoose";
 import { body, validationResult } from "express-validator";
 import Gallery from "../models/Gallery.js";
 import { authenticate } from "../middleware/auth.js";
+import { verifyToken, extractToken } from "../utils/jwt.js";
 import { upload } from "../middleware/upload.js";
 import fs from "fs";
 import path from "path";
@@ -12,11 +14,86 @@ const __dirname = path.dirname(__filename);
 
 const router = express.Router();
 
+// Simple in-memory per-IP rate limiter for public gallery appreciation (30 req/min/IP)
+const appreciateRateMap = new Map();
+const APPRECIATE_WINDOW_MS = 60 * 1000;
+const APPRECIATE_MAX_PER_WINDOW = 30;
+
+function appreciateRateLimiter(req, res, next) {
+  const ip =
+    req.headers["x-forwarded-for"]?.toString().split(",")[0].trim() ||
+    req.ip ||
+    req.socket?.remoteAddress ||
+    "unknown";
+  const now = Date.now();
+  const entry = appreciateRateMap.get(ip);
+
+  if (!entry || now - entry.windowStart >= APPRECIATE_WINDOW_MS) {
+    appreciateRateMap.set(ip, { windowStart: now, count: 1 });
+    return next();
+  }
+
+  if (entry.count >= APPRECIATE_MAX_PER_WINDOW) {
+    const retryAfterSec = Math.ceil((APPRECIATE_WINDOW_MS - (now - entry.windowStart)) / 1000);
+    res.setHeader("Retry-After", String(Math.max(1, retryAfterSec)));
+    return res.status(429).json({
+      success: false,
+      error: "Too many appreciation requests. Please wait a moment before trying again.",
+    });
+  }
+
+  entry.count += 1;
+  return next();
+}
+
+// Periodically prune stale rate-limit entries
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of appreciateRateMap.entries()) {
+    if (now - entry.windowStart >= APPRECIATE_WINDOW_MS) {
+      appreciateRateMap.delete(ip);
+    }
+  }
+}, APPRECIATE_WINDOW_MS).unref?.();
+
 // Ensure uploads directory exists
 const galleryUploadsDir = path.join(__dirname, "../uploads/gallery");
 if (!fs.existsSync(galleryUploadsDir)) {
   fs.mkdirSync(galleryUploadsDir, { recursive: true });
   console.log("✅ Created gallery uploads directory:", galleryUploadsDir);
+}
+
+function shouldIncludePromoInCount() {
+  return String(process.env.GALLERY_INCLUDE_PROMO_IN_COUNT ?? "true").toLowerCase() !== "false";
+}
+
+function computeDisplayCount(doc) {
+  const real = Number(doc?.appreciationCount) || 0;
+  const promo = Number(doc?.promotionalPoints) || 0;
+  return shouldIncludePromoInCount() ? real + promo : real;
+}
+
+function serializeGalleryImage(doc, includeAdminFields) {
+  const obj = doc && typeof doc.toObject === "function" ? doc.toObject() : { ...doc };
+  obj.appreciationCount = Number(obj.appreciationCount) || 0;
+  obj.displayCount = computeDisplayCount(obj);
+  if (!includeAdminFields) {
+    delete obj.promotionalPoints;
+  } else {
+    obj.promotionalPoints = Number(obj.promotionalPoints) || 0;
+  }
+  return obj;
+}
+
+function isAdminRequest(req) {
+  try {
+    const token = extractToken(req.headers.authorization);
+    if (!token) return false;
+    const decoded = verifyToken(token);
+    return Boolean(decoded && ["admin", "superadmin", "staff"].includes(decoded.role));
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -26,16 +103,20 @@ if (!fs.existsSync(galleryUploadsDir)) {
 router.get("/", async (req, res) => {
   try {
     const { active } = req.query;
+    const includePromo = isAdminRequest(req);
 
-    let query = {};
+    const query = { isDeleted: { $ne: true } };
     if (active === "true") {
       query.isActive = true;
     }
 
-    const images = await Gallery.find(query)
+    const rawImages = await Gallery.find(query)
       .populate("uploadedBy", "email name")
       .sort({ order: 1, createdAt: -1 });
 
+    const images = rawImages.map((img) => serializeGalleryImage(img, includePromo));
+
+    res.setHeader("Cache-Control", "no-store");
     res.json({
       success: true,
       data: { images },
@@ -50,22 +131,79 @@ router.get("/", async (req, res) => {
 });
 
 /**
+ * POST /api/gallery/:id/appreciate
+ * Public atomic appreciation increment (+1 per request, rate-limited)
+ */
+router.post("/:id/appreciate", appreciateRateLimiter, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid gallery image ID",
+      });
+    }
+
+    const updated = await Gallery.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        isActive: true,
+        isDeleted: { $ne: true },
+      },
+      { $inc: { appreciationCount: 1 } },
+      { new: true, select: "_id appreciationCount promotionalPoints" }
+    );
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        error: "Active gallery image not found",
+      });
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        id: updated._id,
+        displayCount: computeDisplayCount(updated),
+      },
+    });
+  } catch (error) {
+    console.error("Appreciate gallery image error:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to record appreciation",
+    });
+  }
+});
+
+/**
  * GET /api/gallery/:id
  * Get single gallery image (public endpoint)
  */
 router.get("/:id", async (req, res) => {
   try {
-    const image = await Gallery.findById(req.params.id).populate(
-      "uploadedBy",
-      "email name"
-    );
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        error: "Invalid gallery image ID",
+      });
+    }
 
-    if (!image) {
+    const includePromo = isAdminRequest(req);
+
+    const rawImage = await Gallery.findOne({
+      _id: req.params.id,
+      isDeleted: { $ne: true },
+    }).populate("uploadedBy", "email name");
+
+    if (!rawImage) {
       return res.status(404).json({
         error: "Image not found",
       });
     }
 
+    const image = serializeGalleryImage(rawImage, includePromo);
+
+    res.setHeader("Cache-Control", "no-store");
     res.json({
       success: true,
       data: { image },

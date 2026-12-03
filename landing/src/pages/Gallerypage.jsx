@@ -95,7 +95,7 @@ export default function GalleryPage() {
         minHeight: "100vh",
       }}
     >
-      <h1> conflict test </h1>
+
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }

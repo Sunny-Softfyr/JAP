@@ -27,6 +27,7 @@ const landingConfigSchema = new mongoose.Schema(
       whatsapp: { type: String, default: "" },
     },
     whatsappChannel: { type: String, default: "" },
+    careersYoutubeUrl: { type: String, default: "" },
   },
   { timestamps: true }
 );
@@ -41,6 +42,7 @@ landingConfigSchema.statics.getConfig = async function () {
       branches: [],
       floatingIcon: { phone: "", whatsapp: "" },
       whatsappChannel: "",
+      careersYoutubeUrl: "",
     });
   }
   return config;

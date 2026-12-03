@@ -1,10 +1,43 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
-import { Eye, Edit, Trash2 } from "lucide-react";
+import { Eye, Edit, Trash2, Youtube, X, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import JobPostingForm from "../../components/JonPostings/Jobposting";
-import { jobPostingsAPI } from "../../utils/api";
+import { jobPostingsAPI, landingConfigAPI } from "../../utils/api";
 import { useAuth } from "../../auth/AuthProvider";
+
+function validateAdminYoutubeInput(rawUrl) {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return "Please enter a YouTube video URL.";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return "URL must start with https:// or http://.";
+    }
+    const host = parsed.hostname.toLowerCase();
+    const allowedHosts = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"];
+    if (!allowedHosts.includes(host)) {
+      return "Only valid YouTube video URLs (youtube.com or youtu.be) are allowed.";
+    }
+    let videoId = "";
+    if (host === "youtu.be") {
+      videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+    } else {
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (parsed.pathname === "/watch") {
+        videoId = parsed.searchParams.get("v") || "";
+      } else if (parts.length >= 2 && ["shorts", "embed", "live", "v"].includes(parts[0])) {
+        videoId = parts[1];
+      }
+    }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+      return "Please enter a valid YouTube video link (e.g., https://youtu.be/... or https://www.youtube.com/watch?v=...).";
+    }
+    return "";
+  } catch {
+    return "Invalid URL format. Please enter a valid YouTube video URL.";
+  }
+}
 
 export const INITIAL_POSTINGS = [
   {
@@ -251,7 +284,59 @@ const JobPostingList = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingPosting, setEditingPosting] = useState(null);
   const [postings, setPostings] = useState([]);
+  const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
+  const [youtubeUrlInput, setYoutubeUrlInput] = useState("");
+  const [savedYoutubeUrl, setSavedYoutubeUrl] = useState("");
+  const [loadingYoutube, setLoadingYoutube] = useState(false);
+  const [savingYoutube, setSavingYoutube] = useState(false);
+  const [youtubeError, setYoutubeError] = useState("");
+  const [youtubeSuccess, setYoutubeSuccess] = useState("");
   const itemsPerPage = 7;
+
+  const openYoutubeModal = async () => {
+    setIsYoutubeModalOpen(true);
+    setYoutubeError("");
+    setYoutubeSuccess("");
+    setLoadingYoutube(true);
+    try {
+      const res = await landingConfigAPI.getCareersYoutubeUrl();
+      const current = res?.careersYoutubeUrl || "";
+      setSavedYoutubeUrl(current);
+      setYoutubeUrlInput(current);
+    } catch (err) {
+      setYoutubeError(err?.message || "Failed to load saved YouTube URL.");
+    } finally {
+      setLoadingYoutube(false);
+    }
+  };
+
+  const handleSaveYoutubeUrl = async (e) => {
+    e.preventDefault();
+    setYoutubeError("");
+    setYoutubeSuccess("");
+    const validationErr = validateAdminYoutubeInput(youtubeUrlInput);
+    if (validationErr) {
+      setYoutubeError(validationErr);
+      return;
+    }
+
+    setSavingYoutube(true);
+    try {
+      const res = await landingConfigAPI.updateCareersYoutubeUrl(youtubeUrlInput.trim());
+      if (res?.success) {
+        const updated = res.careersYoutubeUrl || youtubeUrlInput.trim();
+        setSavedYoutubeUrl(updated);
+        setYoutubeUrlInput(updated);
+        setYoutubeSuccess(res.message || "Careers YouTube video URL saved successfully.");
+      } else {
+        setYoutubeError(res?.message || "Failed to save YouTube video URL.");
+      }
+    } catch (err) {
+      setYoutubeError(err?.message || "Failed to save YouTube video URL.");
+    } finally {
+      setSavingYoutube(false);
+    }
+  };
 
   const parseFlexibleDate = (value) => {
     if (!value) return null;
@@ -509,12 +594,22 @@ const JobPostingList = () => {
           </div>
 
           {role === "admin" && (
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="bg-black hover:bg-[#3AB000] text-white text-xs sm:text-sm font-medium px-4 sm:px-6 py-2.5 rounded-sm transition-colors whitespace-nowrap w-full sm:w-auto"
-            >
-              + Add Job Posting
-            </button>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={openYoutubeModal}
+                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-red-50 text-[#DC2626] border border-[#FECACA] text-xs sm:text-sm font-medium px-4 sm:px-5 py-2.5 rounded-sm transition-colors whitespace-nowrap w-full sm:w-auto"
+              >
+                <Youtube size={16} className="text-[#FF0000] shrink-0" />
+                <span>YouTube Link</span>
+              </button>
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="bg-black hover:bg-[#3AB000] text-white text-xs sm:text-sm font-medium px-4 sm:px-6 py-2.5 rounded-sm transition-colors whitespace-nowrap w-full sm:w-auto"
+              >
+                + Add Job Posting
+              </button>
+            </div>
           )}
         </div>
 
@@ -863,6 +958,111 @@ const JobPostingList = () => {
         isEdit={true}
         postingData={editingPosting}
       />
+
+      {/* ── Manage Careers YouTube Video Modal ── */}
+      {isYoutubeModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-lg shadow-xl border border-gray-200 w-full max-w-lg overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+              <div className="flex items-center gap-2.5">
+                <Youtube size={20} className="text-[#FF0000]" />
+                <h2 className="text-base sm:text-lg font-bold text-gray-900">
+                  Manage Careers YouTube Video
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsYoutubeModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600 p-1 rounded"
+                aria-label="Close modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveYoutubeUrl} className="p-5 space-y-4">
+              {loadingYoutube ? (
+                <div className="flex items-center gap-2 text-sm text-gray-600 py-4">
+                  <Loader2 size={16} className="animate-spin text-[#DC2626]" />
+                  <span>Loading current YouTube video URL...</span>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label
+                      htmlFor="careers-youtube-url"
+                      className="block text-sm font-semibold text-gray-700 mb-1.5"
+                    >
+                      YouTube Video URL
+                    </label>
+                    <input
+                      id="careers-youtube-url"
+                      type="url"
+                      value={youtubeUrlInput}
+                      onChange={(e) => {
+                        setYoutubeUrlInput(e.target.value);
+                        if (youtubeError) setYoutubeError("");
+                        if (youtubeSuccess) setYoutubeSuccess("");
+                      }}
+                      placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=..."
+                      className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#267B36] focus:border-transparent"
+                    />
+                    <p className="mt-1.5 text-xs text-gray-500">
+                      Supports youtube.com/watch?v=..., youtu.be/..., /shorts/..., /embed/..., and /live/... links.
+                    </p>
+                  </div>
+
+                  {savedYoutubeUrl && (
+                    <div className="text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded px-3 py-2 break-all">
+                      <span className="font-semibold">Currently Saved:</span>{" "}
+                      <a
+                        href={savedYoutubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        {savedYoutubeUrl}
+                      </a>
+                    </div>
+                  )}
+
+                  {youtubeError && (
+                    <div className="flex items-start gap-2 text-xs sm:text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2.5">
+                      <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                      <span>{youtubeError}</span>
+                    </div>
+                  )}
+
+                  {youtubeSuccess && (
+                    <div className="flex items-start gap-2 text-xs sm:text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-3 py-2.5">
+                      <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
+                      <span>{youtubeSuccess}</span>
+                    </div>
+                  )}
+                </>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setIsYoutubeModalOpen(false)}
+                  className="px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loadingYoutube || savingYoutube}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#267B36] hover:bg-[#1e632b] disabled:opacity-60 rounded-md transition-colors"
+                >
+                  {savingYoutube && <Loader2 size={14} className="animate-spin" />}
+                  <span>{savingYoutube ? "Saving..." : "Save Video URL"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 };

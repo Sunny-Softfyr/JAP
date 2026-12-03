@@ -268,4 +268,10 @@ export const donationsAPI = {
   },
 };
 
+export const landingConfigAPI = {
+  getCareersYoutubeUrl: async () => {
+    return apiRequest("/landing-config/careers-youtube", { method: "GET" });
+  },
+};
+
 export default apiRequest;

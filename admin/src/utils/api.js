@@ -2630,6 +2630,18 @@ export const donationsAPI = {
 };
 
 // Combined API object
+export const landingConfigAPI = {
+  getCareersYoutubeUrl: async () => {
+    return apiRequest("/landing-config/careers-youtube", { method: "GET" });
+  },
+  updateCareersYoutubeUrl: async (careersYoutubeUrl) => {
+    return apiRequest("/landing-config/careers-youtube", {
+      method: "PUT",
+      body: JSON.stringify({ careersYoutubeUrl }),
+    });
+  },
+};
+
 export const api = {
   auth: authAPI,
   certificates: certificatesAPI,
@@ -2664,6 +2676,7 @@ export const api = {
   pharmacyProducts: pharmacyProductsAPI,
   pharmacyBills: pharmacyBillsAPI,
   donations: donationsAPI,
+  landingConfig: landingConfigAPI,
 };
 
 export default apiRequest;

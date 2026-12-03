@@ -71,7 +71,7 @@ export default function AdminDashboard() {
     ? [
         {
           title: "Total Applications",
-          value: Math.floor(dashboardData.stats.totalApplications / 10).toLocaleString(),
+          value: (dashboardData.stats.totalApplications || 0).toLocaleString(),
           change: `+${dashboardData.stats.todayChange}%`,
           isPositive: true,
           icon: FileText,
@@ -82,7 +82,7 @@ export default function AdminDashboard() {
         },
         {
           title: "Applications Today",
-          value: Math.floor(dashboardData.stats.applicationsToday / 10).toString(),
+          value: (dashboardData.stats.applicationsToday || 0).toString(),
           change: `+${dashboardData.stats.todayChange}%`,
           isPositive: parseInt(dashboardData.stats.todayChange) >= 0,
           icon: TrendingUp,
@@ -104,7 +104,7 @@ export default function AdminDashboard() {
         },
         {
           title: "Paid Applications",
-          value: Math.floor((dashboardData.stats.totalPaidApplications || 0) / 10).toLocaleString(),
+          value: (dashboardData.stats.totalPaidApplications || 0).toLocaleString(),
           change: "Fee Settled",
           isPositive: true,
           icon: CheckCircle2,
@@ -166,7 +166,7 @@ export default function AdminDashboard() {
         .map(([name, value], index) => {
           return {
             name: name || "Pending",
-            value: Math.floor(value / 10),
+            value: value || 0,
             color: pieColors[index % pieColors.length],
           };
         })

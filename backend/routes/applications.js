@@ -157,7 +157,13 @@ router.post(
         if (!authenticatedUserId || authenticatedUserId !== user._id.toString()) {
           return res.status(401).json({
             error: "Authentication required",
-            message: "An account already exists with this mobile number or email. Please log in to your account to apply.",
+            code: "OTP_VERIFICATION_REQUIRED",
+            requiresOtp: user.role === "applicant",
+            phone: user.phone || normalizedPhone,
+            message:
+              user.role === "applicant"
+                ? "This mobile number is already registered with an applicant account. Please verify your mobile number via OTP to continue applying."
+                : "An account already exists with this mobile number or email. Please log in to your account to apply.",
           });
         }
 
@@ -167,9 +173,67 @@ router.post(
         });
 
         if (existingApplication) {
+          if (["pending", "failed"].includes(existingApplication.paymentStatus)) {
+            const updatableFields = {
+              candidateName,
+              fatherName,
+              mobile: normalizedPhone,
+              district: district ?? existingApplication.district,
+              higherEducation,
+              gender: gender ?? existingApplication.gender,
+              category: category ?? existingApplication.category,
+              photo: photo ?? existingApplication.photo,
+              signature: signature ?? existingApplication.signature,
+              motherName: motherName ?? existingApplication.motherName,
+              dob: dob ?? existingApplication.dob,
+              nationality: nationality ?? existingApplication.nationality,
+              aadhar: aadhar ?? existingApplication.aadhar,
+              pan: pan ?? existingApplication.pan,
+              email: normalizedEmail ?? existingApplication.email,
+              address: address ?? existingApplication.address,
+              state: state ?? existingApplication.state,
+              block: block ?? existingApplication.block,
+              panchayat: panchayat ?? existingApplication.panchayat,
+              pincode: pincode ?? existingApplication.pincode,
+              board: board ?? existingApplication.board,
+              marks: marks ?? existingApplication.marks,
+              markPercentage: markPercentage ?? existingApplication.markPercentage,
+              referredBy: referredBy ?? existingApplication.referredBy,
+            };
+            Object.assign(existingApplication, updatableFields);
+            await existingApplication.save();
+
+            const paymentToken = generateScopedToken(
+              {
+                id: user._id.toString(),
+                role: user.role,
+                purpose: "application_payment",
+                applicationId: existingApplication._id.toString(),
+              },
+              "30m"
+            );
+
+            return res.status(200).json({
+              success: true,
+              resumed: true,
+              message: "Resuming your incomplete application for this job.",
+              data: {
+                application: existingApplication,
+                user: {
+                  id: user._id,
+                  phone: user.phone,
+                  email: user.email,
+                  role: user.role,
+                },
+                token: paymentToken,
+                defaultPassword: null,
+              },
+            });
+          }
+
           return res.status(400).json({
             error: "Duplicate Application",
-            message: "You have already applied for this job posting. Please login to your dashboard to view your status.",
+            message: "You have already applied for this job.",
           });
         }
       }
@@ -235,6 +299,12 @@ router.post(
         },
       });
     } catch (error) {
+      if (error?.code === 11000) {
+        return res.status(400).json({
+          error: "Duplicate Application",
+          message: "You have already applied for this job.",
+        });
+      }
       console.error("Apply error:", error);
       res.status(500).json({
         error: "Failed to submit application",
@@ -512,8 +582,55 @@ router.post(
         });
       }
 
+      const { jobPostingId } = req.body;
+      const normalizedMobile = req.body.mobile
+        ? normalizePhone(req.body.mobile)
+        : req.body.mobile;
+
+      if (jobPostingId) {
+        const existingApplication = await Application.findOne({
+          createdBy: req.user.id,
+          jobPostingId,
+        });
+
+        if (existingApplication) {
+          if (["pending", "failed"].includes(existingApplication.paymentStatus)) {
+            const {
+              _id,
+              createdBy,
+              jobPostingId: _jobPostingId,
+              status: _status,
+              paymentStatus: _paymentStatus,
+              paymentId: _paymentId,
+              orderId: _orderId,
+              applicationNumber: _applicationNumber,
+              ...allowedUpdates
+            } = req.body;
+
+            Object.assign(existingApplication, {
+              ...allowedUpdates,
+              ...(normalizedMobile ? { mobile: normalizedMobile } : {}),
+            });
+            await existingApplication.save();
+
+            return res.status(200).json({
+              success: true,
+              resumed: true,
+              message: "Resuming your incomplete application for this job.",
+              data: { application: existingApplication },
+            });
+          }
+
+          return res.status(400).json({
+            error: "Duplicate Application",
+            message: "You have already applied for this job.",
+          });
+        }
+      }
+
       const applicationData = {
         ...req.body,
+        ...(normalizedMobile ? { mobile: normalizedMobile } : {}),
         createdBy: req.user.id,
       };
 
@@ -525,6 +642,12 @@ router.post(
         data: { application },
       });
     } catch (error) {
+      if (error?.code === 11000) {
+        return res.status(400).json({
+          error: "Duplicate Application",
+          message: "You have already applied for this job.",
+        });
+      }
       console.error("Create application error:", error);
       res.status(500).json({
         error: "Failed to create application",

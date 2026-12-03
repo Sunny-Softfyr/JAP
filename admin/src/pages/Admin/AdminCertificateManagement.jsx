@@ -389,33 +389,30 @@ const AdminCertificateManagement = () => {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setActiveTab('templates')}
-                className={`flex items-center gap-2 px-5 py-2.5 font-black uppercase text-xs tracking-wider transition-all duration-200 rounded-none border ${
-                  activeTab === 'templates'
+                className={`flex items-center gap-2 px-5 py-2.5 font-black uppercase text-xs tracking-wider transition-all duration-200 rounded-none border ${activeTab === 'templates'
                     ? 'bg-[#3AB000] text-white border-[#2d8a00] shadow-md transform -translate-y-0.5'
                     : 'bg-white text-gray-700 hover:text-[#3AB000] hover:bg-green-50/80 border-gray-200'
-                }`}
+                  }`}
               >
                 <FileBadge size={16} /> Certificate Templates
               </button>
 
               <button
                 onClick={() => setActiveTab('config')}
-                className={`flex items-center gap-2 px-5 py-2.5 font-black uppercase text-xs tracking-wider transition-all duration-200 rounded-none border ${
-                  activeTab === 'config'
+                className={`flex items-center gap-2 px-5 py-2.5 font-black uppercase text-xs tracking-wider transition-all duration-200 rounded-none border ${activeTab === 'config'
                     ? 'bg-[#3AB000] text-white border-[#2d8a00] shadow-md transform -translate-y-0.5'
                     : 'bg-white text-gray-700 hover:text-[#3AB000] hover:bg-green-50/80 border-gray-200'
-                }`}
+                  }`}
               >
                 <Settings size={16} /> Certificate Config & Auto-Assign
               </button>
 
               <button
                 onClick={() => setActiveTab('report')}
-                className={`flex items-center gap-2 px-5 py-2.5 font-black uppercase text-xs tracking-wider transition-all duration-200 rounded-none border ${
-                  activeTab === 'report'
+                className={`flex items-center gap-2 px-5 py-2.5 font-black uppercase text-xs tracking-wider transition-all duration-200 rounded-none border ${activeTab === 'report'
                     ? 'bg-[#3AB000] text-white border-[#2d8a00] shadow-md transform -translate-y-0.5'
                     : 'bg-white text-gray-700 hover:text-[#3AB000] hover:bg-green-50/80 border-gray-200'
-                }`}
+                  }`}
               >
                 <BarChart3 size={16} /> Auto-Assigned Certificates Report
               </button>
@@ -1073,7 +1070,7 @@ const AdminCertificateManagement = () => {
                     <div className="relative z-10 flex flex-col h-full">
                       {/* Logo at the top */}
                       <div className="flex justify-center mb-4 -mt-6">
-                        <img src={jssaLogo} alt="JSSA Logo" className="h-20 object-contain" />
+                        <img src={jssaLogo} alt="JAP Logo" className="h-20 object-contain" />
                       </div>
 
                       <CertificateViewer

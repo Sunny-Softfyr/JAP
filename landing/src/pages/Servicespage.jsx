@@ -353,7 +353,7 @@ export default function ServicesPage() {
                 fontWeight: 500,
               }}
             >
-              The objective of Jan Arogya Pariyojna is to support citizens by promoting health awareness, providing health-related guidance, and helping them access available healthcare facilities.
+              The objective of JAN AROGYA PARIYOJANA is to support citizens by promoting health awareness, providing health-related guidance, and helping them access available healthcare facilities.
             </p>
           </div>
         </div>
@@ -568,7 +568,7 @@ export default function ServicesPage() {
                 fontWeight: 500,
               }}
             >
-              Our effort towards building a healthier society. Jan Arogya Pariyojna aims to bring positive change in health awareness through service, awareness and community participation.
+              Our effort towards building a healthier society. JAN AROGYA PARIYOJANA aims to bring positive change in health awareness through service, awareness and community participation.
             </p>
           </div>
 

@@ -27,7 +27,7 @@ export const createCertificate = async (req, res) => {
     // Generate unique cert number
     const currentYear = new Date(issueDate).getFullYear();
     const randomSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
-    const certNumber = `JSSA/CUSTOM/${currentYear}/${randomSuffix.toUpperCase()}`;
+    const certNumber = `JAP/CUSTOM/${currentYear}/${randomSuffix.toUpperCase()}`;
 
     const newCert = await CustomCertificate.create({
       recipientName,

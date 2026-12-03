@@ -14,7 +14,7 @@ import PharmacyProduct from "../models/PharmacyProduct.js";
 // Helper function to send Doctor Consultation SMS
 const sendDoctorConsultationSMS = async (phone) => {
   const templateId = '1107178281618196510';
-  const message = `Dear Member, Welcome to Jan Arogya Pariyojana. Your healthcare benefits are now available. Please log in to your account and take advantage of the Online Doctor Consultation service from the comfort of your home. Login now and access your health services anytime. -JAN AROGYA PARIYOJNA`;
+  const message = `Dear Member, Welcome to Jan Arogya Pariyojana. Your healthcare benefits are now available. Please log in to your account and take advantage of the Online Doctor Consultation service from the comfort of your home. Login now and access your health services anytime. -JAN AROGYA PARIYOJANA`;
   return await sendSMS(phone, message, templateId);
 };
 

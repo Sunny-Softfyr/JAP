@@ -253,7 +253,7 @@ const DoctorOnboarding = () => {
       <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-8 bg-white min-h-screen shadow-xl border-x border-gray-200">
 
         <div className="flex flex-col items-center mb-8 border-b-[3px] border-[#3AB000] pb-8">
-          <img src={logo} alt="JSSA Logo" className="h-24 md:h-28 mb-6 object-contain drop-shadow-sm" />
+          <img src={logo} alt="JAP Logo" className="h-24 md:h-28 mb-6 object-contain drop-shadow-sm" />
           <h1 className="text-2xl md:text-3xl font-black text-[#2d8a00] uppercase tracking-wider text-center">
             Doctor Activation Form
           </h1>

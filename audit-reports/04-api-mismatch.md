@@ -44,7 +44,7 @@
 
 | Field | Variants Found in Code | Locations |
 |---|---|---|
-| **Project / Org Name** | `Jan Arogya Pariyojana` / `जन आरोग्य परियोजना` vs `JAN AROGYA PARIYOJNA` vs `Jan Arogya Pariyoja` vs legacy `Jan Swasthya Sahayata Abhiyan` (`JSS` / `JSSA`) | `Aboutpage.jsx:113`, `smsService.js:154`, `landing/src/pages/JobDetail.jsx:650`, `Brochurepage.jsx:350,650` |
+| **Project / Org Name** | `Jan Arogya Pariyojana` / `जन आरोग्य परियोजना` vs `JAN AROGYA PARIYOJANA` vs `Jan Arogya Pariyoja` vs legacy `Jan Swasthya Sahayata Abhiyan` (`JSS` / `JSSA`) | `Aboutpage.jsx:113`, `smsService.js:154`, `landing/src/pages/JobDetail.jsx:650`, `Brochurepage.jsx:350,650` |
 | **Parent Board** | `Healthcare Research & Development Board` (`HRDB`) vs `Jan Kalyan Health Board` vs `Social Welfare Organization "NAC India"` | `landing/src/pages/JobDetail.jsx:638,650`, `MOUForm.jsx:1912,2134`, `MyExam.jsx:211` |
 | **Third-Party Template Text** | `RushBasket`, `Kevin Larry`, `Right Edu Tech` | `landing/src/components/Header.jsx:42,108`, `Sidebar.jsx:155`, `Login.jsx:46,532` |
 | **Registration No.** | `088619` (consistent; `088609` not found in code) | `Aboutpage.jsx:130`, `JobDetail.jsx:5536`, `MOUForm.jsx:1912+` |

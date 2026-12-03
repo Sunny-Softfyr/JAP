@@ -144,7 +144,7 @@ export default function AboutPage() {
               lineHeight: 1.3,
             }}
           >
-            जन आरोग्य परियोजना / JAN AROGYA PARIYOJNA
+            जन आरोग्य परियोजना / JAN AROGYA PARIYOJANA
           </h1>
           <p style={{ fontSize: 15, color: NAVY, margin: "4px 0" }}>
             A Project Of Healthcare Research &amp; Development Board

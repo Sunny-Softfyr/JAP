@@ -96,7 +96,7 @@ export default function AboutPage() {
             TOP ORGANIZATION IDENTITY SECTION
             ══════════════════════════════════════════════════════ */}
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          {/* 1. जन आरोग्य परियोजना & 2. JAN AROGYA PARIYOJNA */}
+          {/* 1. जन आरोग्य परियोजना & 2. JAN AROGYA PARIYOJANA */}
           <h1
             style={{
               color: DARK_GREEN,
@@ -110,10 +110,10 @@ export default function AboutPage() {
               जन आरोग्य परियोजना
             </span>
             <span style={{ display: "block", fontSize: 26, fontWeight: 800, color: NAVY, letterSpacing: "0.03em" }}>
-              JAN AROGYA PARIYOJNA
+              JAN AROGYA PARIYOJANA
             </span>
           </h1>
-          
+
           {/* 3. Jan Kalyan Health Board & 4. जन कल्याण स्वास्थ्य बोर्ड */}
           <div style={{ margin: "16px 0 10px" }}>
             <p style={{ fontSize: 18, color: NAVY, margin: "0 0 4px 0", fontWeight: 800, lineHeight: 1.5 }}>
@@ -123,7 +123,7 @@ export default function AboutPage() {
               जन कल्याण स्वास्थ्य बोर्ड
             </p>
           </div>
-          
+
           {/* 5. Registration No.: 088619 & 6. पंजीकरण संख्या: 088619 */}
           <div style={{ margin: "14px 0 6px" }}>
             <p style={{ fontSize: 16, color: NAVY, margin: "0 0 3px 0", fontWeight: 700, lineHeight: 1.5, letterSpacing: "0.02em" }}>
@@ -166,13 +166,13 @@ export default function AboutPage() {
         </div>
 
         {/* ══════════════════════════════════════════════════════
-            SECTION 1: About Jan Arogya Pariyojna / हमारे बारे में (Bilingual)
+            SECTION 1: About JAN AROGYA PARIYOJANA / हमारे बारे में (Bilingual)
             ══════════════════════════════════════════════════════ */}
         <section style={{ marginBottom: 44 }}>
           <h2 style={{ color: NAVY, fontWeight: 900, fontSize: 24, marginBottom: 18, borderBottom: `2.5px solid ${GREEN}`, paddingBottom: 8 }}>
-            हमारे बारे में / About Jan Arogya Pariyojna
+            हमारे बारे में / About JAN AROGYA PARIYOJANA
           </h2>
-          
+
           <div style={{ background: "#FBFDFB", border: "1px solid #E2ECE2", borderRadius: 10, padding: "24px 28px", marginBottom: 20, boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
             {/* Paragraph 1 */}
             <div style={{ marginBottom: 16 }}>
@@ -231,7 +231,7 @@ export default function AboutPage() {
                 Health awareness helps individuals develop a better understanding of daily routines, balanced nutrition, personal hygiene, and essential preventive health measures.
               </p>
             </div>
-            
+
             <div style={{ background: "#ffffff", border: "1px solid #E2ECE2", borderRadius: 8, padding: "18px 20px", boxShadow: "0 2px 6px rgba(0,0,0,0.02)" }}>
               <h3 style={{ color: DARK_GREEN, fontSize: 15, fontWeight: 800, margin: "0 0 2px 0" }}>
                 समुदाय की भागीदारी
@@ -683,7 +683,7 @@ export default function AboutPage() {
                   जन आरोग्य परियोजना के अंतर्गत सदस्यता प्राप्त करने के लिए नागरिकों को संस्था द्वारा निर्धारित पात्रता एवं प्रक्रिया का पालन करना होगा।
                 </p>
                 <p style={{ fontSize: 12.5, lineHeight: 1.7, color: "#64748b", margin: 0 }}>
-                  To obtain membership under Jan Arogya Pariyojna, citizens are required to fulfill the eligibility criteria and procedures defined by the organization.
+                  To obtain membership under JAN AROGYA PARIYOJANA, citizens are required to fulfill the eligibility criteria and procedures defined by the organization.
                 </p>
               </div>
 

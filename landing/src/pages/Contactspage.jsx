@@ -1080,7 +1080,7 @@ export default function ContactsPage() {
               </div>
 
               <p className="brand-info-desc">
-                A Project of Healthcare Research & Development Board (HRDB) and Nirmanbharat Assistance Council . Dedicated to delivering accessible preventive health services and awareness nationwide.
+                A Project of Healthcare Research & Development Board (HRDB) and  . Dedicated to delivering accessible preventive health services and awareness nationwide.
               </p>
 
               <div className="brand-highlights-list">

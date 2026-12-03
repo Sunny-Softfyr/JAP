@@ -415,7 +415,7 @@ export default function BrochurePage({ onClose }) {
                   letterSpacing: "0.04em",
                 }}
               >
-                JAN AROGYA PARIYOJNA
+                JAN AROGYA PARIYOJANA
               </div>
               <div
                 style={{

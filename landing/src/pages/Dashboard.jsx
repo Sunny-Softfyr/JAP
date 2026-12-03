@@ -7252,9 +7252,9 @@ function HomePage({ onNavigate }) {
         <div className="intro-container">
           <div className="intro-inner">
             <div className="intro-col">
-              <h3 className="intro-heading">JAN AROGYA PRIYOJNA </h3>
+              <h3 className="intro-heading">Jan Arogya Pariyojana </h3>
               <p className="body-text">
-                <strong>Introduction :</strong> The Jan Arogya Yojana is a public-interest-oriented health awareness and support initiative whose main objective is to assist common citizens in accessing health-related information,
+                <strong>Introduction :</strong> Jan Arogya Pariyojana is a public-interest-oriented health awareness and support initiative whose main objective is to assist common citizens in accessing health-related information,
                 primary health awareness, and available health facilities..
               </p>
               <p className="body-text">

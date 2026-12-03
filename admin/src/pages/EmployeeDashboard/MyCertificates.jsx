@@ -225,21 +225,21 @@ const MyCertificates = () => {
 
                                         <div className="relative z-10 flex flex-col h-full">
                                             <div className="flex justify-center mb-4 -mt-6">
-                                                <img src={jssaLogo} alt="JSSA Logo" className="h-20 object-contain" />
+                                                <img src={jssaLogo} alt="JAP Logo" className="h-20 object-contain" />
                                             </div>
 
-                                            <CertificateViewer 
-                                                templateId={selectedCert.templateId} 
-                                                mode="employee" 
-                                                employeeData={{ 
-                                                    ...employeeProfile, 
+                                            <CertificateViewer
+                                                templateId={selectedCert.templateId}
+                                                mode="employee"
+                                                employeeData={{
+                                                    ...employeeProfile,
                                                     cardsCount: selectedCert.cardsCount,
                                                     targetCount: selectedCert.targetCount,
                                                     achievementPercentage: selectedCert.achievementPercentage,
                                                     state: selectedCert.state || employeeProfile?.state || employeeProfile?.workingState
-                                                }} 
-                                                issueDate={selectedCert.issueDate} 
-                                                certId={selectedCert._id} 
+                                                }}
+                                                issueDate={selectedCert.issueDate}
+                                                certId={selectedCert._id}
                                             />
                                         </div>
                                     </div>

@@ -32,6 +32,12 @@ const donationCertificateSchema = new mongoose.Schema(
       trim: true,
       maxlength: 160,
     },
+    donorPan: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: "",
+    },
     amount: {
       type: Number,
       required: true,

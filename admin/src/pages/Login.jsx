@@ -53,6 +53,7 @@ export default function JSSAbhiyanLogin() {
   const [phoneValue, setPhoneValue] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
   const [isRoleMenuOpen, setIsRoleMenuOpen] = useState(false);
+  const [openRoleMenuUpward, setOpenRoleMenuUpward] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
 
   const isPasswordlessRole =
@@ -230,7 +231,7 @@ export default function JSSAbhiyanLogin() {
       }}
     >
       <div
-        className="w-full max-w-5xl rounded-3xl overflow-hidden flex flex-col lg:flex-row shadow-2xl border border-gray-200/90"
+        className="w-full max-w-5xl rounded-3xl flex flex-col lg:flex-row shadow-2xl border border-gray-200/90"
         style={{
           background: WARM_WHITE,
           boxShadow: "0 25px 60px -15px rgba(22, 75, 50, 0.22), 0 0 0 1px rgba(22, 75, 50, 0.06)"
@@ -238,7 +239,7 @@ export default function JSSAbhiyanLogin() {
       >
         {/* LEFT: Full-Height Branding Panel */}
         <div
-          className="w-full lg:w-1/2 relative overflow-hidden
+          className="w-full lg:w-1/2 relative overflow-hidden rounded-t-3xl lg:rounded-tr-none lg:rounded-l-3xl
   bg-[#16A34A]
   border-b lg:border-b-0 lg:border-r border-gray-200/70
   flex items-center justify-center p-0"
@@ -251,7 +252,7 @@ export default function JSSAbhiyanLogin() {
         </div>
 
         {/* RIGHT: Login Panel (~50% width) */}
-        <div className="w-full lg:w-1/2 p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col justify-center bg-[#FAFBF8]">
+        <div className="w-full lg:w-1/2 p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col justify-center bg-[#FAFBF8] rounded-b-3xl lg:rounded-bl-none lg:rounded-r-3xl">
           {/* Header */}
           <div className="mb-6">
             <div
@@ -287,7 +288,17 @@ export default function JSSAbhiyanLogin() {
               <div className="relative" id="role-dropdown-container">
                 <button
                   type="button"
-                  onClick={() => setIsRoleMenuOpen(!isRoleMenuOpen)}
+                  onClick={() => {
+                    if (!isRoleMenuOpen) {
+                      const el = document.getElementById("role-dropdown-container");
+                      if (el) {
+                        const rect = el.getBoundingClientRect();
+                        const spaceBelow = window.innerHeight - rect.bottom;
+                        setOpenRoleMenuUpward(spaceBelow < 220 && rect.top > spaceBelow);
+                      }
+                    }
+                    setIsRoleMenuOpen(!isRoleMenuOpen);
+                  }}
                   className="w-full h-12 pl-10 pr-10 bg-white border-2 rounded-xl text-sm font-bold text-left transition-all focus:outline-none flex items-center relative z-20 hover:border-gray-300"
                   style={{
                     borderColor: isRoleMenuOpen ? PRIMARY_GREEN : "#e5e7eb",
@@ -329,16 +340,20 @@ export default function JSSAbhiyanLogin() {
                       onClick={() => setIsRoleMenuOpen(false)}
                     />
                     <div
-                      className="absolute top-full left-0 right-0 mt-2 bg-white border-2 rounded-2xl shadow-2xl overflow-y-auto max-h-[280px] z-30 animate-in fade-in slide-in-from-top-2 duration-200"
+                      className={`absolute left-0 right-0 bg-white border-2 rounded-2xl shadow-2xl overflow-y-auto overflow-x-hidden overscroll-contain max-h-[min(200px,35vh)] sm:max-h-[280px] z-30 animate-in fade-in duration-200 ${
+                        openRoleMenuUpward
+                          ? "bottom-full mb-2 slide-in-from-bottom-2"
+                          : "top-full mt-2 slide-in-from-top-2"
+                      }`}
                       style={{ borderColor: "#bbf7d0" }}
                     >
                       {[
                         { value: "applicant", label: "Applicant", hindi: "आवेदक", icon: User },
-                        { value: "donor", label: "Donor", hindi: "दाता", icon: HeartHandshake },
                         { value: "employee", label: "Employee", hindi: "कर्मचारी", icon: Briefcase },
                         //{ value: "cardHolder", label: "Card Holder", hindi: "कार्ड धारक", icon: CreditCard },
                         // { value: "pharmacy", label: "Pharmacy", hindi: "फार्मेसी", icon: Briefcase },
                         { value: "staff", label: "Administrative Staff", hindi: "प्रशासनिक कर्मचारी", icon: Shield },
+                        { value: "donor", label: "Donor", hindi: "दाता", icon: HeartHandshake },
                         { value: "admin", label: "Administrator", hindi: "व्यवस्थापक (Admin)", icon: ShieldCheck },
                       ].map((opt) => {
                         const Icon = opt.icon;
@@ -370,9 +385,9 @@ export default function JSSAbhiyanLogin() {
                             >
                               <Icon size={16} />
                             </div>
-                            <div className="flex flex-col">
-                              <span className="text-sm font-bold">{opt.label}</span>
-                              <span className={`text-[10px] font-medium ${active ? 'text-[#176B38]' : 'text-gray-400'}`}>
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-sm font-bold truncate">{opt.label}</span>
+                              <span className={`text-[10px] font-medium truncate ${active ? 'text-[#176B38]' : 'text-gray-400'}`}>
                                 {opt.hindi}
                               </span>
                             </div>

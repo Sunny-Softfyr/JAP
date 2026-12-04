@@ -22,6 +22,7 @@ export default function DonorDonate() {
             name: profile.name || "",
             email: profile.email || "",
             phone: profile.phone || "",
+            pan: profile.pan || "",
             address: profile.address || "",
           });
         }

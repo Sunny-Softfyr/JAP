@@ -2518,13 +2518,17 @@ export const donationsAPI = {
     );
     if (!response.ok) {
       let errMsg = "Failed to download application certificate.";
+      let errCode = "";
       try {
         const data = await response.json();
         errMsg = data?.message || data?.error || errMsg;
+        errCode = data?.code || "";
       } catch {
         // non-JSON
       }
-      throw new Error(errMsg);
+      const err = new Error(errMsg);
+      err.code = errCode;
+      throw err;
     }
     const blob = await response.blob();
     const disposition = response.headers.get("Content-Disposition") || "";
@@ -2532,6 +2536,11 @@ export const donationsAPI = {
     const filename = match?.[1] || `Certificate-APP-${applicationId}.pdf`;
     return { blob, filename };
   },
+  saveApplicationPan: async (applicationId, pan) =>
+    apiRequest(`/donations/my-applications/${encodeURIComponent(applicationId)}/pan`, {
+      method: "POST",
+      body: JSON.stringify({ pan }),
+    }),
   downloadPublicCertificate: async (donationId, downloadToken) => {
     const response = await fetch(
       `${API_BASE_URL}/donations/public/${encodeURIComponent(donationId)}/certificate?token=${encodeURIComponent(downloadToken)}`,

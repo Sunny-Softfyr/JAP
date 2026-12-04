@@ -28,6 +28,7 @@ import {
   getMyDonations,
   downloadDonationCertificate,
   downloadApplicationCertificate,
+  saveMyApplicationPan,
   downloadPublicGuestDonationCertificate,
   downloadAdminIndividualCertificate,
   verifyPublicCertificate,
@@ -93,6 +94,7 @@ const applicantGuard = [authenticate, authorize("applicant")];
 router.get("/my-donations", ...applicantGuard, getMyDonations);
 router.get("/my-donations/:id/certificate", ...applicantGuard, downloadDonationCertificate);
 router.get("/my-applications/:id/certificate", ...applicantGuard, downloadApplicationCertificate);
+router.post("/my-applications/:id/pan", ...applicantGuard, saveMyApplicationPan);
 
 /* ============================================================================
  * ADMIN ROUTES (Protected via existing JWT authentication & RBAC)

@@ -58,6 +58,7 @@ export default function GlobalDonationNotification() {
   const nextTickAtRef = useRef(0);
   const isMountedRef = useRef(true);
   const isHiddenRouteRef = useRef(isHiddenRoute);
+  const wrapRef = useRef(null);
 
   useEffect(() => {
     isHiddenRouteRef.current = isHiddenRoute;
@@ -223,6 +224,47 @@ export default function GlobalDonationNotification() {
       clearRotationTimers();
     };
   }, [clearRotationTimers]);
+
+  // Dynamically reserve bottom scroll clearance equal to the bar's actual height + 9px
+  useEffect(() => {
+    const isVisible = !isHiddenRoute && donations.length > 0;
+    if (!isVisible) {
+      document.body.style.removeProperty("padding-bottom");
+      return undefined;
+    }
+
+    const CLEARANCE_PX = 9;
+    let lastApplied = "";
+
+    const updateBottomClearance = () => {
+      const el = wrapRef.current;
+      if (!el) return;
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      if (height <= 0) return;
+      const nextValue = `${height + CLEARANCE_PX}px`;
+      if (nextValue !== lastApplied) {
+        lastApplied = nextValue;
+        document.body.style.setProperty("padding-bottom", nextValue, "important");
+      }
+    };
+
+    updateBottomClearance();
+
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined" && wrapRef.current) {
+      ro = new ResizeObserver(updateBottomClearance);
+      ro.observe(wrapRef.current);
+    }
+    window.addEventListener("resize", updateBottomClearance, { passive: true });
+    window.addEventListener("orientationchange", updateBottomClearance, { passive: true });
+
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", updateBottomClearance);
+      window.removeEventListener("orientationchange", updateBottomClearance);
+      document.body.style.removeProperty("padding-bottom");
+    };
+  }, [isHiddenRoute, donations.length]);
 
   if (isHiddenRoute || donations.length === 0) {
     return null;
@@ -653,6 +695,7 @@ export default function GlobalDonationNotification() {
         }
       `}</style>
       <aside
+        ref={wrapRef}
         role="status"
         aria-label={isHi ? "हालिया सहयोग सूचना" : "Recent donation notification"}
         className="gdn-toast-wrap"

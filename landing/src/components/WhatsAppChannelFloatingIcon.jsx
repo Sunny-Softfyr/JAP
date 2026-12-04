@@ -4,7 +4,7 @@ import { useLandingConfig } from "../context/LandingConfigContext";
 
 const WhatsAppChannelFloatingIcon = () => {
   const { landingConfig, loadingConfig } = useLandingConfig();
-  
+
   const whatsappChannel = landingConfig?.whatsappChannel;
 
   if (loadingConfig || !whatsappChannel) return null;

@@ -158,33 +158,13 @@ const jobsCSS = `
   .review-table td:first-child { font-weight: 700; color: #1a2a4a; width: 40%; background: #f5f5f5; }
 
   /* ── Nav/header/footer classes (ported from landing JobDetail) ── */
-  @keyframes blink-red-green {
-    0%   { background: #e53e3e; }
-    50%  { background: #0aca00; }
-    100% { background: #e53e3e; }
-  }
-  .login-blink { animation: blink-red-green 2s ease-in-out infinite; }
-  .corporate-login-btn {
-    transition: all 0.2s ease !important;
-  }
-  .corporate-login-btn:hover {
-    background-color: #055000 !important;
-    box-shadow: 0 4px 12px rgba(7, 112, 0, 0.35) !important;
-    transform: translateY(-1px);
-  }
-  .corporate-login-btn:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 4px rgba(7, 112, 0, 0.2) !important;
-  }
-  .corporate-login-btn-mobile:active {
-    background-color: #055000 !important;
-    transform: scale(0.98);
-  }
+  .header-joinus-btn:hover,
   .header-joinus-btn-mobile:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(7, 85, 46, 0.28) !important;
     background: #096839 !important;
   }
+  .header-joinus-btn:active,
   .header-joinus-btn-mobile:active {
     transform: scale(0.98);
   }
@@ -192,22 +172,18 @@ const jobsCSS = `
   @keyframes marquee-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
   nav::-webkit-scrollbar { height: 3px; }
   nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 2px; }
-  .hdr-desktop { display: grid !important; }
-  .hdr-mobile  { display: none !important; }
-  .header-center-slogan svg {
-    width: 40px;
-    height: 40px;
-  }
-  .tb-left     { display: flex !important; }
-  .tb-phone    { display: flex !important; }
-  .tb-email    { display: flex !important; }
-  .tb-search   { display: flex !important; }
-  .nav-list { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 6px 14px; gap: 4px; box-sizing: border-box; }
-  .nav-item  { flex: 1; display: flex; }
+  .hdr-desktop     { display: block !important; }
+  .hdr-mobile      { display: none !important; }
+  .nav-list        { display: flex !important; width: 100%; align-items: center; justify-content: space-between; padding: 6px 28px; gap: 6px; box-sizing: border-box; }
+  .nav-mobile-bar  { display: none !important; }
+  .tb-left         { display: flex !important; }
+  .tb-phone        { display: inline-flex !important; }
+  .tb-email        { display: inline-flex !important; }
+  .nav-item        { flex: 0 1 auto; display: flex; }
   .nav-btn   {
-    width: 100%;
+    width: auto;
     font-size: 13px;
-    padding: 9px 4px;
+    padding: 9px 14px;
     border-radius: 8px;
     font-weight: 800;
     letter-spacing: 0.02em;
@@ -230,53 +206,107 @@ const jobsCSS = `
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
   }
 
-  @media (min-width: 768px) and (max-width: 1180px) {
-    .tb-topbar {
-      display: flex !important;
-      height: auto !important;
-      min-height: 48px !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
-      justify-content: center !important;
-      gap: 8px !important;
-      padding: 0 16px 8px !important;
-      background: #ffffff !important;
-      box-sizing: border-box !important;
+  @media (min-width: 1440px) {
+    .hdr-desktop-inner {
+      grid-template-columns: auto 1fr auto !important;
+      gap: 16px !important;
     }
-    .tb-left {
-      flex: none !important;
-      width: fit-content !important;
-      max-width: calc(100% - 16px) !important;
-      margin: 0 auto !important;
-      padding: 9px 26px !important;
-      border-radius: 0 0 32px 32px !important;
-      justify-content: center !important;
-      flex-wrap: wrap !important;
-      gap: 6px 18px !important;
+    .header-brand-logo {
+      height: 150px !important;
+      max-width: 470px !important;
     }
-    .tb-phone,
-    .tb-email {
-      font-size: 14.5px !important;
+    .nav-btn {
+      font-size: 13px !important;
+      padding: 9px 14px !important;
     }
-    .tb-search {
-      position: relative !important;
-      left: auto !important;
-      transform: none !important;
-      flex: 0 1 200px !important;
+  }
+
+  @media (max-width: 1439px) and (min-width: 1200px) {
+    .hdr-desktop-inner {
+      padding: 8px 24px !important;
+      gap: 16px !important;
+      grid-template-columns: auto 1fr auto !important;
     }
-    .tb-search input {
-      width: 100% !important;
-      height: 36px !important;
-      box-sizing: border-box !important;
+    .header-brand-logo {
+      height: 132px !important;
+      max-width: 420px !important;
     }
-    .tb-dl-btn {
-      margin-right: 0 !important;
-      height: 36px !important;
-      padding: 5px 16px !important;
+    .slogan-word-saffron,
+    .slogan-word-navy,
+    .slogan-word-green {
+      font-size: 15.5px !important;
+    }
+    .nav-list {
+      padding: 5px 20px !important;
+      gap: 4px !important;
+    }
+    .nav-btn {
+      font-size: 11.5px !important;
+      padding: 8px 9px !important;
+    }
+  }
+
+  @media (max-width: 1199px) and (min-width: 1024px) {
+    .tb-topbar-inner {
+      padding: 9px 28px !important;
+    }
+    .hdr-desktop-inner {
+      padding: 8px 20px !important;
+      gap: 12px !important;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    }
+    .header-brand-logo {
+      height: 110px !important;
+      max-width: 350px !important;
+    }
+    .slogan-word-saffron,
+    .slogan-word-navy,
+    .slogan-word-green {
+      font-size: 14px !important;
+    }
+    .header-joinus-btn {
+      font-size: 12.5px !important;
+      padding: 4px 12px 4px 5px !important;
+    }
+    .header-right-area img[alt="Swachh Bharat"] {
+      height: 68px !important;
+    }
+    .social-group a {
+      width: 26px !important;
+      height: 26px !important;
+    }
+    .nav-list {
+      padding: 5px 14px !important;
+      gap: 2px !important;
+      justify-content: space-between !important;
+    }
+    .nav-item {
+      flex: 0 1 auto !important;
+    }
+    .nav-btn {
+      font-size: 10.5px !important;
+      padding: 7px 6px !important;
+      letter-spacing: 0.01em !important;
+    }
+  }
+
+  @media (max-width: 1023px) and (min-width: 768px) {
+    .tb-topbar-inner {
+      padding: 8px 26px !important;
     }
     .hdr-desktop {
+      display: block !important;
+    }
+    .hdr-mobile {
+      display: none !important;
+    }
+    .hdr-desktop-inner {
       padding: 8px 16px !important;
-      gap: 12px !important;
+      gap: 14px !important;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    }
+    .header-brand-logo {
+      height: 80px !important;
     }
     .header-center-slogan svg {
       width: 28px !important;
@@ -291,12 +321,34 @@ const jobsCSS = `
       width: 90px !important;
       height: 2.5px !important;
     }
-    .nav-list { padding: 5px 8px !important; gap: 3px !important; }
+    .header-joinus-btn {
+      font-size: 11.5px !important;
+      padding: 4px 10px 4px 4px !important;
+      gap: 6px !important;
+    }
+    .header-right-area img[alt="Swachh Bharat"] {
+      height: 60px !important;
+    }
+    .social-group { gap: 4px !important; }
+    .social-group a {
+      width: 23px !important;
+      height: 23px !important;
+    }
+    .nav-list {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      padding: 6px 10px !important;
+      gap: 4px 6px !important;
+    }
+    .nav-item {
+      flex: 0 1 auto !important;
+    }
     .nav-btn {
-      font-size: 10.5px !important;
-      padding: 8px 3px !important;
-      letter-spacing: 0.01em !important;
-      border-radius: 7px !important;
+      width: auto !important;
+      font-size: 11px !important;
+      padding: 6px 10px !important;
+      border-radius: 6px !important;
     }
   }
   .ft-link:hover {
@@ -335,77 +387,31 @@ const jobsCSS = `
     .nav-list        { display: none !important; }
     .nav-mobile-bar  { display: flex !important; }
 
-    .tb-topbar {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
-      padding: 0 10px 8px !important;
+    .tb-topbar-inner {
+      padding: 8px 22px !important;
+      border-radius: 0 0 28px 28px !important;
+      width: fit-content !important;
+      max-width: calc(100% - 16px) !important;
+      margin: 0 auto !important;
       justify-content: center !important;
-      gap: 8px !important;
-      height: auto !important;
       min-height: 30px !important;
-      border-bottom: none !important;
-      background: #ffffff !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
     }
     .tb-left {
-      display: flex !important;
-      gap: 4px 12px !important;
+      gap: 4px 14px !important;
       flex-wrap: wrap !important;
       justify-content: center !important;
-      width: fit-content !important;
-      max-width: calc(100% - 12px) !important;
-      margin: 0 auto !important;
-      padding: 8px 20px !important;
-      border-radius: 0 0 26px 26px !important;
-      align-items: center !important;
+      width: auto !important;
+      max-width: 100% !important;
     }
     .tb-phone,
     .tb-email {
-      display: inline-flex !important;
       font-size: 11.5px !important;
       gap: 5px !important;
-      white-space: nowrap !important;
-      font-weight: 600 !important;
-      color: #000000 !important;
-      align-items: center !important;
     }
     .tb-phone svg,
     .tb-email svg {
       width: 12.5px !important;
       height: 12.5px !important;
-    }
-    .tb-search {
-      position: relative !important;
-      left: auto !important;
-      transform: none !important;
-      display: flex !important;
-      flex: 1 1 0 !important;
-      min-width: 0 !important;
-    }
-    .tb-search input {
-      width: 100% !important;
-      height: 32px !important;
-      font-size: 12px !important;
-      padding: 4px 28px 4px 8px !important;
-      box-sizing: border-box !important;
-      border-radius: 4px !important;
-    }
-    .tb-search svg {
-      width: 15px !important;
-      height: 15px !important;
-      right: 7px !important;
-    }
-    .tb-dl-btn {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      height: 32px !important;
-      font-size: 11px !important;
-      padding: 4px 10px !important;
-      margin-right: 0 !important;
-      flex-shrink: 0 !important;
     }
 
     .jobs-grid-2 { grid-template-columns: 1fr !important; gap: 12px !important; }
@@ -445,67 +451,15 @@ const jobsCSS = `
     .ft-copyright { font-size: 11.5px !important; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important; line-height: 1.5 !important; margin-top: 0 !important; }
   }
 
-  .tb-actions {
-    display: contents;
-  }
+  @media (max-width: 400px) {
+    .tb-topbar-inner { padding: 7px 16px !important; border-radius: 0 0 24px 24px !important; }
+    .tb-left { gap: 4px 10px !important; }
+    .tb-phone, .tb-email { font-size: 10.5px !important; }
+    .tb-phone svg, .tb-email svg { width: 11px !important; height: 11px !important; }
 
-  @media (max-width: 550.98px) {
-    .tb-topbar {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-      height: auto !important;
-      min-height: 30px !important;
-      gap: 8px !important;
-      padding: 0 8px 8px !important;
-      border-bottom: none !important;
-      background: #ffffff !important;
-    }
-    .tb-left {
-      display: flex !important;
-      flex-wrap: wrap !important;
-      justify-content: center !important;
-      align-items: center !important;
-      width: fit-content !important;
-      max-width: calc(100% - 8px) !important;
-      flex: none !important;
-      min-width: 0 !important;
-      margin: 0 auto !important;
-      padding: 7px 16px !important;
-      border-radius: 0 0 22px 22px !important;
-      gap: 4px 12px !important;
-    }
-    .tb-actions {
-      display: flex !important;
-      align-items: center !important;
-      flex-wrap: wrap !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      gap: 8px !important;
-    }
-    .tb-search {
-      position: relative !important;
-      left: auto !important;
-      transform: none !important;
-      display: flex !important;
-      flex: 1 1 120px !important;
-      min-width: 0 !important;
-    }
-    .tb-search input {
-      width: 100% !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-      height: 32px !important;
-    }
-    .tb-dl-btn {
-      flex-shrink: 0 !important;
-      max-width: 100% !important;
-      margin-right: 0 !important;
-      height: 32px !important;
-    }
+    .hdr-mobile { padding: 8px 10px !important; gap: 8px !important; }
+    .hdr-mobile-row2 { padding: 6px 8px !important; justify-content: center !important; }
+    .header-joinus-btn-mobile { font-size: 10.5px !important; padding: 3px 9px 3px 4px !important; gap: 5px !important; }
   }
 `;
 
@@ -744,7 +698,68 @@ function AshokaChakra({ size = 44 }) {
 function SharedLayout({ children, navigate, activePath = "/jobs" }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchParams] = useSearchParams();
+  const [landingConfig, setLandingConfig] = useState(null);
   const isReferral = !!new URLSearchParams(window.location.search).get("ref");
+
+  useEffect(() => {
+    let active = true;
+    const apiUrl =
+      import.meta.env.VITE_API_URL ||
+      (import.meta.env.DEV ? "http://localhost:3005/api" : "https://api.janarogyapariyojana.com/api");
+    fetch(`${apiUrl}/landing-config`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data) setLandingConfig(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const headerSocialLinks = [
+    {
+      name: "Facebook",
+      bg: "#1877F2",
+      url: landingConfig?.socialMedia?.facebook || "https://www.facebook.com/",
+      content: (
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
+          <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z" />
+        </svg>
+      ),
+    },
+    {
+      name: "Instagram",
+      bg: "linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)",
+      url: landingConfig?.socialMedia?.instagram || "https://www.instagram.com/",
+      content: (
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="white"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+      ),
+    },
+    {
+      name: "YouTube",
+      bg: "#FF0000",
+      url: landingConfig?.socialMedia?.youtube || "https://www.youtube.com/",
+      content: (
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="white">
+          <path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3-5.2 3z" />
+        </svg>
+      ),
+    },
+  ];
 
   const openLandingPath = (path) => {
     const base = getLandingWebsiteUrl();
@@ -773,370 +788,330 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
         padding: 0,
       }}
     >
-      {/* Top Bar */}
+      {/* Top Contact Bar */}
       {!isReferral && (
         <div
           className="tb-topbar"
           style={{
-            background: "#ffffff",
-            display: "grid",
-            gridTemplateColumns: "1fr auto 1fr",
-            alignItems: "center",
-            padding: "0 20px",
-            gap: 12,
-            minHeight: 54,
-            position: "relative",
-            width: "100%",
+            background: "transparent",
             boxSizing: "border-box",
+            position: "sticky",
+            top: 0,
+            zIndex: 50,
+            pointerEvents: "none",
+            width: "100%",
+            padding: 0,
+            margin: 0,
           }}
         >
-          <div aria-hidden="true" />
           <div
-            className="tb-left"
+            className="tb-topbar-inner"
             style={{
               background: LANDING_GREEN,
               borderRadius: "0 0 40px 40px",
               width: "fit-content",
+              maxWidth: "calc(100% - 16px)",
               margin: "0 auto",
               padding: "10px 30px",
-              alignSelf: "start",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 24,
-              minWidth: 0,
+              gap: 12,
               boxSizing: "border-box",
+              pointerEvents: "auto",
             }}
           >
-            <span
-              className="tb-phone"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: "#000",
-                fontSize: 18,
-                fontWeight: 500,
-                whiteSpace: "nowrap",
-              }}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="black"
-                strokeWidth="2"
-              >
-                <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
-              </svg>
-              9801060798
-            </span>
-            <span
-              className="tb-email"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: "#000",
-                fontSize: 18,
-                fontWeight: 500,
-                whiteSpace: "nowrap",
-              }}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="black"
-                strokeWidth="2"
-              >
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="M2 7l10 7 10-7" />
-              </svg>
-              support@janarogyapariyojana.com
-            </span>
-          </div>
-          <div className="tb-actions" style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10 }}>
             <div
-              className="tb-search"
+              className="tb-left"
               style={{
-                position: "relative",
                 display: "flex",
                 alignItems: "center",
+                justifyContent: "center",
+                gap: 24,
+                flexWrap: "wrap",
               }}
             >
-              <input
+              <a
+                href={`tel:${landingConfig?.contactUs?.phones?.[0] || "+919546599311"}`}
+                className="tb-phone"
                 style={{
-                  borderRadius: 0,
-                  padding: "4px 28px 4px 10px",
-                  fontSize: 15,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  color: "#000000",
+                  fontSize: 13.5,
                   fontWeight: 600,
-                  border: "0.5px solid #000",
-                  background: "#fff",
-                  color: "#333",
-                  width: 200,
-                  height: 42,
+                  lineHeight: 1.2,
+                  whiteSpace: "nowrap",
+                  textDecoration: "none",
                 }}
-                placeholder="Type and hit enter..."
-              />
-              <svg
-                style={{ position: "absolute", right: 8 }}
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#333"
-                strokeWidth="2.8"
+                title="Call Jan Arogya Pariyojana"
               >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#000000"
+                  strokeWidth="2.2"
+                  style={{ flexShrink: 0 }}
+                >
+                  <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
+                </svg>
+                {landingConfig?.contactUs?.phones?.[0] || "+91-9801060798"}
+              </a>
+              <a
+                href={`mailto:${landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}`}
+                className="tb-email"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  color: "#000000",
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  lineHeight: 1.2,
+                  whiteSpace: "nowrap",
+                  textDecoration: "none",
+                }}
+                title="Email Jan Arogya Pariyojana Support"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#000000"
+                  strokeWidth="2.2"
+                  style={{ flexShrink: 0 }}
+                >
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="M2 7l10 7 10-7" />
+                </svg>
+                {landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}
+              </a>
             </div>
-            <button
-              className="tb-dl-btn"
-              style={{
-                background: "#e53e3e",
-                color: "#fff",
-                fontSize: 13,
-                fontWeight: 900,
-                padding: "5px 28px",
-                borderRadius: 4,
-                border: "none",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-                height: 42,
-                marginRight: 0,
-              }}
-            >
-              Download Document
-            </button>
           </div>
         </div>
       )}
 
-      {/* Desktop Header */}
-      <div
+      {/* Desktop & Tablet Header (>= 768px) */}
+      <header
         className="hdr-desktop"
         style={{
-          display: isReferral ? "flex" : "grid",
-          gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
-          alignItems: "center",
-          gap: 16,
-          padding: "8px 36px",
           background: "#ffffff",
           borderBottom: "1.5px solid #e2ece2",
-          minHeight: 150,
-          boxSizing: "border-box",
           width: "100%",
+          boxSizing: "border-box",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifySelf: "start", minWidth: 0 }}>
-          <button
-            onClick={() => openLandingPath("/")}
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-            title="Jan Arogya Pariyojana - Home"
-          >
-            <img
-              src={logo}
-              alt="Jan Arogya Pariyojana"
+        <div
+          className="hdr-desktop-inner"
+          style={{
+            display: isReferral ? "flex" : "grid",
+            gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
+            alignItems: "center",
+            gap: 3,
+            maxWidth: 1400,
+            margin: "0 auto",
+            padding: "8px 28px",
+            width: "100%",
+            boxSizing: "border-box",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifySelf: "start", minWidth: 0 }}>
+            <button
+              onClick={() => openLandingPath("/")}
               style={{
-                height: 135,
-                maxHeight: 140,
-                width: "auto",
-                objectFit: "contain",
-                display: "block",
-              }}
-            />
-          </button>
-        </div>
-
-        {!isReferral && (
-          <div
-            className="header-center-slogan"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 6,
-              justifySelf: "center",
-            }}
-          >
-            <AshokaChakra size={40} />
-            <div
-              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                padding: 0,
                 display: "flex",
                 alignItems: "center",
-                gap: 7,
-                whiteSpace: "nowrap",
-                lineHeight: 1.2,
-              }}
-              className="slogan-text-row"
-            >
-              <span
-                style={{
-                  color: "#FF9933",
-                  fontWeight: 800,
-                  fontSize: 16.5,
-                  letterSpacing: "0.02em",
-                  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-                }}
-                className="slogan-word-saffron"
-              >
-                स्वस्थ नागरिक
-              </span>
-              <span style={{ color: "#94A3B8", fontWeight: 600, fontSize: 13 }}>–</span>
-              <span
-                style={{
-                  color: "#000080",
-                  fontWeight: 800,
-                  fontSize: 16.5,
-                  letterSpacing: "0.02em",
-                  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-                }}
-                className="slogan-word-navy"
-              >
-                सशक्त समाज
-              </span>
-              <span style={{ color: "#94A3B8", fontWeight: 600, fontSize: 13 }}>–</span>
-              <span
-                style={{
-                  color: "#138808",
-                  fontWeight: 800,
-                  fontSize: 16.5,
-                  letterSpacing: "0.02em",
-                  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-                }}
-                className="slogan-word-green"
-              >
-                स्वस्थ भारत
-              </span>
-            </div>
-            <div
-              className="slogan-subtext"
-              style={{
-                fontSize: "clamp(10.5px, 1.05vw, 13.5px)",
-                fontWeight: 600,
-                color: "#14532D",
-                letterSpacing: "normal",
-                lineHeight: 1.3,
-                textAlign: "center",
-                fontFamily: "'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-                wordBreak: "normal",
-                overflowWrap: "break-word",
+                textAlign: "left",
                 maxWidth: "100%",
               }}
+              title="Jan Arogya Pariyojana - Home"
             >
-              संस्था केवल परियोजना की सह-संयोजक मात्र है।
-            </div>
-            <div
-              style={{
-                display: "flex",
-                width: 130,
-                height: 3,
-                borderRadius: 2,
-                overflow: "hidden",
-              }}
-              className="slogan-tricolour-bar"
-            >
-              <div style={{ flex: 1, background: "#FF9933" }} />
-              <div style={{ width: 14, background: "#000080" }} />
-              <div style={{ flex: 1, background: "#138808" }} />
-            </div>
+              <img
+                src={logo}
+                alt="Jan Arogya Pariyojana Logo"
+                className="header-brand-logo"
+                style={{
+                  height: 148,
+                  width: "auto",
+                  maxWidth: 470,
+                  objectFit: "contain",
+                  display: "block",
+                  filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.04))",
+                }}
+              />
+            </button>
           </div>
-        )}
 
-        {!isReferral && (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-end",
-              justifyContent: "center",
-              gap: 12,
-              flexShrink: 0,
-              justifySelf: "end",
-            }}
-          >
+          {!isReferral && (
             <div
+              className="header-center-slogan"
               style={{
                 display: "flex",
-                gap: 12,
+                flexDirection: "column",
                 alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+                justifySelf: "center",
               }}
             >
-              <Link
-                to="/login?role=applicant"
-                className="corporate-login-btn"
-                style={{
-                  background: "#077000",
-                  color: "#ffffff",
-                  fontWeight: 800,
-                  fontSize: 15,
-                  padding: "10px 32px",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  textDecoration: "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  letterSpacing: "0.04em",
-                  lineHeight: 1.2,
-                  boxShadow: "0 2px 6px rgba(7, 112, 0, 0.25)",
-                  transition: "all 0.2s ease",
-                }}
-              >
-                LOGIN
-              </Link>
-              <a
-                href={brochurePDF}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: LANDING_GREEN,
-                  color: "white",
-                  fontWeight: 800,
-                  fontSize: 15,
-                  padding: "10px 24px",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  textDecoration: "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  letterSpacing: "0.04em",
-                  lineHeight: 1.2,
-                  boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
-                  transition: "all 0.2s ease",
-                }}
-              >
-                BROCHURES
-              </a>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 16,
-              }}
-            >
+              <AshokaChakra size={40} />
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  paddingRight: 4,
+                  gap: 7,
+                  whiteSpace: "nowrap",
+                  lineHeight: 1.2,
+                }}
+                className="slogan-text-row"
+              >
+                <span
+                  style={{
+                    color: "#FF9933",
+                    fontWeight: 800,
+                    fontSize: 16.5,
+                    letterSpacing: "0.02em",
+                    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                  }}
+                  className="slogan-word-saffron"
+                >
+                  स्वस्थ नागरिक
+                </span>
+                <span style={{ color: "#94A3B8", fontWeight: 600, fontSize: 13 }}>–</span>
+                <span
+                  style={{
+                    color: "#000080",
+                    fontWeight: 800,
+                    fontSize: 16.5,
+                    letterSpacing: "0.02em",
+                    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                  }}
+                  className="slogan-word-navy"
+                >
+                  सशक्त समाज
+                </span>
+                <span style={{ color: "#94A3B8", fontWeight: 600, fontSize: 13 }}>–</span>
+                <span
+                  style={{
+                    color: "#138808",
+                    fontWeight: 800,
+                    fontSize: 16.5,
+                    letterSpacing: "0.02em",
+                    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                  }}
+                  className="slogan-word-green"
+                >
+                  स्वस्थ भारत
+                </span>
+              </div>
+              <div
+                className="slogan-subtext"
+                style={{
+                  fontSize: "clamp(10.5px, 1.05vw, 13.5px)",
+                  fontWeight: 600,
+                  color: "#14532D",
+                  letterSpacing: "normal",
+                  lineHeight: 1.3,
+                  textAlign: "center",
+                  fontFamily: "'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                  wordBreak: "normal",
+                  overflowWrap: "break-word",
+                  maxWidth: "100%",
+                }}
+              >
+                संस्था केवल परियोजना की सह-संयोजक मात्र है।
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  width: 130,
+                  height: 3,
+                  borderRadius: 2,
+                  overflow: "hidden",
+                }}
+                className="slogan-tricolour-bar"
+              >
+                <div style={{ flex: 1, background: "#FF9933" }} />
+                <div style={{ width: 14, background: "#000080" }} />
+                <div style={{ flex: 1, background: "#138808" }} />
+              </div>
+            </div>
+          )}
+
+          {!isReferral && (
+            <div
+              className="header-right-area"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-end",
+                justifyContent: "center",
+                gap: 10,
+                justifySelf: "end",
+              }}
+            >
+              <Link
+                to="/login?role=applicant"
+                className="header-joinus-btn"
+                style={{
+                  background: "#07552E",
+                  border: "none",
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  fontSize: 13.5,
+                  padding: "5px 14px 5px 6px",
+                  borderRadius: "9999px",
+                  cursor: "pointer",
+                  textDecoration: "none",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  letterSpacing: "0.01em",
+                  lineHeight: 1.2,
+                  whiteSpace: "nowrap",
+                  boxShadow: "0 2px 8px rgba(7, 85, 46, 0.18)",
+                  transition: "all 0.22s ease",
+                }}
+              >
+                <span
+                  style={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: "9999px",
+                    background: "#ffffff",
+                    color: "#07552E",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </span>
+                <span>My Profile</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.92 }}>
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </Link>
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
                 }}
               >
                 <img
@@ -1144,54 +1119,55 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
                   alt="Swachh Bharat"
                   style={{ height: 68, width: "auto", objectFit: "contain", display: "block" }}
                 />
-              </div>
-              <div
-                className="social-group"
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "center",
-                }}
-              >
-                {socialLinks.map((s, i) => (
-                  <a
-                    key={i}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="social-icon-btn"
-                    style={{
-                      background: s.bg,
-                      borderRadius: 7,
-                      width: 32,
-                      height: 32,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      textDecoration: "none",
-                      flexShrink: 0,
-                      boxShadow: "0 2px 5px rgba(0,0,0,0.08)",
-                      transition: "transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = "translateY(-2px)";
-                      e.currentTarget.style.boxShadow = "0 4px 10px rgba(0,0,0,0.15)";
-                      e.currentTarget.style.filter = "brightness(1.08)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = "translateY(0)";
-                      e.currentTarget.style.boxShadow = "0 2px 5px rgba(0,0,0,0.08)";
-                      e.currentTarget.style.filter = "brightness(1)";
-                    }}
-                  >
-                    {s.content}
-                  </a>
-                ))}
+                <div
+                  className="social-group"
+                  style={{
+                    display: "flex",
+                    gap: 7,
+                    alignItems: "center",
+                  }}
+                >
+                  {headerSocialLinks.map((s, i) => (
+                    <a
+                      key={i}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="social-icon-btn"
+                      style={{
+                        background: s.bg,
+                        borderRadius: 6,
+                        width: 29,
+                        height: 29,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        textDecoration: "none",
+                        flexShrink: 0,
+                        boxShadow: "0 2px 5px rgba(0,0,0,0.08)",
+                        transition: "transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = "translateY(-2px)";
+                        e.currentTarget.style.boxShadow = "0 4px 10px rgba(0,0,0,0.15)";
+                        e.currentTarget.style.filter = "brightness(1.08)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = "translateY(0)";
+                        e.currentTarget.style.boxShadow = "0 2px 5px rgba(0,0,0,0.08)";
+                        e.currentTarget.style.filter = "brightness(1)";
+                      }}
+                      aria-label={s.name}
+                    >
+                      {s.content}
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </header>
 
       {/* Purpose-Built Mobile Header (< 768px) */}
       <header
@@ -1235,104 +1211,7 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
             }}
           />
         </button>
-        {!isReferral && (
-          <div style={{ display: "flex", gap: 5 }}>
-            <Link
-              to="/login"
-              style={{
-                background: "#e53e3e",
-                color: "#fff",
-                fontWeight: 900,
-                fontSize: 11,
-                padding: "5px 10px",
-                borderRadius: 3,
-                textDecoration: "none",
-                whiteSpace: "nowrap",
-              }}
-            >
-              LOGIN
-            </Link>
-            <a
-              href={brochurePDF}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                background: GREEN,
-                color: "#000",
-                fontWeight: 900,
-                fontSize: 11,
-                padding: "5px 10px",
-                borderRadius: 3,
-                textDecoration: "none",
-                whiteSpace: "nowrap",
-              }}
-            >
-              BROUCHERS
-            </a>
-          </div>
-        )}
-        {!isReferral && (
-          <div
-            className="hdr-mobile-auth-row"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 10,
-              width: "100%",
-            }}
-          >
-            <Link
-              to="/login?role=applicant"
-              className="corporate-login-btn-mobile"
-              style={{
-                flex: 1,
-                background: "#077000",
-                color: "#ffffff",
-                fontWeight: 800,
-                fontSize: 13,
-                padding: "8px 16px",
-                borderRadius: 8,
-                cursor: "pointer",
-                textDecoration: "none",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                letterSpacing: "0.04em",
-                lineHeight: 1.2,
-                boxShadow: "0 2px 6px rgba(7, 112, 0, 0.25)",
-                whiteSpace: "nowrap",
-              }}
-            >
-              LOGIN
-            </Link>
-            <a
-              href={brochurePDF}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                flex: 1,
-                background: LANDING_GREEN,
-                color: "#ffffff",
-                fontWeight: 800,
-                fontSize: 13,
-                padding: "8px 16px",
-                borderRadius: 8,
-                cursor: "pointer",
-                textDecoration: "none",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                letterSpacing: "0.04em",
-                lineHeight: 1.2,
-                boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
-                whiteSpace: "nowrap",
-              }}
-            >
-              BROCHURES
-            </a>
-          </div>
-        )}
+        {/* Mobile Social Row */}
 
         {!isReferral && (
           <div
@@ -1465,12 +1344,13 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
               }}
             />
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-              {socialLinks.map((s, i) => (
+              {headerSocialLinks.map((s, i) => (
                 <a
                   key={i}
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={s.name}
                   style={{
                     background: s.bg,
                     borderRadius: 6,
@@ -1504,21 +1384,21 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
       {/* Nav */}
       {!isReferral && (
         <nav
+          aria-label="Main Navigation"
           style={{
             background: LANDING_GREEN,
-            overflowX: "auto",
-            WebkitOverflowScrolling: "touch",
+            width: "100%",
+            boxSizing: "border-box",
+            position: "relative",
           }}
         >
           <ul
             className="nav-list"
             style={{
-              display: "flex",
-              margin: 0,
-              padding: "5px 14px",
+              margin: "0 auto",
+              maxWidth: 1400,
               listStyle: "none",
-              gap: "5px",
-              alignItems: "center",
+              boxSizing: "border-box",
             }}
           >
             {navLinks.map((item, i) => {
@@ -1530,16 +1410,13 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
                     className={`nav-btn ${isActive ? "nav-btn-active" : ""}`}
                     style={{
                       display: "block",
-                      width: "100%",
                       color: isActive ? "#ffffff" : "#111827",
                       backgroundColor: isActive ? "#077000" : "transparent",
                       fontWeight: 800,
-                      fontSize: "13px",
                       letterSpacing: "0.02em",
                       textAlign: "center",
                       border: "none",
                       borderRadius: "8px",
-                      padding: "9px 6px",
                       cursor: "pointer",
                       whiteSpace: "nowrap",
                       outline: "none",

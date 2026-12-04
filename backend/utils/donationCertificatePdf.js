@@ -184,10 +184,7 @@ export function buildDonationCertificateHtml(certData, options = {}) {
   const orgConfig = getCertificateOrgConfig();
 
   const signatureDataUri =
-    readAssetAsDataUri("backend/assets/authorized_signature.png") ||
-    readAssetAsDataUri("admin/src/assets/bKumari.png") ||
-    readAssetAsDataUri("admin/src/assets/mainSign.png");
-
+    readAssetAsDataUri("backend/assets/authorized_signature.png");
   const applicantName = String(
     certData?.applicantName || certData?.donorName || "Valued Contributor"
   ).trim();
@@ -205,9 +202,9 @@ export function buildDonationCertificateHtml(certData, options = {}) {
   );
   const transactionId = String(
     certData?.latestTransactionId ||
-      certData?.razorpayPaymentId ||
-      certData?.donationReference ||
-      "N/A"
+    certData?.razorpayPaymentId ||
+    certData?.donationReference ||
+    "N/A"
   );
 
   const certificateNo = String(
@@ -245,8 +242,8 @@ export function buildDonationCertificateHtml(certData, options = {}) {
     applicantName.length > 48
       ? "24px"
       : applicantName.length > 32
-      ? "28px"
-      : "34px";
+        ? "28px"
+        : "34px";
 
   return `<!DOCTYPE html>
 <html lang="en">

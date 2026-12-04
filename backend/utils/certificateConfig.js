@@ -18,7 +18,7 @@ export function getCertificateOrgConfig() {
 
   const eightyGNumber = "AAHCJ6450BF20261";
   const eightyGValidTill = "From TY 2026-27 to TY 2028-29";
-  const twelveANumber = "YOUR_ACTUAL_12A_REGISTRATION_NUMBER";
+  const twelveANumber = "AAHCJ6450BE20261";
 
   const eligibleDeduction =
     "IT 80G Verification";

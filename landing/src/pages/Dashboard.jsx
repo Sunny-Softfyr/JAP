@@ -8328,9 +8328,12 @@ export default function JSSAbhiyan() {
       <div
         className="tb-topbar"
         style={{
-          background: "#ffffff",
+          background: "transparent",
           boxSizing: "border-box",
-          position: "relative",
+          position: "sticky",
+          top: 0,
+          zIndex: 50,
+          pointerEvents: "none",
           width: "100%",
           padding: 0,
           margin: 0,
@@ -8350,6 +8353,7 @@ export default function JSSAbhiyan() {
             justifyContent: "center",
             gap: 12,
             boxSizing: "border-box",
+            pointerEvents: "auto",
           }}
         >
           {/* Phone + Email */}

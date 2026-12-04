@@ -233,7 +233,7 @@ const jobsCSS = `
       justify-content: center !important;
       gap: 8px !important;
       padding: 0 16px 8px !important;
-      background: #ffffff !important;
+      background: transparent !important;
       box-sizing: border-box !important;
     }
     .tb-left {
@@ -337,7 +337,7 @@ const jobsCSS = `
       height: auto !important;
       min-height: 30px !important;
       border-bottom: none !important;
-      background: #ffffff !important;
+      background: transparent !important;
       width: 100% !important;
       box-sizing: border-box !important;
     }
@@ -454,7 +454,7 @@ const jobsCSS = `
       gap: 8px !important;
       padding: 0 8px 8px !important;
       border-bottom: none !important;
-      background: #ffffff !important;
+      background: transparent !important;
     }
     .tb-left {
       display: flex !important;
@@ -791,14 +791,17 @@ function SharedLayout({ children, navigate }) {
       <div
         className="tb-topbar"
         style={{
-          background: "#ffffff",
+          background: "transparent",
           display: "grid",
           gridTemplateColumns: "1fr auto 1fr",
           alignItems: "center",
           padding: "0 20px",
           gap: 12,
           minHeight: 54,
-          position: "relative",
+          position: "sticky",
+          top: 0,
+          zIndex: 50,
+          pointerEvents: "none",
           width: "100%",
           boxSizing: "border-box",
         }}
@@ -819,6 +822,7 @@ function SharedLayout({ children, navigate }) {
             gap: 24,
             minWidth: 0,
             boxSizing: "border-box",
+            pointerEvents: "auto",
           }}
         >
           <span

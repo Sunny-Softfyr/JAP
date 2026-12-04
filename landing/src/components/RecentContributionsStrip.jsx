@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { Heart, HeartHandshake } from "lucide-react";
 import { donationsAPI } from "../utils/api";
+import { getSampleRelativeTime } from "../utils/sampleRelativeTime";
 
 const SCROLL_SPEED_PX_PER_SEC = 45;
 const REFRESH_INTERVAL_MS = 30000;
@@ -146,8 +147,12 @@ export default function RecentContributionsStrip() {
     const purposeText = isHi
       ? item.purposeTitleHi || item.purposeTitle
       : item.purposeTitle || item.purposeTitleHi;
+    const isSample = item.isSample === true;
     const hasAmount = typeof item.amount === "number" && item.amount > 0;
-    const relTime = formatRelativeTime(item.donatedAt, isHi, nowMs);
+    const relTime = isSample
+      ? getSampleRelativeTime(item.id, isHi)
+      : formatRelativeTime(item.donatedAt, isHi, nowMs);
+    const metaLabel = relTime;
 
     return (
       <div
@@ -180,10 +185,10 @@ export default function RecentContributionsStrip() {
               </>
             )}
           </span>
-          {relTime && (
+          {metaLabel && (
             <>
               <span className="rc-sep" aria-hidden="true">•</span>
-              <span className="rc-time">{relTime}</span>
+              <span className="rc-time">{metaLabel}</span>
             </>
           )}
         </span>

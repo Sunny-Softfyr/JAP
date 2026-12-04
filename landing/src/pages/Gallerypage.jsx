@@ -79,6 +79,7 @@ function saveAppreciatedId(id) {
 export default function GalleryPage() {
   const [galleryImages, setGalleryImages] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const [isClosing, setIsClosing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadedSrcs, setLoadedSrcs] = useState(() => new Set());
   const [failedSrcs, setFailedSrcs] = useState(() => new Set());
@@ -232,17 +233,23 @@ export default function GalleryPage() {
 
   const openLightbox = (idx, triggerEl) => {
     lastClickedTriggerRef.current = triggerEl || cardTriggerRefs.current[galleryImages[idx]?.id] || null;
+    setIsClosing(false);
     setSelectedIndex(idx);
   };
 
   const closeLightbox = useCallback(() => {
-    setSelectedIndex(null);
-    requestAnimationFrame(() => {
-      if (lastClickedTriggerRef.current && typeof lastClickedTriggerRef.current.focus === "function") {
-        lastClickedTriggerRef.current.focus();
-      }
-    });
-  }, []);
+    if (selectedIndex === null || isClosing) return;
+    setIsClosing(true);
+    window.setTimeout(() => {
+      setSelectedIndex(null);
+      setIsClosing(false);
+      requestAnimationFrame(() => {
+        if (lastClickedTriggerRef.current && typeof lastClickedTriggerRef.current.focus === "function") {
+          lastClickedTriggerRef.current.focus();
+        }
+      });
+    }, 180);
+  }, [selectedIndex, isClosing]);
 
   const goPrev = useCallback(() => {
     setSelectedIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev));
@@ -444,8 +451,8 @@ export default function GalleryPage() {
         .gal-media {
           position: relative;
           width: 100%;
-          aspect-ratio: 4 / 3;
-          background: #EDF5EE;
+          aspect-ratio: 1 / 1;
+          background: #F0F7F1;
           overflow: hidden;
           flex-shrink: 0;
         }
@@ -466,7 +473,7 @@ export default function GalleryPage() {
         .gal-img {
           width: 100%;
           height: 100%;
-          object-fit: cover;
+          object-fit: contain;
           display: block;
           transition: transform 0.28s ease;
         }
@@ -509,19 +516,19 @@ export default function GalleryPage() {
           gap: 5px;
           padding: 5px 10px;
           border-radius: 9999px;
-          border: 1px solid #E2E8F0;
-          background: rgba(255, 255, 255, 0.94);
-          color: #334155;
+          border: 1px solid #D1E7D5;
+          background: rgba(255, 255, 255, 0.95);
+          color: #14532D;
           font-size: 12px;
           font-weight: 700;
           cursor: pointer;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+          box-shadow: 0 2px 6px rgba(20, 83, 45, 0.1);
           transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
         }
         @media (hover: hover) {
           .gal-heart-btn:hover {
-            transform: scale(1.07);
-            border-color: #FECACA;
+            transform: scale(1.05);
+            border-color: #86EFAC;
             background: #ffffff;
           }
         }
@@ -530,14 +537,20 @@ export default function GalleryPage() {
           outline-offset: 2px;
         }
         .gal-heart-btn.is-appreciated {
-          color: #DC2626;
-          border-color: #FECACA;
+          color: #14532D;
+          border-color: #86EFAC;
+          background: #ffffff;
+        }
+        @keyframes galHeartPulse {
+          0% { transform: scale(1); }
+          45% { transform: scale(1.28); }
+          100% { transform: scale(1); }
         }
         .gal-heart-icon {
           transition: transform 0.22s ease;
         }
         .gal-heart-btn.is-popping .gal-heart-icon {
-          transform: scale(1.32);
+          animation: galHeartPulse 0.28s ease;
         }
 
         .gal-body {
@@ -596,6 +609,12 @@ export default function GalleryPage() {
           color: #475569;
           line-height: 1.5;
           word-break: break-word;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
         .gal-card-footer {
           margin-top: auto;
@@ -635,57 +654,95 @@ export default function GalleryPage() {
           font-weight: 600;
         }
 
-        /* Lightbox */
+        /* Lightbox / Image Preview Modal */
+        @keyframes galBackdropIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes galBackdropOut {
+          from { opacity: 1; }
+          to { opacity: 0; }
+        }
+        @keyframes galDialogIn {
+          from { opacity: 0; transform: scale(0.95) translateY(8px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes galDialogOut {
+          from { opacity: 1; transform: scale(1) translateY(0); }
+          to { opacity: 0; transform: scale(0.96) translateY(6px); }
+        }
         .gal-lb-backdrop {
           position: fixed;
           inset: 0;
           z-index: 99999;
-          background: rgba(10, 18, 12, 0.9);
+          background: rgba(15, 23, 42, 0.55);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 20px;
           box-sizing: border-box;
+          animation: galBackdropIn 0.2s ease forwards;
+        }
+        .gal-lb-backdrop.is-closing {
+          animation: galBackdropOut 0.18s ease forwards;
         }
         .gal-lb-dialog {
           position: relative;
           width: 100%;
-          max-width: 960px;
-          max-height: 92vh;
+          max-width: 980px;
+          max-height: 90vh;
           background: #ffffff;
-          border-radius: 12px;
+          border: 1px solid #D1E7D5;
+          border-radius: 20px;
           overflow: hidden;
           display: flex;
-          flex-direction: column;
-          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+          flex-direction: row;
+          box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+          animation: galDialogIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .gal-lb-backdrop.is-closing .gal-lb-dialog {
+          animation: galDialogOut 0.18s ease forwards;
         }
         .gal-lb-close {
           position: absolute;
-          top: 12px;
-          right: 12px;
-          z-index: 5;
+          top: 14px;
+          right: 14px;
+          z-index: 6;
           width: 36px;
           height: 36px;
           border-radius: 9999px;
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          background: rgba(15, 23, 42, 0.78);
-          color: #ffffff;
+          border: 1px solid #D1E7D5;
+          background: rgba(255, 255, 255, 0.94);
+          color: #14532D;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
+          box-shadow: 0 2px 8px rgba(20, 83, 45, 0.12);
+          transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
         }
         .gal-lb-close:hover {
-          background: #DC2626;
+          background: #15803D;
+          border-color: #15803D;
+          color: #ffffff;
+        }
+        .gal-lb-close:focus-visible {
+          outline: 2px solid #15803D;
+          outline-offset: 2px;
         }
         .gal-lb-stage {
           position: relative;
-          background: #0F172A;
-          width: 100%;
-          height: min(64vh, 540px);
+          flex: 0 0 60%;
+          background: #F0F7F1;
+          aspect-ratio: 1 / 1;
+          max-height: 90vh;
           display: flex;
           align-items: center;
           justify-content: center;
+          padding: 16px;
+          box-sizing: border-box;
           overflow: hidden;
         }
         .gal-lb-img {
@@ -693,58 +750,136 @@ export default function GalleryPage() {
           height: 100%;
           object-fit: contain;
           display: block;
+          border-radius: 10px;
         }
         .gal-lb-nav {
           position: absolute;
           top: 50%;
           transform: translateY(-50%);
           z-index: 4;
-          width: 40px;
-          height: 40px;
+          width: 38px;
+          height: 38px;
           border-radius: 9999px;
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          background: rgba(15, 23, 42, 0.72);
-          color: #ffffff;
+          border: 1px solid #D1E7D5;
+          background: rgba(255, 255, 255, 0.92);
+          color: #14532D;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
+          box-shadow: 0 2px 8px rgba(20, 83, 45, 0.14);
+          transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
         }
         .gal-lb-nav:hover:not(:disabled) {
           background: #15803D;
+          border-color: #15803D;
+          color: #ffffff;
         }
         .gal-lb-nav:disabled {
-          opacity: 0.3;
+          opacity: 0.35;
           cursor: not-allowed;
         }
         .gal-lb-prev { left: 12px; }
         .gal-lb-next { right: 12px; }
 
-        .gal-lb-footer {
-          padding: 16px 20px;
-          border-top: 2px solid #D1E7D5;
+        .gal-lb-sidebar {
+          flex: 1 1 40%;
+          min-width: 0;
+          padding: 24px 24px 22px;
           display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 16px;
+          flex-direction: column;
           background: #ffffff;
+          border-left: 1px solid #E2EFE5;
+          overflow-y: auto;
+          box-sizing: border-box;
+        }
+        .gal-lb-counter {
+          display: inline-flex;
+          align-items: center;
+          align-self: flex-start;
+          padding: 4px 10px;
+          border-radius: 9999px;
+          background: #F0F7F1;
+          border: 1px solid #D1E7D5;
+          color: #15803D;
+          font-size: 12px;
+          font-weight: 700;
+          margin-bottom: 14px;
+        }
+        .gal-lb-title {
+          margin: 0;
+          font-size: 20px;
+          font-weight: 700;
+          color: #14532D;
+          line-height: 1.35;
+          padding-right: 34px;
+          word-break: break-word;
+        }
+        .gal-lb-desc {
+          margin: 12px 0 0;
+          font-size: 14px;
+          color: #475569;
+          line-height: 1.65;
+          word-break: break-word;
+        }
+        .gal-lb-meta {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 12px;
+          margin-top: 16px;
+          font-size: 12.5px;
+          font-weight: 600;
+          color: #475569;
+        }
+        .gal-lb-footer-bar {
+          margin-top: auto;
+          padding-top: 18px;
+          border-top: 1px solid #E2EFE5;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
         }
         .gal-lb-heart {
           position: static;
           flex-shrink: 0;
+          padding: 7px 14px;
+          font-size: 13px;
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 767px) {
           .gal-lb-backdrop {
-            padding: 10px;
+            padding: 12px;
+          }
+          .gal-lb-dialog {
+            flex-direction: column;
+            max-height: 92vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border-radius: 18px;
           }
           .gal-lb-stage {
-            height: 52vh;
+            flex: none;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-height: none;
+            padding: 12px;
           }
-          .gal-lb-footer {
-            flex-direction: column;
-            padding: 14px;
-            gap: 10px;
+          .gal-lb-sidebar {
+            flex: none;
+            border-left: none;
+            border-top: 1px solid #E2EFE5;
+            padding: 16px 18px 18px;
+            overflow-y: visible;
+          }
+          .gal-lb-title {
+            font-size: 17.5px;
+            padding-right: 0;
+          }
+          .gal-lb-footer-bar {
+            margin-top: 14px;
+            padding-top: 14px;
           }
         }
 
@@ -863,8 +998,8 @@ export default function GalleryPage() {
                           size={14}
                           strokeWidth={2.2}
                           className="gal-heart-icon"
-                          fill={isAppreciated ? "#DC2626" : "none"}
-                          color={isAppreciated ? "#DC2626" : "#334155"}
+                          fill={isAppreciated ? "#15803D" : "none"}
+                          color="#15803D"
                         />
                         <span>{img.displayCount.toLocaleString("en-IN")}</span>
                       </button>
@@ -906,7 +1041,7 @@ export default function GalleryPage() {
 
       {selectedImage && (
         <div
-          className="gal-lb-backdrop"
+          className={`gal-lb-backdrop ${isClosing ? "is-closing" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label={selectedImage.title}
@@ -952,12 +1087,12 @@ export default function GalleryPage() {
                   disabled={selectedIndex === 0}
                   aria-label="Previous image"
                 >
-                  <ChevronLeft size={22} />
+                  <ChevronLeft size={20} />
                 </button>
               )}
 
               {(!selectedImage.src || failedSrcs.has(selectedImage.src)) ? (
-                <div className="gal-fallback" style={{ background: "#1E293B", color: "#CBD5E1" }}>
+                <div className="gal-fallback" style={{ background: "#F0F7F1", color: "#475569" }}>
                   <ImageOff size={32} strokeWidth={1.8} aria-hidden="true" />
                   <span>Image unavailable</span>
                 </div>
@@ -982,51 +1117,57 @@ export default function GalleryPage() {
                   disabled={selectedIndex === galleryImages.length - 1}
                   aria-label="Next image"
                 >
-                  <ChevronRight size={22} />
+                  <ChevronRight size={20} />
                 </button>
               )}
             </div>
 
-            <div className="gal-lb-footer">
-              <div style={{ minWidth: 0 }}>
-                <h3 className="gal-title" style={{ fontSize: 17 }}>{selectedImage.title}</h3>
-                {selectedImage.description && (
-                  <p className="gal-desc" style={{ marginTop: 4 }}>{selectedImage.description}</p>
-                )}
-                {(selectedImage.location || selectedImage.date) && (
-                  <div className="gal-meta" style={{ marginTop: 6, paddingTop: 0 }}>
-                    {selectedImage.location && (
-                      <span className="gal-meta-item">
-                        <MapPin size={13} aria-hidden="true" />
-                        <span>{selectedImage.location}</span>
-                      </span>
-                    )}
-                    {selectedImage.date && (
-                      <span className="gal-meta-item">
-                        <Calendar size={13} aria-hidden="true" />
-                        <span>{selectedImage.date}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
+            <div className="gal-lb-sidebar">
+              <div className="gal-lb-counter">
+                {selectedIndex + 1} / {galleryImages.length}
               </div>
 
-              <button
-                type="button"
-                className={`gal-heart-btn gal-lb-heart ${appreciatedIds.has(selectedImage.id) ? "is-appreciated" : ""} ${poppingIds.has(selectedImage.id) ? "is-popping" : ""}`}
-                onClick={(e) => handleAppreciate(e, selectedImage.id)}
-                title="Appreciations"
-                aria-label={`Appreciations: ${selectedImage.displayCount}`}
-              >
-                <Heart
-                  size={15}
-                  strokeWidth={2.2}
-                  className="gal-heart-icon"
-                  fill={appreciatedIds.has(selectedImage.id) ? "#DC2626" : "none"}
-                  color={appreciatedIds.has(selectedImage.id) ? "#DC2626" : "#334155"}
-                />
-                <span>{selectedImage.displayCount.toLocaleString("en-IN")}</span>
-              </button>
+              <h3 className="gal-lb-title">{selectedImage.title}</h3>
+
+              {selectedImage.description && (
+                <p className="gal-lb-desc">{selectedImage.description}</p>
+              )}
+
+              {(selectedImage.location || selectedImage.date) && (
+                <div className="gal-lb-meta">
+                  {selectedImage.location && (
+                    <span className="gal-meta-item">
+                      <MapPin size={14} aria-hidden="true" />
+                      <span>{selectedImage.location}</span>
+                    </span>
+                  )}
+                  {selectedImage.date && (
+                    <span className="gal-meta-item">
+                      <Calendar size={14} aria-hidden="true" />
+                      <span>{selectedImage.date}</span>
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="gal-lb-footer-bar">
+                <button
+                  type="button"
+                  className={`gal-heart-btn gal-lb-heart ${appreciatedIds.has(selectedImage.id) ? "is-appreciated" : ""} ${poppingIds.has(selectedImage.id) ? "is-popping" : ""}`}
+                  onClick={(e) => handleAppreciate(e, selectedImage.id)}
+                  title="Appreciations"
+                  aria-label={`Appreciations: ${selectedImage.displayCount}`}
+                >
+                  <Heart
+                    size={15}
+                    strokeWidth={2.2}
+                    className="gal-heart-icon"
+                    fill={appreciatedIds.has(selectedImage.id) ? "#15803D" : "none"}
+                    color="#15803D"
+                  />
+                  <span>{selectedImage.displayCount.toLocaleString("en-IN")}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

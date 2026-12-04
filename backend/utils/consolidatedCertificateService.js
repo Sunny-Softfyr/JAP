@@ -5,6 +5,7 @@ import DonationPayment from "../models/DonationPayment.js";
 import Application from "../models/Application.js";
 import DonationCertificate from "../models/DonationCertificate.js";
 import CertificateCounter from "../models/CertificateCounter.js";
+import User from "../models/User.js";
 import { getRazorpayCredentials } from "./razorpay.js";
 import { generateScopedToken, verifyToken } from "./jwt.js";
 
@@ -109,8 +110,21 @@ export async function issueOrGetDonationCertificate(donationId) {
     return null;
   }
 
+  let resolvedPan = String(donation.donorPan || "").trim().toUpperCase();
+  if (!resolvedPan && donation.donorUserId) {
+    const u = await User.findById(donation.donorUserId).select("pan").lean();
+    resolvedPan = String(u?.pan || "").trim().toUpperCase();
+  }
+
   const existing = await DonationCertificate.findOne({ donationId: donation._id }).lean();
   if (existing) {
+    if (!existing.donorPan && resolvedPan) {
+      return DonationCertificate.findByIdAndUpdate(
+        existing._id,
+        { $set: { donorPan: resolvedPan } },
+        { new: true }
+      ).lean();
+    }
     return existing;
   }
 
@@ -129,6 +143,7 @@ export async function issueOrGetDonationCertificate(donationId) {
         applicantUserId: donation.donorUserId || undefined,
         certificateNumber: certNumber,
         recipientName: String(donation.donorName || "Valued Donor").trim(),
+        donorPan: resolvedPan,
         amount: Number(donation.amount),
         currency: donation.currency || "INR",
         paymentDate: new Date(donation.verifiedAt || donation.createdAt),
@@ -173,8 +188,21 @@ export async function issueOrGetApplicationCertificate(applicationId) {
     return null;
   }
 
+  let resolvedPan = String(app.pan || "").trim().toUpperCase();
+  if (!resolvedPan && app.createdBy) {
+    const u = await User.findById(app.createdBy).select("pan").lean();
+    resolvedPan = String(u?.pan || "").trim().toUpperCase();
+  }
+
   const existing = await DonationCertificate.findOne({ applicationId: app._id }).lean();
   if (existing) {
+    if (!existing.donorPan && resolvedPan) {
+      return DonationCertificate.findByIdAndUpdate(
+        existing._id,
+        { $set: { donorPan: resolvedPan } },
+        { new: true }
+      ).lean();
+    }
     return existing;
   }
 
@@ -200,6 +228,7 @@ export async function issueOrGetApplicationCertificate(applicationId) {
         applicantUserId: app.createdBy || undefined,
         certificateNumber: certNumber,
         recipientName: String(app.candidateName || "Valued Contributor").trim(),
+        donorPan: resolvedPan,
         amount: Number(app.amount),
         currency: "INR",
         paymentDate: new Date(app.updatedAt || app.createdAt),

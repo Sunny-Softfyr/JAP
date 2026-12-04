@@ -40,6 +40,10 @@ export default function MyDonations() {
   const [pagination, setPagination] = useState({ totalCount: 0, totalPages: 1, currentPage: 1, limit: 10 });
   const [downloadingId, setDownloadingId] = useState(null);
   const [downloadError, setDownloadError] = useState(null);
+  const [panModalApp, setPanModalApp] = useState(null);
+  const [panInput, setPanInput] = useState("");
+  const [panError, setPanError] = useState("");
+  const [savingPan, setSavingPan] = useState(false);
 
   const fetchDonations = async (targetPage = page) => {
     setLoading(true);
@@ -96,8 +100,14 @@ export default function MyDonations() {
     };
   };
 
-  const handleDownloadCertificate = async (item, sourceType = "NORMAL_DONATION") => {
+  const handleDownloadCertificate = async (item, sourceType = "NORMAL_DONATION", skipPanCheck = false) => {
     if (!item?.id || downloadingId) return;
+    if (sourceType === "APPLICATION_FEE" && !skipPanCheck && !item.hasPan) {
+      setPanModalApp(item);
+      setPanInput("");
+      setPanError("");
+      return;
+    }
     setDownloadingId(item.id);
     setDownloadError(null);
     try {
@@ -114,9 +124,50 @@ export default function MyDonations() {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
+      if (sourceType === "APPLICATION_FEE" && err?.code === "PAN_REQUIRED") {
+        setPanModalApp(item);
+        setPanInput("");
+        setPanError("");
+        return;
+      }
       setDownloadError(err?.message || "Unable to download certificate right now.");
     } finally {
       setDownloadingId(null);
+    }
+  };
+
+  const handleSavePanAndDownload = async (e) => {
+    e.preventDefault();
+    if (!panModalApp?.id || savingPan) return;
+    const cleanPan = panInput.trim().toUpperCase();
+    if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(cleanPan)) {
+      setPanError("Please enter a valid 10-character PAN number (e.g. ABCDE1234F).");
+      return;
+    }
+    setSavingPan(true);
+    setPanError("");
+    try {
+      const res = await donationsAPI.saveApplicationPan(panModalApp.id, cleanPan);
+      if (!res?.success) {
+        setPanError(res?.message || res?.error || "Failed to save PAN number.");
+        setSavingPan(false);
+        return;
+      }
+      const targetApp = { ...panModalApp, hasPan: true };
+      setApplicationPayments((prev) =>
+        prev.map((a) => ({
+          ...a,
+          hasPan: true,
+          maskedPan: res?.data?.maskedPan || a.maskedPan,
+        }))
+      );
+      setPanModalApp(null);
+      setPanInput("");
+      setSavingPan(false);
+      await handleDownloadCertificate(targetApp, "APPLICATION_FEE", true);
+    } catch (err) {
+      setPanError(err?.message || "Unable to save PAN number. Please try again.");
+      setSavingPan(false);
     }
   };
 
@@ -531,6 +582,77 @@ export default function MyDonations() {
           )}
         </div>
       </div>
+
+      {panModalApp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#E6EAF0] shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-extrabold text-[#172033]">
+                  Enter Your PAN Number
+                </h3>
+                <p className="text-xs text-gray-500 mt-1">
+                  PAN is required to generate your contribution certificate for application{" "}
+                  <span className="font-mono font-semibold text-[#172033]">
+                    {panModalApp.applicationNumber || panModalApp.id}
+                  </span>.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSavePanAndDownload} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                  Enter Your PAN Number <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  maxLength={10}
+                  value={panInput}
+                  onChange={(e) => {
+                    const clean = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+                    setPanInput(clean);
+                    setPanError("");
+                  }}
+                  placeholder="ABCDE1234F"
+                  disabled={savingPan}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold uppercase tracking-wider text-[#172033] focus:outline-none focus:border-[#159447]"
+                  autoFocus
+                />
+                {panError && (
+                  <p className="text-xs font-semibold text-red-600 mt-1.5 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    {panError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  disabled={savingPan}
+                  onClick={() => {
+                    setPanModalApp(null);
+                    setPanInput("");
+                    setPanError("");
+                  }}
+                  className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingPan}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#159447] hover:bg-[#127a3b] text-white text-xs font-bold disabled:opacity-60"
+                >
+                  {savingPan && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{savingPan ? "Saving..." : "Submit & Download"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

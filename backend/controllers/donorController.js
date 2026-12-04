@@ -35,6 +35,7 @@ function buildPdfPayloadFromCertificate(cert) {
   return {
     applicantName: cert.recipientName,
     donorName: cert.recipientName,
+    donorPan: cert.donorPan || "",
     acknowledgedAmount: cert.amount,
     amount: cert.amount,
     latestPaymentDate: cert.paymentDate,
@@ -348,13 +349,13 @@ export async function downloadDonorCertificate(req, res) {
 export async function getDonorProfile(req, res) {
   try {
     const [dbUser, latestDonation] = await Promise.all([
-      User.findById(req.user.id).select("name phone email address createdAt").lean(),
+      User.findById(req.user.id).select("name phone email address pan createdAt").lean(),
       Donation.findOne({
         ...buildDonorOwnershipQuery(req.user),
         ...SUCCESSFUL_DONATION_FILTER,
       })
         .sort({ verifiedAt: -1, createdAt: -1 })
-        .select("donorName donorEmail donorPhone permanentAddress")
+        .select("donorName donorEmail donorPhone permanentAddress donorPan")
         .lean(),
     ]);
 
@@ -370,6 +371,7 @@ export async function getDonorProfile(req, res) {
           phone: dbUser.phone || latestDonation?.donorPhone || "",
           email: dbUser.email || latestDonation?.donorEmail || "",
           address: dbUser.address || latestDonation?.permanentAddress || "",
+          pan: dbUser.pan || latestDonation?.donorPan || "",
           createdAt: dbUser.createdAt,
         },
       },

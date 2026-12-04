@@ -35,6 +35,17 @@ const __dirname = path.dirname(__filename);
 export const DONATION_MIN_AMOUNT = 10;
 export const DONATION_MAX_AMOUNT = 500000;
 export const RECOMMENDED_AMOUNTS = [10, 20, 50, 100, 150, 200];
+export const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+
+export function normalizePan(value) {
+  return typeof value === "string" ? value.trim().toUpperCase() : "";
+}
+
+export function maskPan(pan) {
+  const clean = normalizePan(pan);
+  if (!PAN_REGEX.test(clean)) return null;
+  return `${clean.slice(0, 2)}XXXXX${clean.slice(7)}`;
+}
 
 const PURPOSE_UPLOAD_DIR = path.join(__dirname, "../uploads/donations/purposes");
 if (!fs.existsSync(PURPOSE_UPLOAD_DIR)) {
@@ -281,6 +292,7 @@ export async function createDonationOrder(req, res) {
       donorName,
       donorEmail,
       donorPhone,
+      donorPan,
       permanentAddress,
       amount,
       policyAccepted,
@@ -333,6 +345,7 @@ export async function createDonationOrder(req, res) {
     const cleanName = typeof donorName === "string" ? donorName.trim().replace(/\s+/g, " ") : "";
     const cleanEmail = typeof donorEmail === "string" ? donorEmail.trim().toLowerCase() : "";
     const cleanPhone = typeof donorPhone === "string" ? donorPhone.trim().replace(/[\s-]/g, "") : "";
+    const cleanPan = normalizePan(donorPan);
     const cleanAddress = typeof permanentAddress === "string" ? permanentAddress.trim().replace(/\s+/g, " ") : "";
     const lang = preferredLanguage === "en" ? "en" : "hi";
 
@@ -365,6 +378,14 @@ export async function createDonationOrder(req, res) {
         success: false,
         error: "Validation failed",
         message: "Phone number must be a valid 10-digit mobile number",
+      });
+    }
+
+    if (!PAN_REGEX.test(cleanPan)) {
+      return res.status(400).json({
+        success: false,
+        error: "Validation failed",
+        message: "Please provide a valid 10-character PAN number (e.g. ABCDE1234F)",
       });
     }
 
@@ -456,6 +477,7 @@ export async function createDonationOrder(req, res) {
           (existing.donorUserId && donorUserId && existing.donorUserId.toString() === donorUserId.toString());
         if (ownerMatches && existing.donorEmail === cleanEmail && existing.donorPhone === cleanPhone) {
           existing.donorName = cleanName;
+          existing.donorPan = cleanPan;
           existing.permanentAddress = cleanAddress;
           existing.purposeId = purpose._id;
           existing.purposeSnapshot = purposeSnapshot;
@@ -488,6 +510,7 @@ export async function createDonationOrder(req, res) {
         donorName: cleanName,
         donorEmail: cleanEmail,
         donorPhone: cleanPhone,
+        donorPan: cleanPan,
         permanentAddress: cleanAddress,
         purposeId: purpose._id,
         purposeSnapshot,
@@ -502,6 +525,13 @@ export async function createDonationOrder(req, res) {
         isTestMode: isTestOrder,
         keyMode,
       });
+    }
+
+    if (donorUserId) {
+      await User.updateOne(
+        { _id: donorUserId, $or: [{ pan: { $exists: false } }, { pan: "" }, { pan: null }] },
+        { $set: { pan: cleanPan } }
+      ).catch(() => {});
     }
 
     const order = await razorpay.orders.create({
@@ -2693,17 +2723,18 @@ export async function getMyDonations(req, res) {
     const totalCount = await Donation.countDocuments(query);
     const totalPages = Math.max(1, Math.ceil(totalCount / limit));
 
-    const [donations, applicationPayments] = await Promise.all([
+    const [donations, applicationPayments, currentUser] = await Promise.all([
       Donation.find(query)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
       Application.find({ createdBy: req.user.id })
-        .select("applicationNumber candidateName amount paymentStatus paymentId orderId paymentMethod jobPostingId createdAt updatedAt")
+        .select("applicationNumber candidateName pan amount paymentStatus paymentId orderId paymentMethod jobPostingId createdAt updatedAt")
         .populate("jobPostingId", "postTitle post")
         .sort({ createdAt: -1 })
         .lean(),
+      User.findById(req.user.id).select("pan").lean(),
     ]);
 
     const donationIds = donations.map((d) => d._id);
@@ -2796,6 +2827,8 @@ export async function getMyDonations(req, res) {
 
     const formattedApplications = applicationPayments.map((app) => {
       const cert = certByApplicationId.get(app._id.toString()) || null;
+      const effectivePan = normalizePan(app.pan || currentUser?.pan || cert?.donorPan || "");
+      const hasPan = PAN_REGEX.test(effectivePan);
       const isPaidAndVerified =
         app.paymentStatus === "paid" &&
         Number(app.amount || 0) > 0 &&
@@ -2821,6 +2854,8 @@ export async function getMyDonations(req, res) {
         paymentDate: app.paymentStatus === "paid" ? app.updatedAt || app.createdAt : app.createdAt,
         createdAt: app.createdAt,
         isTestMode: isTestApp,
+        hasPan,
+        maskedPan: hasPan ? maskPan(effectivePan) : null,
         canDownloadCertificate: canDownload,
         certificateNumber: cert?.certificateNumber || null,
         verifyPath: cert?.certificateNumber
@@ -2856,6 +2891,7 @@ function buildPdfPayloadFromCertificate(cert) {
   return {
     applicantName: cert.recipientName,
     donorName: cert.recipientName,
+    donorPan: cert.donorPan || "",
     acknowledgedAmount: cert.amount,
     amount: cert.amount,
     latestPaymentDate: cert.paymentDate,
@@ -2902,7 +2938,7 @@ export async function downloadDonationCertificate(req, res) {
     }
 
     const pdfBuffer = await generateDonationCertificatePdf(
-      buildPdfPayloadFromCertificate(cert),
+      buildPdfPayloadFromCertificate(certWithPan),
       { isTestPreview: false }
     );
 
@@ -2935,7 +2971,10 @@ export async function downloadApplicationCertificate(req, res) {
       return res.status(404).json({ success: false, error: "Application not found" });
     }
 
-    const application = await Application.findOne({ _id: id, createdBy: req.user.id }).lean();
+    const [application, currentUser] = await Promise.all([
+      Application.findOne({ _id: id, createdBy: req.user.id }).lean(),
+      User.findById(req.user.id).select("pan").lean(),
+    ]);
     if (!application) {
       return res.status(404).json({ success: false, error: "Application not found" });
     }
@@ -2949,6 +2988,18 @@ export async function downloadApplicationCertificate(req, res) {
       });
     }
 
+    const effectivePan = normalizePan(application.pan || currentUser?.pan || cert.donorPan || "");
+    if (!PAN_REGEX.test(effectivePan)) {
+      return res.status(400).json({
+        success: false,
+        code: "PAN_REQUIRED",
+        error: "PAN_REQUIRED",
+        message: "Please enter your PAN number before downloading the certificate.",
+      });
+    }
+
+    const certWithPan = cert.donorPan ? cert : { ...cert, donorPan: effectivePan };
+
     if (cert.isTestMode && !isCertificateTestPreviewEnabled()) {
       return res.status(503).json({
         success: false,
@@ -2958,7 +3009,7 @@ export async function downloadApplicationCertificate(req, res) {
     }
 
     const pdfBuffer = await generateDonationCertificatePdf(
-      buildPdfPayloadFromCertificate(cert),
+      buildPdfPayloadFromCertificate(certWithPan),
       { isTestPreview: false }
     );
 
@@ -2975,6 +3026,67 @@ export async function downloadApplicationCertificate(req, res) {
     return res.status(500).json({
       success: false,
       error: "Failed to process certificate request",
+    });
+  }
+}
+
+/**
+ * POST /api/donations/my-applications/:id/pan
+ * Applicant-only endpoint to save validated PAN for their own paid application & certificate.
+ */
+export async function saveMyApplicationPan(req, res) {
+  try {
+    const { id } = req.params;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ success: false, error: "Application not found" });
+    }
+
+    const cleanPan = normalizePan(req.body?.pan);
+    if (!PAN_REGEX.test(cleanPan)) {
+      return res.status(400).json({
+        success: false,
+        error: "Validation failed",
+        message: "Please enter a valid 10-character PAN number (e.g. ABCDE1234F).",
+      });
+    }
+
+    const application = await Application.findOne({ _id: id, createdBy: req.user.id });
+    if (!application) {
+      return res.status(404).json({ success: false, error: "Application not found" });
+    }
+
+    if (application.paymentStatus !== "paid" || !(Number(application.amount) > 0)) {
+      return res.status(400).json({
+        success: false,
+        error: "Payment incomplete",
+        message: "PAN for certificate can only be saved for paid application payments.",
+      });
+    }
+
+    application.pan = cleanPan;
+    await application.save();
+
+    await Promise.all([
+      User.updateOne({ _id: req.user.id }, { $set: { pan: cleanPan } }),
+      DonationCertificate.updateOne(
+        { applicationId: application._id },
+        { $set: { donorPan: cleanPan } }
+      ),
+    ]);
+
+    return res.json({
+      success: true,
+      message: "PAN saved successfully.",
+      data: {
+        hasPan: true,
+        maskedPan: maskPan(cleanPan),
+      },
+    });
+  } catch (error) {
+    console.error("Save application PAN error:", error.message);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to save PAN",
     });
   }
 }
@@ -3034,7 +3146,7 @@ export async function downloadPublicGuestDonationCertificate(req, res) {
     }
 
     const pdfBuffer = await generateDonationCertificatePdf(
-      buildPdfPayloadFromCertificate(cert),
+      buildPdfPayloadFromCertificate(certWithPan),
       { isTestPreview: false }
     );
 
@@ -3095,7 +3207,7 @@ export async function downloadAdminIndividualCertificate(req, res) {
     }
 
     const pdfBuffer = await generateDonationCertificatePdf(
-      buildPdfPayloadFromCertificate(cert),
+      buildPdfPayloadFromCertificate(certWithPan),
       { isTestPreview: false }
     );
 

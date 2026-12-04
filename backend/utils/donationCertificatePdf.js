@@ -210,6 +210,7 @@ export function buildDonationCertificateHtml(certData, options = {}) {
   const certificateNo = String(
     certData?.certificateNumber || certData?.donationReference || "PREVIEW"
   ).trim();
+  const donorPan = String(certData?.donorPan || "").trim().toUpperCase();
 
   const verifyUrl =
     options.verifyUrl ||
@@ -491,7 +492,7 @@ export function buildDonationCertificateHtml(certData, options = {}) {
       border-bottom: 1px solid #eef3ea;
     }
     .info-table td {
-      padding: 4.5px 10px;
+      padding: 3.5px 10px;
       vertical-align: middle;
     }
     .info-table td.lbl {
@@ -654,6 +655,11 @@ export function buildDonationCertificateHtml(certData, options = {}) {
                 <td class="col">:</td>
                 <td class="val">${escapeHtml(certificateNo)}</td>
               </tr>
+              ${donorPan ? `<tr>
+                <td class="lbl">Donor PAN</td>
+                <td class="col">:</td>
+                <td class="val">${escapeHtml(donorPan)}</td>
+              </tr>` : ""}
             </table>
           </div>
 

@@ -73,6 +73,16 @@ const donationSchema = new mongoose.Schema(
       trim: true,
       match: [/^\d{10}$/, "Phone number must be exactly 10 digits"],
     },
+    donorPan: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: "",
+      validate: {
+        validator: (v) => !v || /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v),
+        message: "Invalid PAN format",
+      },
+    },
     permanentAddress: {
       type: String,
       required: [true, "Permanent address is required"],

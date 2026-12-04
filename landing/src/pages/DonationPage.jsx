@@ -61,6 +61,8 @@ const TRANSLATIONS = {
     emailPlaceholder: "example@email.com",
     phoneLabel: "दाता मोबाइल नंबर (Phone Number)",
     phonePlaceholder: "10 अंकों का मोबाइल नंबर",
+    panLabel: "दाता पैन नंबर (Donor PAN Number)",
+    panPlaceholder: "10-अक्षरों का पैन नंबर दर्ज करें (जैसे ABCDE1234F)",
     addressLabel: "दाता स्थायी पता (Permanent Address)",
     addressPlaceholder: "मकान नंबर, मोहल्ला/ग्राम, शहर, जिला, राज्य एवं पिनकोड",
     amountLabel: "दान राशि चुनें या दर्ज करें (Donation Amount)",
@@ -90,6 +92,7 @@ const TRANSLATIONS = {
       nameRequired: "कृपया अपना पूरा नाम दर्ज करें (कम से कम 2 अक्षर)।",
       emailInvalid: "कृपया मान्य ईमेल पता दर्ज करें।",
       phoneInvalid: "कृपया मान्य 10 अंकों का मोबाइल नंबर दर्ज करें।",
+      panInvalid: "कृपया मान्य 10-अक्षरों का पैन नंबर दर्ज करें (जैसे ABCDE1234F)।",
       addressRequired: "कृपया पूरा स्थायी पता दर्ज करें (कम से कम 5 अक्षर)।",
       amountInvalid: (min, max) => `कृपया ₹${min} से ₹${max.toLocaleString("en-IN")} के बीच पूर्णांक राशि चुनें या दर्ज करें।`,
       policyRequired: "भुगतान से पहले दान नीति की सहमति आवश्यक है।",
@@ -160,6 +163,8 @@ const TRANSLATIONS = {
     emailPlaceholder: "example@email.com",
     phoneLabel: "Donar Phone Number",
     phonePlaceholder: "10-digit mobile number",
+    panLabel: "Donor PAN Number",
+    panPlaceholder: "Enter your 10-character PAN number",
     addressLabel: "Doner Permanent Address",
     addressPlaceholder: "House No., Street/Village, City, District, State & PIN",
     amountLabel: "Donation Amount (INR)",
@@ -189,6 +194,7 @@ const TRANSLATIONS = {
       nameRequired: "Please enter your full name (minimum 2 characters).",
       emailInvalid: "Please enter a valid email address.",
       phoneInvalid: "Please enter a valid 10-digit mobile number.",
+      panInvalid: "Please enter a valid 10-character PAN number (e.g. ABCDE1234F).",
       addressRequired: "Please enter your complete permanent address (minimum 5 characters).",
       amountInvalid: (min, max) => `Please select or enter a whole-rupee amount between ₹${min} and ₹${max.toLocaleString("en-IN")}.`,
       policyRequired: "Please acknowledge the non-refundable donation policy before continuing.",
@@ -252,6 +258,7 @@ export default function DonationPage({
   const [donorName, setDonorName] = useState("");
   const [donorEmail, setDonorEmail] = useState("");
   const [donorPhone, setDonorPhone] = useState("");
+  const [donorPan, setDonorPan] = useState("");
   const [permanentAddress, setPermanentAddress] = useState("");
   const [selectedPresetAmount, setSelectedPresetAmount] = useState(null);
   const [customAmount, setCustomAmount] = useState("");
@@ -274,6 +281,9 @@ export default function DonationPage({
     }
     if (initialDonor.phone) {
       setDonorPhone((prev) => (prev ? prev : initialDonor.phone));
+    }
+    if (initialDonor.pan) {
+      setDonorPan((prev) => (prev ? prev : String(initialDonor.pan).toUpperCase()));
     }
     if (initialDonor.address) {
       setPermanentAddress((prev) => (prev ? prev : initialDonor.address));
@@ -376,12 +386,14 @@ export default function DonationPage({
     const cleanName = donorName.trim().replace(/\s+/g, " ");
     const cleanEmail = donorEmail.trim().toLowerCase();
     const cleanPhone = donorPhone.trim().replace(/[\s-]/g, "");
+    const cleanPan = donorPan.trim().toUpperCase();
     const cleanAddr = permanentAddress.trim().replace(/\s+/g, " ");
 
     if (!purposeId) errors.purposeId = t.errors.purposeRequired;
     if (cleanName.length < 2 || cleanName.length > 120) errors.donorName = t.errors.nameRequired;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) errors.donorEmail = t.errors.emailInvalid;
     if (!/^\d{10}$/.test(cleanPhone)) errors.donorPhone = t.errors.phoneInvalid;
+    if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(cleanPan)) errors.donorPan = t.errors.panInvalid;
     if (cleanAddr.length < 5 || cleanAddr.length > 500) errors.permanentAddress = t.errors.addressRequired;
 
     if (
@@ -407,6 +419,7 @@ export default function DonationPage({
     setDonorName(initialDonor?.name || "");
     setDonorEmail(initialDonor?.email || "");
     setDonorPhone(initialDonor?.phone || "");
+    setDonorPan(initialDonor?.pan ? String(initialDonor.pan).toUpperCase() : "");
     setPermanentAddress(initialDonor?.address || "");
     setSelectedPresetAmount(null);
     setCustomAmount("");
@@ -466,6 +479,7 @@ export default function DonationPage({
         donorName: donorName.trim().replace(/\s+/g, " "),
         donorEmail: donorEmail.trim().toLowerCase(),
         donorPhone: donorPhone.trim().replace(/[\s-]/g, ""),
+        donorPan: donorPan.trim().toUpperCase(),
         permanentAddress: permanentAddress.trim().replace(/\s+/g, " "),
         amount: activeAmount,
         policyAccepted: true,
@@ -1336,6 +1350,43 @@ export default function DonationPage({
                 {formErrors.donorPhone && (
                   <p style={{ color: "#DC2626", fontSize: 12.5, margin: "5px 0 0 0", fontWeight: 600 }}>
                     {formErrors.donorPhone}
+                  </p>
+                )}
+              </div>
+
+              {/* Field 4b: Donor PAN Number */}
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "#1E293B", marginBottom: 6 }}>
+                  {t.panLabel} <span style={{ color: "#DC2626" }}>*</span>
+                </label>
+                <div style={{ position: "relative" }}>
+                  <ShieldCheck size={16} color="#64748B" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
+                  <input
+                    type="text"
+                    maxLength={10}
+                    value={donorPan}
+                    onChange={(e) => {
+                      const clean = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+                      setDonorPan(clean);
+                      setFormErrors((prev) => ({ ...prev, donorPan: undefined }));
+                    }}
+                    placeholder={t.panPlaceholder}
+                    disabled={isSubmitting}
+                    style={{
+                      width: "100%",
+                      boxSizing: "border-box",
+                      padding: "10px 12px 10px 36px",
+                      borderRadius: 8,
+                      border: formErrors.donorPan ? "1.5px solid #DC2626" : "1.5px solid #CBD5E1",
+                      fontSize: 14.5,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.04em",
+                    }}
+                  />
+                </div>
+                {formErrors.donorPan && (
+                  <p style={{ color: "#DC2626", fontSize: 12.5, margin: "5px 0 0 0", fontWeight: 600 }}>
+                    {formErrors.donorPan}
                   </p>
                 )}
               </div>

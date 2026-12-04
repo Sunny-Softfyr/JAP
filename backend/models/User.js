@@ -113,6 +113,16 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    pan: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: "",
+      validate: {
+        validator: (v) => !v || /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v),
+        message: "Invalid PAN format",
+      },
+    },
     photo: {
       type: String,
       trim: true,

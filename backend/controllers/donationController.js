@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import mongoose from "mongoose";
 import DonationPurpose from "../models/DonationPurpose.js";
 import Donation from "../models/Donation.js";
+import SampleDonation from "../models/SampleDonation.js";
 import DonationPayment from "../models/DonationPayment.js";
 import DonationAuditLog from "../models/DonationAuditLog.js";
 import User from "../models/User.js";
@@ -170,22 +171,24 @@ export async function getPublicPurposes(req, res) {
 
 /**
  * GET /api/donations/recent
- * Public endpoint returning latest successful donations with privacy controls.
+ * Public endpoint returning latest successful donations with privacy controls,
+ * supplemented by a bounded rotating batch of clearly labeled sample display records.
  */
 export async function getRecentPublicDonations(req, res) {
   try {
+    const MAX_BATCH_SIZE = 15;
     const records = await Donation.find({
       paymentStatus: "paid",
       donationStatus: "completed",
     })
       .sort({ verifiedAt: -1, createdAt: -1 })
-      .limit(15)
+      .limit(MAX_BATCH_SIZE)
       .select(
         "donorName amount purposeSnapshot.title purposeSnapshot.titleHi showDonorNamePublic showAmountPublic isAnonymous verifiedAt updatedAt createdAt"
       )
       .lean();
 
-    const contributions = records.map((doc) => {
+    const realContributions = records.map((doc) => {
       const trimmedName = doc.donorName ? String(doc.donorName).trim() : "";
       const isAnonymous =
         doc.isAnonymous === true ||
@@ -205,13 +208,56 @@ export async function getRecentPublicDonations(req, res) {
         purposeTitle: doc.purposeSnapshot?.title || "",
         purposeTitleHi: doc.purposeSnapshot?.titleHi || "",
         donatedAt: doc.verifiedAt || doc.updatedAt || doc.createdAt,
+        isSample: false,
       };
     });
+
+    let sampleContributions = [];
+    const sampleNeeded = MAX_BATCH_SIZE - realContributions.length;
+
+    if (sampleNeeded > 0) {
+      const totalSamples = await SampleDonation.countDocuments({ isActive: true });
+      if (totalSamples > 0) {
+        const batchSize = Math.min(sampleNeeded, totalSamples);
+        const rotationStep = Math.floor(Date.now() / 30000);
+        const skip = (rotationStep * batchSize) % totalSamples;
+
+        let sampleDocs = await SampleDonation.find({ isActive: true })
+          .sort({ sampleIndex: 1 })
+          .skip(skip)
+          .limit(batchSize)
+          .select("donorName amount purposeTitle purposeTitleHi isAnonymous isSample")
+          .lean();
+
+        if (sampleDocs.length < batchSize) {
+          const remaining = batchSize - sampleDocs.length;
+          const wrapDocs = await SampleDonation.find({ isActive: true })
+            .sort({ sampleIndex: 1 })
+            .limit(remaining)
+            .select("donorName amount purposeTitle purposeTitleHi isAnonymous isSample")
+            .lean();
+          sampleDocs = [...sampleDocs, ...wrapDocs];
+        }
+
+        sampleContributions = sampleDocs.map((doc) => ({
+          id: `sample_${doc._id}`,
+          donorName: doc.donorName,
+          isAnonymous: Boolean(doc.isAnonymous),
+          amount: doc.amount,
+          purposeTitle: doc.purposeTitle || "",
+          purposeTitleHi: doc.purposeTitleHi || "",
+          donatedAt: null,
+          isSample: true,
+          sampleLabel: "Sample",
+          sampleLabelHi: "उदाहरण",
+        }));
+      }
+    }
 
     return res.json({
       success: true,
       data: {
-        contributions,
+        contributions: [...realContributions, ...sampleContributions],
       },
     });
   } catch (error) {

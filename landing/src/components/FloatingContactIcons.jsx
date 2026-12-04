@@ -135,6 +135,11 @@ export default function FloatingContactIcons({
             height: 22px;
           }
         }
+        @media (max-width: 599.98px) {
+          .jap-floating-stack {
+            bottom: calc(var(--donation-bar-h, 40px) + 12px + env(safe-area-inset-bottom, 0px));
+          }
+        }
       `}</style>
       <div ref={wrapRef} className="jap-floating-stack">
         <a

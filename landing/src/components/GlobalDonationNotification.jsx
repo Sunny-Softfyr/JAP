@@ -1,13 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { HeartHandshake, X } from "lucide-react";
+import { HeartHandshake } from "lucide-react";
 import { donationsAPI } from "../utils/api";
 import { getSampleRelativeTime } from "../utils/sampleRelativeTime";
 
-const INITIAL_DELAY_MS = 3000;   // 3s after website loads
-const VISIBLE_DURATION_MS = 3000; // 3s visible
-const EXIT_ANIMATION_MS = 450;    // smooth upward fade-out
-const BETWEEN_DELAY_MS = 5000;    // 5s wait before next notification
+const ROTATION_INTERVAL_MS = 3000;
+const SLIDE_DURATION_MS = 350;
 const REFRESH_INTERVAL_MS = 30000;
 
 const HIDDEN_PATHS = new Set(["/login", "/topbar-notifications", "/mail"]);
@@ -47,124 +45,128 @@ export default function GlobalDonationNotification() {
   const isHi = langParam !== "en";
   const isHiddenRoute = HIDDEN_PATHS.has(location.pathname);
 
-  const [activeItem, setActiveItem] = useState(null);
-  const [phase, setPhase] = useState("idle"); // 'idle' | 'entering' | 'visible' | 'exiting'
+  const [donations, setDonations] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [prevIndex, setPrevIndex] = useState(null);
+  const [transitionTick, setTransitionTick] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const donationsRef = useRef([]);
   const currentIndexRef = useRef(0);
-  const cycleStartedRef = useRef(false);
+  const donationsLenRef = useRef(0);
+  const rotationTimerRef = useRef(null);
+  const slideClearTimerRef = useRef(null);
+  const nextTickAtRef = useRef(0);
   const isMountedRef = useRef(true);
   const isHiddenRouteRef = useRef(isHiddenRoute);
-  const activeItemRef = useRef(null);
-  const phaseRef = useRef("idle");
-  const timersRef = useRef({
-    next: null,
-    enter: null,
-    stay: null,
-    exit: null,
-  });
 
   useEffect(() => {
     isHiddenRouteRef.current = isHiddenRoute;
   }, [isHiddenRoute]);
 
   useEffect(() => {
-    activeItemRef.current = activeItem;
-  }, [activeItem]);
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
 
   useEffect(() => {
-    phaseRef.current = phase;
-  }, [phase]);
+    donationsLenRef.current = donations.length;
+  }, [donations.length]);
 
-  const clearSequenceTimers = useCallback(() => {
-    Object.keys(timersRef.current).forEach((k) => {
-      if (timersRef.current[k] !== null) {
-        window.clearTimeout(timersRef.current[k]);
-        timersRef.current[k] = null;
-      }
-    });
+  const clearRotationTimers = useCallback(() => {
+    if (rotationTimerRef.current !== null) {
+      window.clearTimeout(rotationTimerRef.current);
+      rotationTimerRef.current = null;
+    }
+    if (slideClearTimerRef.current !== null) {
+      window.clearTimeout(slideClearTimerRef.current);
+      slideClearTimerRef.current = null;
+    }
   }, []);
 
-  const scheduleNextCycle = useCallback((delayMs) => {
-    if (!isMountedRef.current) return;
-    if (timersRef.current.next !== null) {
-      window.clearTimeout(timersRef.current.next);
-      timersRef.current.next = null;
+  const scheduleNextTick = useCallback(() => {
+    if (rotationTimerRef.current !== null) {
+      window.clearTimeout(rotationTimerRef.current);
+      rotationTimerRef.current = null;
     }
 
-    timersRef.current.next = window.setTimeout(() => {
-      timersRef.current.next = null;
-      if (!isMountedRef.current) return;
+    if (
+      !isMountedRef.current ||
+      isHiddenRouteRef.current ||
+      donationsLenRef.current <= 1 ||
+      document.visibilityState === "hidden"
+    ) {
+      return;
+    }
 
-      const list = donationsRef.current;
-      if (!list || list.length === 0) {
-        cycleStartedRef.current = false;
+    const now = performance.now();
+    if (!nextTickAtRef.current || nextTickAtRef.current < now - ROTATION_INTERVAL_MS) {
+      nextTickAtRef.current = now + ROTATION_INTERVAL_MS;
+    }
+
+    const delay = Math.max(0, nextTickAtRef.current - now);
+    rotationTimerRef.current = window.setTimeout(() => {
+      rotationTimerRef.current = null;
+      if (
+        !isMountedRef.current ||
+        isHiddenRouteRef.current ||
+        donationsLenRef.current <= 1 ||
+        document.visibilityState === "hidden"
+      ) {
         return;
       }
 
-      // If currently on a hidden route or an item is still active, retry after BETWEEN_DELAY_MS
-      if (isHiddenRouteRef.current || activeItemRef.current || phaseRef.current !== "idle") {
-        scheduleNextCycle(BETWEEN_DELAY_MS);
-        return;
-      }
-
-      const idx = currentIndexRef.current % list.length;
-      const chosen = list[idx];
-      currentIndexRef.current = (idx + 1) % list.length;
+      const len = donationsLenRef.current;
+      const oldIdx = currentIndexRef.current % len;
+      const nextIdx = (oldIdx + 1) % len;
 
       setNowMs(Date.now());
-      setActiveItem(chosen);
-      setPhase("entering");
+      setPrevIndex(oldIdx);
+      setCurrentIndex(nextIdx);
+      setTransitionTick((t) => t + 1);
 
-      // Trigger smooth upward enter transition on next frame
-      timersRef.current.enter = window.setTimeout(() => {
-        timersRef.current.enter = null;
-        if (!isMountedRef.current) return;
-        setPhase("visible");
-      }, 30);
+      if (slideClearTimerRef.current !== null) {
+        window.clearTimeout(slideClearTimerRef.current);
+      }
+      slideClearTimerRef.current = window.setTimeout(() => {
+        slideClearTimerRef.current = null;
+        if (isMountedRef.current) {
+          setPrevIndex(null);
+        }
+      }, SLIDE_DURATION_MS);
 
-      // Keep visible for 5s, then fade out upward
-      timersRef.current.stay = window.setTimeout(() => {
-        timersRef.current.stay = null;
-        if (!isMountedRef.current) return;
-        setPhase("exiting");
-
-        timersRef.current.exit = window.setTimeout(() => {
-          timersRef.current.exit = null;
-          if (!isMountedRef.current) return;
-          setActiveItem(null);
-          setPhase("idle");
-          scheduleNextCycle(BETWEEN_DELAY_MS);
-        }, EXIT_ANIMATION_MS);
-      }, VISIBLE_DURATION_MS);
-    }, delayMs);
+      nextTickAtRef.current += ROTATION_INTERVAL_MS;
+      scheduleNextTick();
+    }, delay);
   }, []);
 
-  const handleDismiss = useCallback(() => {
-    if (phaseRef.current === "exiting" || !activeItemRef.current) return;
-    if (timersRef.current.enter !== null) {
-      window.clearTimeout(timersRef.current.enter);
-      timersRef.current.enter = null;
-    }
-    if (timersRef.current.stay !== null) {
-      window.clearTimeout(timersRef.current.stay);
-      timersRef.current.stay = null;
-    }
-    if (timersRef.current.exit !== null) {
-      window.clearTimeout(timersRef.current.exit);
-      timersRef.current.exit = null;
+  // Single rotation lifecycle: start/pause cleanly on count, route, or tab visibility
+  useEffect(() => {
+    if (isHiddenRoute || donations.length <= 1) {
+      clearRotationTimers();
+      setPrevIndex(null);
+      return undefined;
     }
 
-    setPhase("exiting");
-    timersRef.current.exit = window.setTimeout(() => {
-      timersRef.current.exit = null;
-      if (!isMountedRef.current) return;
-      setActiveItem(null);
-      setPhase("idle");
-      scheduleNextCycle(BETWEEN_DELAY_MS);
-    }, EXIT_ANIMATION_MS);
-  }, [scheduleNextCycle]);
+    if (document.visibilityState === "visible") {
+      nextTickAtRef.current = performance.now() + ROTATION_INTERVAL_MS;
+      scheduleNextTick();
+    }
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        clearRotationTimers();
+        setPrevIndex(null);
+      } else if (document.visibilityState === "visible") {
+        nextTickAtRef.current = performance.now() + ROTATION_INTERVAL_MS;
+        scheduleNextTick();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      clearRotationTimers();
+    };
+  }, [donations.length, isHiddenRoute, clearRotationTimers, scheduleNextTick]);
 
   // Fetch recent completed donations once at root and refresh periodically without resetting cycle
   useEffect(() => {
@@ -181,12 +183,8 @@ export default function GlobalDonationNotification() {
 
         if (res?.success && Array.isArray(res.data?.contributions)) {
           const eligible = res.data.contributions.filter(Boolean);
-          donationsRef.current = eligible;
-
-          if (eligible.length > 0 && !cycleStartedRef.current) {
-            cycleStartedRef.current = true;
-            scheduleNextCycle(INITIAL_DELAY_MS);
-          }
+          setDonations(eligible);
+          setCurrentIndex((prev) => (eligible.length > 0 ? prev % eligible.length : 0));
         } else if (res?.error === "Route not found" || /not found/i.test(res?.error || "")) {
           routeMissing = true;
           if (intervalId !== null) {
@@ -195,7 +193,7 @@ export default function GlobalDonationNotification() {
           }
         }
       } catch {
-        // Ignore transient network errors; keep existing donationsRef intact
+        // Ignore transient network errors; keep existing donations intact
       }
     };
 
@@ -210,267 +208,465 @@ export default function GlobalDonationNotification() {
       }
     }, REFRESH_INTERVAL_MS);
 
-    const handleVisibilityOrFocus = () => {
+    const handleFocusRefresh = () => {
       if (!routeMissing && document.visibilityState === "visible") {
         fetchRecent();
       }
     };
 
-    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
-    window.addEventListener("focus", handleVisibilityOrFocus);
+    window.addEventListener("focus", handleFocusRefresh);
 
     return () => {
       isMountedRef.current = false;
-      cycleStartedRef.current = false;
       if (intervalId !== null) window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
-      window.removeEventListener("focus", handleVisibilityOrFocus);
-      clearSequenceTimers();
+      window.removeEventListener("focus", handleFocusRefresh);
+      clearRotationTimers();
     };
-  }, [clearSequenceTimers, scheduleNextCycle]);
+  }, [clearRotationTimers]);
 
-  if (isHiddenRoute || !activeItem) {
+  if (isHiddenRoute || donations.length === 0) {
     return null;
   }
 
-  const displayName =
-    !activeItem.isAnonymous && activeItem.donorName
-      ? activeItem.donorName
-      : isHi
-        ? "अज्ञात दानदाता"
-        : "Anonymous Donor";
+  const activeItem = donations[currentIndex % donations.length];
+  const outgoingItem =
+    prevIndex !== null && donations[prevIndex % donations.length]
+      ? donations[prevIndex % donations.length]
+      : null;
 
-  const purposeText = isHi
-    ? activeItem.purposeTitleHi || activeItem.purposeTitle
-    : activeItem.purposeTitle || activeItem.purposeTitleHi;
+  const renderContentLines = (item, isOutgoing) => {
+    const displayName =
+      !item.isAnonymous && item.donorName
+        ? item.donorName
+        : isHi
+          ? "अज्ञात दानदाता"
+          : "Anonymous Donor";
 
-  const isSample = activeItem.isSample === true;
-  const hasAmount = typeof activeItem.amount === "number" && activeItem.amount > 0;
-  const relTime = isSample
-    ? getSampleRelativeTime(activeItem.id, isHi)
-    : formatRelativeTime(activeItem.donatedAt, isHi, nowMs);
-  const metaTimeLabel = relTime;
+    const purposeText = isHi
+      ? item.purposeTitleHi || item.purposeTitle
+      : item.purposeTitle || item.purposeTitleHi;
+
+    const isSample = item.isSample === true;
+    const hasAmount = typeof item.amount === "number" && item.amount > 0;
+    const metaTimeLabel = isSample
+      ? getSampleRelativeTime(item.id, isHi)
+      : formatRelativeTime(item.donatedAt, isHi, nowMs);
+
+    return (
+      <div
+        className={`gdn-content-lines ${
+          isOutgoing
+            ? "gdn-ticker-layer gdn-ticker-layer--outgoing"
+            : transitionTick > 0
+              ? "gdn-ticker-layer gdn-ticker-layer--incoming"
+              : "gdn-ticker-layer"
+        }`}
+        aria-hidden={isOutgoing ? "true" : undefined}
+        aria-live={isOutgoing ? undefined : "polite"}
+        aria-atomic={isOutgoing ? undefined : "true"}
+      >
+        <div className="gdn-line-1">
+          <span className="gdn-icon-inline" aria-hidden="true">
+            <HeartHandshake size={16} strokeWidth={2.2} />
+          </span>
+
+          <span className="gdn-donor-name" title={displayName}>
+            {displayName}
+          </span>{" "}
+          <span className="gdn-action-text">
+            {hasAmount ? (
+              <>
+                <span className="gdn-amount">₹{item.amount.toLocaleString("en-IN")}</span>
+                <span className="gdn-action-suffix">
+                  {" "}
+                  {isHi ? "का सहयोग किया" : "donated"}
+                </span>
+              </>
+            ) : (
+              <span>
+                {isHi ? "जन आरोग्य अभियान में सहयोग किया" : "supported Jan Arogya Campaign"}
+              </span>
+            )}
+          </span>
+        </div>
+
+        {(purposeText || metaTimeLabel) && (
+          <div className="gdn-line-2">
+            {purposeText && (
+              <>
+                <span className="gdn-sep gdn-sep-purpose" aria-hidden="true">•</span>
+                <span className="gdn-purpose" title={purposeText}>
+                  {purposeText}
+                </span>
+              </>
+            )}
+
+            {metaTimeLabel && (
+              <span className="gdn-time-wrap">
+                {purposeText && (
+                  <span className="gdn-sep gdn-sep-time" aria-hidden="true">•</span>
+                )}
+                <span className="gdn-time">{metaTimeLabel}</span>
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
       <style>{`
         .gdn-toast-wrap {
           position: fixed;
-          right: 20px;
-          bottom: 148px;
-          z-index: 985;
-          width: min(340px, calc(100vw - 40px));
+          left: 50%;
+          bottom: 0;
+          transform: translateX(-50%);
+          z-index: 1050;
+          width: fit-content;
+          max-width: min(720px, calc(100vw - 160px));
           pointer-events: auto;
-          transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
-          will-change: transform, opacity;
-        }
-        .gdn-toast-wrap--entering {
-          opacity: 0;
-          transform: translateY(18px) scale(0.98);
-        }
-        .gdn-toast-wrap--visible {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-        .gdn-toast-wrap--exiting {
-          opacity: 0;
-          transform: translateY(-16px) scale(0.98);
-          pointer-events: none;
         }
         .gdn-toast-card {
+          position: relative;
           display: flex;
-          align-items: flex-start;
-          gap: 11px;
-          padding: 12px 13px;
-          border-radius: 16px;
-          background: rgba(255, 255, 255, 0.96);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          border: 1px solid #bbf7d0;
-          box-shadow: 0 12px 30px rgba(21, 128, 61, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          min-height: 42px;
+          padding: 7px 20px calc(7px + env(safe-area-inset-bottom, 0px)) 20px;
+          border-radius: 22px 22px 0 0;
+          border: 3px solid #0a6b12;
+          border-bottom: none;
+          background: #0aca00;
+          color: #000000;
+          font-family: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          line-height: 1.25;
+          box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12);
           box-sizing: border-box;
+          white-space: nowrap;
         }
-        .gdn-icon-circle {
-          width: 38px;
-          height: 38px;
-          border-radius: 9999px;
-          background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
-          border: 1px solid #86efac;
-          color: #15803d;
+        .gdn-ticker-viewport {
+          position: relative;
+          overflow: hidden;
+          height: 22px;
+          min-width: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        @keyframes gdnSlideInUp {
+          from {
+            opacity: 0;
+            transform: translateY(100%);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes gdnSlideOutUp {
+          from {
+            opacity: 1;
+            transform: translateY(0);
+          }
+          to {
+            opacity: 0;
+            transform: translateY(-100%);
+          }
+        }
+        .gdn-ticker-layer {
+          will-change: transform, opacity;
+        }
+        .gdn-ticker-layer--incoming {
+          animation: gdnSlideInUp 350ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .gdn-ticker-layer--outgoing {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          animation: gdnSlideOutUp 350ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .gdn-content-lines {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          min-width: 0;
+          white-space: nowrap;
+        }
+        .gdn-line-1,
+        .gdn-line-2,
+        .gdn-time-wrap {
+          display: contents;
+        }
+        @keyframes gdnBorderStreakDesktop {
+          0% {
+            background-position: -190% 0, 0 0;
+          }
+          100% {
+            background-position: 290% 0, 0 0;
+          }
+        }
+        @keyframes gdnBorderStreakMobile {
+          0% {
+            background-position: -100% 0, 0 0;
+          }
+          100% {
+            background-position: 200% 0, 0 0;
+          }
+        }
+        @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+          .gdn-toast-card {
+            border: none;
+          }
+          .gdn-toast-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 3px 3px 0 3px;
+            pointer-events: none;
+            z-index: 2;
+            background-image:
+              linear-gradient(
+                90deg,
+                transparent 0%,
+                #c0c4c8 30%,
+                #f4f6f8 50%,
+                #c0c4c8 70%,
+                transparent 100%
+              ),
+              linear-gradient(#0a6b12, #0a6b12);
+            background-repeat: no-repeat, no-repeat;
+            background-size: 65% 100%, 100% 100%;
+            background-position: -190% 0, 0 0;
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 4px rgba(210, 216, 222, 0.85));
+            will-change: background-position;
+            animation: gdnBorderStreakDesktop 4.2s linear infinite;
+          }
+        }
+        .gdn-icon-inline {
           display: inline-flex;
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
-          margin-top: 1px;
+          color: #000000;
         }
-        .gdn-content {
-          flex: 1;
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-        }
-        .gdn-top-row {
+        .gdn-line {
           display: flex;
           align-items: center;
-          justify-content: space-between;
           gap: 6px;
+          min-width: 0;
+          overflow: hidden;
+          white-space: nowrap;
         }
         .gdn-donor-name {
-          font-size: 13.5px;
           font-weight: 700;
-          color: #0f172a;
-          line-height: 1.3;
-          white-space: nowrap;
+          color: #000000;
+          min-width: 0;
           overflow: hidden;
           text-overflow: ellipsis;
+          white-space: nowrap;
         }
-        .gdn-amount-row {
-          font-size: 12.5px;
-          color: #334155;
-          line-height: 1.35;
+        .gdn-action-text {
+          flex-shrink: 0;
+          font-weight: 600;
+          color: #000000;
         }
         .gdn-amount {
           font-weight: 800;
-          color: #15803d;
+          color: #000000;
         }
-        .gdn-meta-row {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 5px;
-          font-size: 11.5px;
-          color: #64748b;
-          line-height: 1.3;
-          margin-top: 1px;
+        .gdn-sep {
+          flex-shrink: 0;
+          font-size: 11px;
+          color: rgba(0, 0, 0, 0.65);
         }
         .gdn-purpose {
-          color: #166534;
+          flex-shrink: 0;
+          font-size: 12px;
           font-weight: 600;
+          color: rgba(0, 0, 0, 0.78);
+          max-width: 190px;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          max-width: 170px;
         }
         .gdn-time {
-          color: #64748b;
-          font-weight: 500;
+          flex-shrink: 0;
+          font-size: 11.5px;
+          font-weight: 600;
+          color: rgba(0, 0, 0, 0.7);
           white-space: nowrap;
         }
-        .gdn-dismiss-btn {
-          width: 22px;
-          height: 22px;
-          border-radius: 9999px;
-          border: none;
-          background: transparent;
-          color: #94a3b8;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          flex-shrink: 0;
-          padding: 0;
-          transition: background-color 0.18s ease, color 0.18s ease;
+        @media (max-width: 767px) and (min-width: 600px) {
+          .gdn-purpose,
+          .gdn-sep-purpose {
+            display: none;
+          }
         }
-        .gdn-dismiss-btn:hover {
-          background: #f0fdf4;
-          color: #15803d;
-        }
-        .gdn-dismiss-btn:focus-visible {
-          outline: 2px solid #16a34a;
-          outline-offset: 1px;
-        }
-        @media (max-width: 767px) {
+        @media (max-width: 599.98px) {
           .gdn-toast-wrap {
-            right: 12px;
-            bottom: calc(118px + env(safe-area-inset-bottom, 0px));
-            width: min(300px, calc(100vw - 24px));
+            --bar-side: clamp(30px, 11vw, 48px);
+            left: var(--bar-side);
+            right: var(--bar-side);
+            transform: none;
+            margin: 0;
+            width: auto;
+            max-width: none;
           }
           .gdn-toast-card {
-            padding: 10px 11px;
-            gap: 9px;
-            border-radius: 15px;
+            width: 100%;
+            height: calc(var(--donation-bar-h, 40px) + env(safe-area-inset-bottom, 0px));
+            min-height: 0;
+            padding: 3px 10px calc(4px + env(safe-area-inset-bottom, 0px)) 10px;
+            gap: 0;
+            white-space: nowrap;
           }
-          .gdn-icon-circle {
-            width: 34px;
-            height: 34px;
+          .gdn-ticker-viewport {
+            width: 100%;
+            height: 33px;
+          }
+          .gdn-content-lines {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1px;
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            text-align: center;
+            white-space: nowrap;
+          }
+          .gdn-line-1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            font-size: clamp(10.5px, 2.95vw, 12px);
+            line-height: 1.3;
+            white-space: nowrap;
+          }
+          .gdn-icon-inline {
+            display: inline-flex;
+            flex: 0 0 auto;
+            margin-right: 0;
+          }
+          .gdn-icon-inline svg {
+            width: 14px;
+            height: 14px;
           }
           .gdn-donor-name {
-            font-size: 12.5px;
+            flex: 0 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 1px 0;
           }
-          .gdn-amount-row {
-            font-size: 12px;
+          .gdn-action-text {
+            flex: 0 0 auto;
+            white-space: nowrap;
           }
-          .gdn-meta-row {
+          .gdn-line-2 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
             font-size: 11px;
+            line-height: 1.3;
+            white-space: nowrap;
+          }
+          .gdn-sep-purpose {
+            display: none;
           }
           .gdn-purpose {
-            max-width: 135px;
+            display: block;
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: none;
+            font-size: inherit;
+            line-height: 1.3;
+            padding: 1px 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+          .gdn-time-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex: 0 0 auto;
+            white-space: nowrap;
+          }
+          .gdn-sep-time {
+            display: inline;
+          }
+          .gdn-time {
+            display: inline;
+            font-size: inherit;
+            white-space: nowrap;
+          }
+          @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+            .gdn-toast-card::before {
+              padding: 2px 2px 0 2px;
+              background-size: 50% 100%, 100% 100%;
+              background-position: -100% 0, 0 0;
+              animation: gdnBorderStreakMobile 3.6s linear infinite;
+            }
+          }
+        }
+        @media (max-width: 339.98px) {
+          .gdn-line-1 {
+            font-size: 11.5px;
+          }
+          .gdn-line-2 {
+            font-size: 10.5px;
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          .gdn-toast-wrap {
-            transition: opacity 0.18s ease;
+          .gdn-ticker-layer--incoming,
+          .gdn-ticker-layer--outgoing {
+            animation: none !important;
             transform: none !important;
           }
-          .gdn-toast-wrap--entering,
-          .gdn-toast-wrap--visible,
-          .gdn-toast-wrap--exiting {
-            transform: none !important;
+          .gdn-toast-card::before {
+            animation: none !important;
+            background-image: linear-gradient(#0a6b12, #0a6b12);
+            filter: none;
           }
         }
       `}</style>
       <aside
         role="status"
-        aria-live="polite"
         aria-label={isHi ? "हालिया सहयोग सूचना" : "Recent donation notification"}
-        className={`gdn-toast-wrap gdn-toast-wrap--${phase}`}
+        className="gdn-toast-wrap"
       >
         <div className="gdn-toast-card">
-          <div className="gdn-icon-circle" aria-hidden="true">
-            <HeartHandshake size={18} strokeWidth={2.2} />
-          </div>
-
-          <div className="gdn-content">
-            <div className="gdn-top-row">
-              <span className="gdn-donor-name" title={displayName}>
-                {displayName}
-              </span>
-              <button
-                type="button"
-                className="gdn-dismiss-btn"
-                onClick={handleDismiss}
-                aria-label={isHi ? "सूचना बंद करें" : "Dismiss notification"}
-                title={isHi ? "बंद करें" : "Dismiss"}
-              >
-                <X size={14} strokeWidth={2.3} />
-              </button>
-            </div>
-
-            <div className="gdn-amount-row">
-              {hasAmount ? (
-                <>
-                  <span className="gdn-amount">₹{activeItem.amount.toLocaleString("en-IN")}</span>{" "}
-                  <span>{isHi ? "का सहयोग किया" : "donated"}</span>
-                </>
-              ) : (
-                <span>
-                  {isHi ? "जन आरोग्य अभियान में सहयोग किया" : "supported Jan Arogya Campaign"}
-                </span>
-              )}
-            </div>
-
-            {(purposeText || metaTimeLabel) && (
-              <div className="gdn-meta-row">
-                {purposeText && (
-                  <span className="gdn-purpose" title={purposeText}>
-                    {purposeText}
-                  </span>
-                )}
-                {purposeText && metaTimeLabel && <span aria-hidden="true">•</span>}
-                {metaTimeLabel && <span className="gdn-time">{metaTimeLabel}</span>}
+          <div className="gdn-ticker-viewport">
+            {outgoingItem && (
+              <div key={`out-${transitionTick}-${outgoingItem.id}`} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                {renderContentLines(outgoingItem, true)}
               </div>
             )}
+            <div key={`in-${transitionTick}-${activeItem.id}`} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {renderContentLines(activeItem, false)}
+            </div>
           </div>
         </div>
       </aside>

@@ -5,3 +5,12 @@
 body {
   @apply bg-gray-50;
 }
+
+@media (max-width: 599.98px) {
+  :root {
+    --donation-bar-h: 40px;
+  }
+  body {
+    padding-bottom: calc(var(--donation-bar-h) + 8px + env(safe-area-inset-bottom, 0px));
+  }
+}

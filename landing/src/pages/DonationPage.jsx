@@ -733,6 +733,119 @@ export default function DonationPage({
           display: grid;
           grid-template-columns: repeat(3, 1fr);
           gap: 20px;
+          align-items: stretch;
+        }
+        .don-purpose-card {
+          position: relative;
+          border-radius: 18px;
+          overflow: hidden;
+          cursor: pointer;
+          background: #0D2D18;
+          border: 1.5px solid #BBF7D0;
+          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 260px;
+          transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+        .don-purpose-card.is-selected {
+          border: 2.5px solid #22C55E;
+          box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24), 0 12px 26px rgba(20, 83, 45, 0.2);
+        }
+        @media (hover: hover) {
+          .don-purpose-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(20, 83, 45, 0.18);
+          }
+          .don-purpose-card.is-selected:hover {
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28), 0 14px 30px rgba(20, 83, 45, 0.24);
+          }
+        }
+        .don-purpose-img {
+          width: 100%;
+          height: auto;
+          max-height: 100%;
+          object-fit: contain;
+          display: block;
+        }
+        .don-purpose-overlay {
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          background: linear-gradient(
+            180deg,
+            rgba(10, 46, 22, 0) 0%,
+            rgba(10, 46, 22, 0.08) 38%,
+            rgba(12, 58, 28, 0.84) 70%,
+            rgba(10, 46, 22, 0.96) 100%
+          );
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          padding: 18px;
+          box-sizing: border-box;
+        }
+        .don-purpose-title {
+          margin: 0 0 6px 0;
+          font-size: 17.5px;
+          font-weight: 800;
+          color: #FFFFFF;
+          line-height: 1.3;
+          text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+          word-break: break-word;
+        }
+        .don-purpose-desc {
+          margin: 0;
+          font-size: 13px;
+          line-height: 1.5;
+          color: rgba(255, 255, 255, 0.92);
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          word-break: break-word;
+        }
+        .don-purpose-bottom {
+          margin-top: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .don-purpose-deadline {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 12px;
+          font-weight: 600;
+          color: rgba(255, 255, 255, 0.92);
+          white-space: nowrap;
+        }
+        .don-purpose-cta {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 7px 14px;
+          border-radius: 10px;
+          background: #FACC15;
+          color: #14532D;
+          font-size: 12.5px;
+          font-weight: 800;
+          line-height: 1.25;
+          white-space: nowrap;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+          transition: background 0.18s ease;
+        }
+        .don-purpose-card:hover .don-purpose-cta {
+          background: #FDE047;
+        }
+        .don-purpose-cta.is-selected {
+          background: #FEF08A;
+          color: #14532D;
         }
         .don-amount-grid {
           display: grid;
@@ -965,70 +1078,59 @@ export default function DonationPage({
                 return (
                   <div
                     key={p._id}
+                    className={`don-purpose-card ${isSelected ? "is-selected" : ""}`}
                     onClick={() => {
                       setPurposeId(p._id);
                       setFormErrors((prev) => ({ ...prev, purposeId: undefined }));
                       const el = document.getElementById("donation-checkout-form");
                       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    style={{
-                      background: "#FFFFFF",
-                      borderRadius: 14,
-                      border: isSelected ? "2px solid #15803D" : "1px solid #DCFCE7",
-                      boxShadow: isSelected
-                        ? "0 10px 24px rgba(21, 128, 61, 0.16)"
-                        : "0 4px 14px rgba(15, 23, 42, 0.05)",
-                      overflow: "hidden",
-                      cursor: "pointer",
-                      display: "flex",
-                      flexDirection: "column",
-                      transition: "all 0.2s ease",
-                    }}
                   >
-                    <div style={{ height: 160, background: "#F0FDF4", overflow: "hidden", position: "relative" }}>
-                      <img
-                        src={p.image || healthcareImg}
-                        alt={getPurposeTitle(p)}
-                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                        onError={(e) => {
-                          e.currentTarget.src = healthcareImg;
+                    <img
+                      src={p.image || healthcareImg}
+                      alt={getPurposeTitle(p)}
+                      className="don-purpose-img"
+                      onError={(e) => {
+                        e.currentTarget.src = healthcareImg;
+                      }}
+                    />
+
+                    {isSelected && (
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 12,
+                          right: 12,
+                          zIndex: 3,
+                          background: "#15803D",
+                          color: "#FFFFFF",
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          padding: "4px 10px",
+                          borderRadius: 999,
+                          border: "1px solid rgba(255, 255, 255, 0.3)",
+                          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
                         }}
-                      />
-                      {isSelected && (
-                        <span
-                          style={{
-                            position: "absolute",
-                            top: 10,
-                            right: 10,
-                            background: "#15803D",
-                            color: "#FFFFFF",
-                            fontSize: 11.5,
-                            fontWeight: 800,
-                            padding: "4px 10px",
-                            borderRadius: 999,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 4,
-                          }}
-                        >
-                          <CheckCircle2 size={13} />
-                          {t.selectedLabel}
+                      >
+                        <CheckCircle2 size={13} />
+                        {t.selectedLabel}
+                      </span>
+                    )}
+
+                    <div className="don-purpose-overlay">
+                      <h3 className="don-purpose-title">{getPurposeTitle(p)}</h3>
+                      <p className="don-purpose-desc">{getPurposeDesc(p)}</p>
+                      <div className="don-purpose-bottom">
+                        <span className="don-purpose-deadline">
+                          <Calendar size={13} color="#FFFFFF" />
+                          <span>
+                            {t.validTill} {new Date(p.endDate).toLocaleDateString(isHi ? "hi-IN" : "en-IN")}
+                          </span>
                         </span>
-                      )}
-                    </div>
-                    <div style={{ padding: 16, display: "flex", flexDirection: "column", flex: 1 }}>
-                      <h3 style={{ margin: "0 0 8px 0", fontSize: 17, fontWeight: 800, color: "#14532D" }}>
-                        {getPurposeTitle(p)}
-                      </h3>
-                      <p style={{ margin: "0 0 12px 0", fontSize: 13.5, lineHeight: 1.6, color: "#475569", flex: 1 }}>
-                        {getPurposeDesc(p)}
-                      </p>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 10, borderTop: "1px solid #F1F5F9", fontSize: 12, color: "#64748B" }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <Calendar size={13} />
-                          {t.validTill} {new Date(p.endDate).toLocaleDateString(isHi ? "hi-IN" : "en-IN")}
-                        </span>
-                        <span style={{ color: isSelected ? "#15803D" : "#CA8A04", fontWeight: 800 }}>
+                        <span className={`don-purpose-cta ${isSelected ? "is-selected" : ""}`}>
                           {isSelected ? t.selectedLabel : `${t.selectThisPurpose} →`}
                         </span>
                       </div>

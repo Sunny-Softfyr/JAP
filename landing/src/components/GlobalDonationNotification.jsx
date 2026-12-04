@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { HeartHandshake, X } from "lucide-react";
 import { donationsAPI } from "../utils/api";
+import { getSampleRelativeTime } from "../utils/sampleRelativeTime";
 
 const INITIAL_DELAY_MS = 3000;   // 3s after website loads
 const VISIBLE_DURATION_MS = 3000; // 3s visible
@@ -243,8 +244,12 @@ export default function GlobalDonationNotification() {
     ? activeItem.purposeTitleHi || activeItem.purposeTitle
     : activeItem.purposeTitle || activeItem.purposeTitleHi;
 
+  const isSample = activeItem.isSample === true;
   const hasAmount = typeof activeItem.amount === "number" && activeItem.amount > 0;
-  const relTime = formatRelativeTime(activeItem.donatedAt, isHi, nowMs);
+  const relTime = isSample
+    ? getSampleRelativeTime(activeItem.id, isHi)
+    : formatRelativeTime(activeItem.donatedAt, isHi, nowMs);
+  const metaTimeLabel = relTime;
 
   return (
     <>
@@ -455,15 +460,15 @@ export default function GlobalDonationNotification() {
               )}
             </div>
 
-            {(purposeText || relTime) && (
+            {(purposeText || metaTimeLabel) && (
               <div className="gdn-meta-row">
                 {purposeText && (
                   <span className="gdn-purpose" title={purposeText}>
                     {purposeText}
                   </span>
                 )}
-                {purposeText && relTime && <span aria-hidden="true">•</span>}
-                {relTime && <span className="gdn-time">{relTime}</span>}
+                {purposeText && metaTimeLabel && <span aria-hidden="true">•</span>}
+                {metaTimeLabel && <span className="gdn-time">{metaTimeLabel}</span>}
               </div>
             )}
           </div>

@@ -2718,6 +2718,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { UsersRound, HandHeart, Stethoscope, Flower2, Award, BookOpen, Target } from "lucide-react";
 import FloatingContactIcons from "../components/FloatingContactIcons";
+import HomeMediaGalleryPreview from "../components/HomeMediaGalleryPreview";
 import myGovLogo from "../assets/jss1.png";
 import unicefLogo from "../assets/jss2.png";
 import nitiAayogLogo from "../assets/jss3.jpeg";
@@ -6751,6 +6752,9 @@ function HomePage({ onNavigate }) {
 
       {/* Premium Bilingual About & Key Services Section */}
       <AboutAndServicesSection />
+
+      {/* Dynamic Image-Only Media Gallery Preview */}
+      <HomeMediaGalleryPreview onViewGallery={() => onNavigate("gallery")} />
 
       {/* Redesigned Premium Public Notice Section */}
       <PublicNoticeSection />

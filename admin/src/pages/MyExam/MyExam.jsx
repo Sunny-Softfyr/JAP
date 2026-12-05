@@ -416,7 +416,7 @@ export default function MyExam() {
       endSubmit: "End & Submit",
       submitting: "Submitting...",
       noQuestions: "No questions available for this exam.",
-      myExam: "My Exam & MOU",
+      myExam: "My Exam",
       manageExams: "Manage your assigned exams, view schedules, and start your assessments.",
       activeExams: "Active Exams",
       upcomingExams: "Upcoming Exams",

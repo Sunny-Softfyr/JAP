@@ -177,7 +177,7 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
 
     if (role === "applicant") {
       base.splice(3, 0,
-        { name: "My Exam & MOU", icon: Bell, path: "/my-exam" },
+        { name: "My Exam", icon: Bell, path: "/my-exam" },
         // { name: "Refund Request", icon: Shield, path: "/applicant/refund" },
         { name: "Transactions", icon: CreditCard, path: "/transactions" },
         { name: "My Donations", icon: HeartHandshake, path: "/applicant/donations" }

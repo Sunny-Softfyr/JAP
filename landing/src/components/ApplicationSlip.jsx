@@ -117,8 +117,6 @@ const ApplicationSlip = ({
             <Row label="Gender:" value={formData.gender ? formData.gender.charAt(0).toUpperCase() + formData.gender.slice(1) : ""} />
             <Row label="Nationality:" value={formData.nationality ? formData.nationality.charAt(0).toUpperCase() + formData.nationality.slice(1) : "Indian"} />
             <Row label="Category:" value={(formData.category || "").toUpperCase()} />
-            <Row label="Aadhar Number:" value={formData.aadhar || ""} />
-            <Row label="PAN Number:" value={(formData.pan || "").toUpperCase()} />
             <Row label="Mobile Number:" value={formData.mobile || ""} />
             <Row label="Email ID:" value={formData.email || ""} />
             <Row

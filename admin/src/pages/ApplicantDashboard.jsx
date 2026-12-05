@@ -256,7 +256,7 @@ export default function ApplicantDashboard() {
                 onClick={() => navigate("/my-exam")}
                 className="bg-white text-[#159447] px-5 py-2.5 rounded-lg text-xs font-extrabold hover:bg-emerald-50 transition-colors whitespace-nowrap shadow-sm"
               >
-                Go to My Exam & MOU →
+                Go to My Exam →
               </button>
             </div>
           )}
@@ -420,9 +420,8 @@ export default function ApplicantDashboard() {
                         }}
                       >
                         <div className="flex items-start gap-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-                            notif.type === 'notice' ? 'bg-emerald-50 text-[#159447] border border-emerald-200' : 'bg-blue-50 text-[#1762B5] border border-blue-200'
-                          }`}>
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${notif.type === 'notice' ? 'bg-emerald-50 text-[#159447] border border-emerald-200' : 'bg-blue-50 text-[#1762B5] border border-blue-200'
+                            }`}>
                             <Bell className="w-5 h-5" />
                           </div>
                           <div className="flex-1 min-w-0">

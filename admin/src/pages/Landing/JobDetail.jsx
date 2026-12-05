@@ -711,7 +711,7 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
       .then((data) => {
         if (active && data) setLandingConfig(data);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };

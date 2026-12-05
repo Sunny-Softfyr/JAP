@@ -104,6 +104,7 @@ const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
 
   const [employeeData, setEmployeeData] = useState(null);
   const [staffData, setStaffData] = useState(null);
+  const [applicantData, setApplicantData] = useState(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -117,16 +118,50 @@ const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
   }, []);
 
   useEffect(() => {
+    let active = true;
     const fetchUserData = async () => {
       try {
-        const { employeesAPI, administrativeStaffAPI } = await import("../utils/api");
+        const {
+          employeesAPI,
+          administrativeStaffAPI,
+          authAPI,
+          applicationsAPI,
+        } = await import("../utils/api");
 
         if (role === "employee") {
           const res = await employeesAPI.getMe();
-          if (res.success) setEmployeeData(res.data);
+          if (active && res.success) setEmployeeData(res.data);
         } else if (role === "staff") {
           const res = await administrativeStaffAPI.getMe();
-          if (res.success) setStaffData(res.data);
+          if (active && res.success) setStaffData(res.data);
+        } else if (role === "applicant" && session?.token) {
+          const [meResult, appsResult] = await Promise.allSettled([
+            authAPI.getMe(),
+            applicationsAPI.getAll({ limit: 1 }),
+          ]);
+          if (!active) return;
+          const authUser =
+            meResult.status === "fulfilled" && meResult.value?.success
+              ? meResult.value?.data?.user
+              : null;
+          const latestApp =
+            appsResult.status === "fulfilled" && appsResult.value?.success
+              ? appsResult.value?.data?.applications?.[0]
+              : null;
+
+          setApplicantData({
+            name: (authUser?.name || latestApp?.candidateName || "").trim(),
+            email: (authUser?.email || latestApp?.email || "").trim(),
+            phone: (
+              authUser?.phone ||
+              authUser?.mobileNumber ||
+              latestApp?.mobile ||
+              ""
+            ).trim(),
+            photo: latestApp?.photo || authUser?.photo || null,
+          });
+        } else if (active) {
+          setApplicantData(null);
         }
       } catch (err) {
         console.error("Failed to fetch user data for header:", err);
@@ -134,7 +169,10 @@ const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
     };
 
     fetchUserData();
-  }, [role]);
+    return () => {
+      active = false;
+    };
+  }, [role, session?.token]);
 
   const cleanImageUrl = (url) => {
     if (!url) return "";
@@ -198,6 +236,7 @@ const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
 
   const getRoleText = () => {
     switch (role) {
+      case "applicant": return "Applicant";
       case "employee": return "Employee";
       case "staff": return "Administrative Staff";
       case "cardHolder": return "Cardholder";
@@ -248,13 +287,25 @@ const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
     return links;
   };
 
-  let displayName = userObj.name || (role === "admin" ? "Admin" : "User");
+  let displayName =
+    userObj.name ||
+    (role === "admin" ? "Admin" : role === "applicant" ? "Applicant" : "User");
   let displayEmail = userObj.email || (role === "cardHolder" ? "" : "");
   let displayPhoto = null;
 
-  let displayPhone = userObj.phone || userObj.mobileNumber || "";
+  let displayPhone =
+    userObj.phone ||
+    userObj.mobileNumber ||
+    (role === "applicant" && identifier && /^\+?\d[\d\s-]{7,}$/.test(String(identifier))
+      ? String(identifier)
+      : "");
 
-  if (role === "employee" && employeeData) {
+  if (role === "applicant" && applicantData) {
+    displayName = applicantData.name || displayName;
+    displayEmail = applicantData.email || displayEmail;
+    displayPhoto = applicantData.photo || displayPhoto;
+    displayPhone = applicantData.phone || displayPhone;
+  } else if (role === "employee" && employeeData) {
     displayName = employeeData.name;
     displayEmail = employeeData.email;
     displayPhoto = employeeData.photo;
@@ -320,7 +371,7 @@ const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
                       alt="Profile"
                       className="w-full h-full object-cover"
                     />
-                  ) : displayName !== "User" && displayName !== "Admin" ? (
+                  ) : displayName !== "User" && displayName !== "Admin" && displayName !== "Applicant" ? (
                     <span className="text-xs font-bold text-[#159447]">
                       {getInitials(displayName)}
                     </span>

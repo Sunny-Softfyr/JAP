@@ -1169,60 +1169,6 @@ const ApplicationView = () => {
                       fontSize: "13px",
                     }}
                   >
-                    Aadhar Number:
-                  </td>
-                  <td
-                    style={{
-                      paddingTop: "3px",
-                      paddingBottom: "3px",
-                      verticalAlign: "top",
-                      fontSize: "13px",
-                      lineHeight: "1.45",
-                    }}
-                  >
-                    {application.aadhar || ""}
-                  </td>
-                </tr>
-                <tr>
-                  <td
-                    style={{
-                      fontWeight: "bold",
-                      paddingRight: "16px",
-                      paddingTop: "3px",
-                      paddingBottom: "3px",
-                      verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
-                      fontSize: "13px",
-                    }}
-                  >
-                    PAN Number:
-                  </td>
-                  <td
-                    style={{
-                      paddingTop: "3px",
-                      paddingBottom: "3px",
-                      verticalAlign: "top",
-                      fontSize: "13px",
-                      lineHeight: "1.45",
-                    }}
-                  >
-                    {(application.pan || "").toUpperCase()}
-                  </td>
-                </tr>
-                <tr>
-                  <td
-                    style={{
-                      fontWeight: "bold",
-                      paddingRight: "16px",
-                      paddingTop: "3px",
-                      paddingBottom: "3px",
-                      verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
-                      fontSize: "13px",
-                    }}
-                  >
                     Mobile Number:
                   </td>
                   <td

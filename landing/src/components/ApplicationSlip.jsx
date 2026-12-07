@@ -107,7 +107,7 @@ const ApplicationSlip = ({
       <div style={styles.sectionHead}>&nbsp;Personal Details</div>
 
       {/* ── Personal Details table + blank photo box ─────────────────── */}
-      <div style={styles.detailsRow}>
+      <div style={styles.detailsRow} data-pdf-keep="true">
         <table style={styles.table}>
           <tbody>
             <Row label="Name:" value={(formData.candidateName || "").toUpperCase()} />
@@ -166,12 +166,13 @@ const ApplicationSlip = ({
       </table>
 
       {/* ── Declaration checkboxes ────────────────────────────────────── */}
-      <div style={styles.checkRow}>
+      <div style={styles.checkRow} data-pdf-keep="true">
         <input type="checkbox" defaultChecked style={styles.checkbox} />
         <span>I have read and agree to the Terms and Conditions.</span>
       </div>
 
       <div
+        data-pdf-keep="true"
         style={{ ...styles.checkRow, marginBottom: "24px", lineHeight: "1.65" }}
       >
         <input type="checkbox" defaultChecked style={styles.checkbox} />
@@ -186,7 +187,7 @@ const ApplicationSlip = ({
       </div>
 
       {/* ── BLANK static signature box ────────────────────────────────── */}
-      <div style={styles.sigWrapper}>
+      <div style={styles.sigWrapper} data-pdf-keep="true">
         <div style={styles.sigBlock}>
           <div style={styles.sigBox}>
             {signatureSrc ? (
@@ -206,7 +207,7 @@ const ApplicationSlip = ({
       </div>
 
       {/* ── Bottom summary table ──────────────────────────────────────── */}
-      <table style={styles.summaryTable}>
+      <table style={styles.summaryTable} data-pdf-keep="true">
         <thead>
           <tr>
             {["Application No.:", "Email:", "Payment Status:", "Date:"].map(
@@ -229,7 +230,7 @@ const ApplicationSlip = ({
       </table>
 
       {/* ── Footer URL ────────────────────────────────────────────────── */}
-      <div style={styles.footer}>
+      <div style={styles.footer} data-pdf-keep="true">
         <span>
           <strong style={{ color: "#176B3A" }}>Jan Arogya Pariyojana</strong> ·{" "}
           https://janarogyapariyojana.com/fill_application_print?oid={formData._id || formData.id || applicationNumber}
@@ -359,18 +360,21 @@ const styles = {
   },
   table: {
     borderCollapse: "collapse",
+    tableLayout: "fixed",
     flex: 1,
     width: "100%",
+    minWidth: 0,
   },
   tdLabel: {
     fontWeight: 600,
     color: "#64756A",
-    paddingRight: "16px",
+    paddingRight: "14px",
     paddingTop: "4px",
     paddingBottom: "4px",
     verticalAlign: "top",
-    whiteSpace: "nowrap",
-    width: "190px",
+    whiteSpace: "normal",
+    overflowWrap: "break-word",
+    width: "165px",
     fontSize: "12.5px",
     borderBottom: "1px solid #F0F8F1",
   },
@@ -382,7 +386,8 @@ const styles = {
     color: "#24352B",
     fontWeight: 500,
     lineHeight: "1.45",
-    wordBreak: "break-word",
+    wordBreak: "normal",
+    overflowWrap: "anywhere",
     borderBottom: "1px solid #F0F8F1",
   },
   photoBox: {
@@ -435,6 +440,7 @@ const styles = {
   },
   summaryTable: {
     width: "100%",
+    tableLayout: "fixed",
     borderCollapse: "collapse",
     fontSize: "12.5px",
     textAlign: "center",
@@ -455,6 +461,8 @@ const styles = {
     background: "#F0F8F1",
     color: "#24352B",
     fontWeight: 500,
+    wordBreak: "normal",
+    overflowWrap: "anywhere",
   },
   footer: {
     display: "flex",

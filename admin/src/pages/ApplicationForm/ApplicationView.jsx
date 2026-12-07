@@ -17,6 +17,7 @@ import {
   Download,
 } from "lucide-react";
 import { applicationsAPI, jobPostingsAPI, paymentsAPI } from "../../utils/api";
+import { generateApplicationSlipPdf } from "../../../../landing/src/utils/applicationSlipPdf.js";
 import logo1 from "../../assets/jss.png";
 import img0 from "../../assets/img0.png";
 
@@ -164,12 +165,6 @@ const ApplicationView = () => {
         return;
       }
 
-      const originalOverflow = container.style.overflow;
-      const originalMaxHeight = container.style.maxHeight;
-      container.style.overflow = "visible";
-      container.style.maxHeight = "none";
-      container.style.height = "auto";
-
       const images = container.querySelectorAll("img");
 
       // Convert all images to Base64 first
@@ -182,90 +177,15 @@ const ApplicationView = () => {
         })
       );
 
-      // Wait for all newly set base64 images to load
-      await Promise.all(
-        Array.from(images).map((img) => {
-          if (img.complete) return Promise.resolve();
-          return new Promise((resolve) => {
-            img.onload = resolve;
-            img.onerror = resolve;
-          });
-        }),
-      );
-
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const fullHeight = Math.max(
-        container.scrollHeight,
-        container.offsetHeight,
-        container.clientHeight,
-      );
-      const fullWidth = Math.max(
-        container.scrollWidth,
-        container.offsetWidth,
-        container.clientWidth,
-      );
-
-      const canvas = await window.html2canvas(container, {
-        scale: 2.5,
-        useCORS: false,
-        logging: false,
-        backgroundColor: "#ffffff",
-        allowTaint: false,
-        width: fullWidth,
-        height: fullHeight,
-        windowWidth: fullWidth,
-        windowHeight: fullHeight,
-        scrollX: 0,
-        scrollY: 0,
-        removeContainer: false,
-        imageTimeout: 15000,
-      });
-      container.style.overflow = originalOverflow;
-      container.style.maxHeight = originalMaxHeight;
-      container.style.height = "";
-      const { jsPDF } = window.jspdf;
-      const imgData = canvas.toDataURL("image/png", 0.95);
-
-      // A4 size: 210mm x 297mm
-      const pdf = new jsPDF({
-        unit: "mm",
-        format: [210, 297],
-        orientation: "portrait",
-      });
-
-      const pdfWidth = 210;
-      const pdfHeight = 297;
-      const margin = 5;
-      const imgWidth = pdfWidth - 2 * margin;
-      let imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-      // Ensure content fits on single A4 page
-      if (imgHeight > pdfHeight - 2 * margin) {
-        const scaleFactor = (pdfHeight - 2 * margin) / imgHeight;
-        imgHeight = pdfHeight - 2 * margin;
-        const scaledWidth = imgWidth * scaleFactor;
-        const xOffset = margin + (imgWidth - scaledWidth) / 2;
-        pdf.addImage(
-          imgData,
-          "PNG",
-          xOffset,
-          margin,
-          scaledWidth,
-          imgHeight,
-        );
-      } else {
-        pdf.addImage(
-          imgData,
-          "PNG",
-          margin,
-          margin,
-          imgWidth,
-          imgHeight,
-        );
-      }
-
       const appNumber = application.applicationNumber || application.id || "APP";
-      pdf.save(`Application_Slip_${appNumber}.pdf`);
+      await generateApplicationSlipPdf({
+        container,
+        filename: `Application_Slip_${appNumber}.pdf`,
+        scale: 2.5,
+        marginMm: 10,
+        captureWidthPx: 794,
+        imageQuality: 0.95,
+      });
     } catch (err) {
       alert(
         "Failed to generate PDF: " + (err.message || "Unknown error"),
@@ -945,6 +865,7 @@ const ApplicationView = () => {
 
           {/* Personal Details Table + Photo Box */}
           <div
+            data-pdf-keep="true"
             style={{
               display: "flex",
               gap: "14px",
@@ -955,7 +876,10 @@ const ApplicationView = () => {
             <table
               style={{
                 borderCollapse: "collapse",
+                tableLayout: "fixed",
                 flex: 1,
+                width: "100%",
+                minWidth: 0,
               }}
             >
               <tbody>
@@ -967,8 +891,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -994,8 +919,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1021,8 +947,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1048,8 +975,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1081,8 +1009,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1109,8 +1038,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1137,8 +1067,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1164,8 +1095,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1191,8 +1123,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1218,8 +1151,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >
@@ -1245,8 +1179,9 @@ const ApplicationView = () => {
                       paddingTop: "3px",
                       paddingBottom: "3px",
                       verticalAlign: "top",
-                      whiteSpace: "nowrap",
-                      width: "190px",
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word",
+                      width: "165px",
                       fontSize: "13px",
                     }}
                   >

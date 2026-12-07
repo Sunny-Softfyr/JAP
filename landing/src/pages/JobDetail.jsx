@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { jobPostingsAPI, paymentsAPI } from "../utils/api.js";
+import { generateApplicationSlipPdf } from "../utils/applicationSlipPdf.js";
 import { useLandingConfig } from "../context/LandingConfigContext";
 import FloatingContactIcons from "../components/FloatingContactIcons";
 import logo from "../assets/jan-arogya-full-logo.png";
@@ -5967,90 +5968,14 @@ export default function JobDetail() {
                           });
                         }),
                       );
-                      // Additional wait to ensure images are rendered
-                      await new Promise((resolve) => setTimeout(resolve, 500));
-                      const fullHeight = Math.max(
-                        container.scrollHeight,
-                        container.offsetHeight,
-                        container.clientHeight,
-                      );
-                      const fullWidth = Math.max(
-                        container.scrollWidth,
-                        container.offsetWidth,
-                        container.clientWidth,
-                      );
-                      // For base64 images, use allowTaint: false and useCORS: false
-                      const canvas = await window.html2canvas(container, {
+                      await generateApplicationSlipPdf({
+                        container,
+                        filename: `Application_Slip_${submittedApplication.applicationNumber || formData.applicationNumber}.pdf`,
                         scale: 2,
-                        useCORS: false, // Base64 images don't need CORS
-                        logging: false,
-                        backgroundColor: "#ffffff",
-                        allowTaint: false, // Set to false for base64 images
-                        width: fullWidth,
-                        height: fullHeight,
-                        windowWidth: fullWidth,
-                        windowHeight: fullHeight,
-                        scrollX: 0,
-                        scrollY: 0,
-                        removeContainer: false,
-                        imageTimeout: 15000, // Increase timeout for base64 images
+                        marginMm: 10,
+                        captureWidthPx: 794,
+                        imageQuality: 1.0,
                       });
-                      container.style.overflow = originalOverflow;
-                      container.style.maxHeight = originalMaxHeight;
-                      container.style.height = "";
-                      const { jsPDF } = window.jspdf;
-                      const imgData = canvas.toDataURL("image/png", 1.0);
-                      const pdf = new jsPDF({
-                        unit: "mm",
-                        format: "a4",
-                        orientation: "portrait",
-                      });
-                      const pdfWidth = pdf.internal.pageSize.getWidth();
-                      const pdfHeight = pdf.internal.pageSize.getHeight();
-                      const margin = 10;
-                      const imgWidth = pdfWidth - 2 * margin;
-                      const imgHeight =
-                        (canvas.height * imgWidth) / canvas.width;
-                      if (imgHeight <= pdfHeight - 2 * margin) {
-                        pdf.addImage(
-                          imgData,
-                          "PNG",
-                          margin,
-                          margin,
-                          imgWidth,
-                          imgHeight,
-                        );
-                      } else {
-                        const ratio = canvas.width / imgWidth;
-                        const sliceHeight = (pdfHeight - 2 * margin) * ratio;
-                        let yOffset = 0;
-                        let page = 0;
-                        while (yOffset < canvas.height) {
-                          if (page > 0) pdf.addPage();
-                          const sliceCanvas = document.createElement("canvas");
-                          sliceCanvas.width = canvas.width;
-                          sliceCanvas.height = Math.min(
-                            sliceHeight,
-                            canvas.height - yOffset,
-                          );
-                          sliceCanvas
-                            .getContext("2d")
-                            .drawImage(canvas, 0, -yOffset);
-                          pdf.addImage(
-                            sliceCanvas.toDataURL("image/png", 1.0),
-                            "PNG",
-                            margin,
-                            margin,
-                            imgWidth,
-                            (sliceCanvas.height * imgWidth) / canvas.width,
-                          );
-                          yOffset += sliceHeight;
-                          page++;
-                        }
-                      }
-                      pdf.save(
-                        `Application_Slip_${submittedApplication.applicationNumber || formData.applicationNumber}.pdf`,
-                      );
                     } finally {
                       button.innerHTML = originalText;
                       button.disabled = false;

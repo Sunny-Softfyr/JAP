@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { jobPostingsAPI } from "../utils/api.js";
 import ApplicationSlip from "../components/ApplicationSlip.jsx";
+import { generateApplicationSlipPdf } from "../utils/applicationSlipPdf.js";
 
 const GREEN = "#0aca00";
 
@@ -435,112 +436,14 @@ function PaymentSuccess() {
               button.innerHTML = "⏳ Generating PDF...";
               button.disabled = true;
               try {
-                const originalOverflow = container.style.overflow;
-                const originalMaxHeight = container.style.maxHeight;
-                container.style.overflow = "visible";
-                container.style.maxHeight = "none";
-                container.style.height = "auto";
-                const images = container.querySelectorAll("img");
-                await Promise.all(
-                  Array.from(images).map((img) => {
-                    if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
-                      return Promise.resolve();
-                    }
-                    return new Promise((resolve) => {
-                      const timeout = setTimeout(() => {
-                        console.log("Image load timeout:", img.src.substring(0, 50));
-                        resolve();
-                      }, 5000);
-                      img.onload = () => {
-                        clearTimeout(timeout);
-                        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-                          resolve();
-                        } else {
-                          setTimeout(resolve, 100);
-                        }
-                      };
-                      img.onerror = () => {
-                        clearTimeout(timeout);
-                        console.error("Image failed to load:", img.src.substring(0, 50));
-                        resolve();
-                      };
-                      if (img.src && !img.complete) {
-                        const currentSrc = img.src;
-                        img.src = "";
-                        img.src = currentSrc;
-                      }
-                    });
-                  }),
-                );
-                await new Promise((resolve) => setTimeout(resolve, 500));
-                const fullHeight = Math.max(
-                  container.scrollHeight,
-                  container.offsetHeight,
-                  container.clientHeight,
-                );
-                const fullWidth = Math.max(
-                  container.scrollWidth,
-                  container.offsetWidth,
-                  container.clientWidth,
-                );
-                const canvas = await window.html2canvas(container, {
+                await generateApplicationSlipPdf({
+                  container,
+                  filename: `Application_Slip_${applicationNumber}.pdf`,
                   scale: 2.5,
-                  useCORS: false,
-                  logging: false,
-                  backgroundColor: "#ffffff",
-                  allowTaint: false,
-                  width: fullWidth,
-                  height: fullHeight,
-                  windowWidth: fullWidth,
-                  windowHeight: fullHeight,
-                  scrollX: 0,
-                  scrollY: 0,
-                  removeContainer: false,
-                  imageTimeout: 15000,
+                  marginMm: 10,
+                  captureWidthPx: 794,
+                  imageQuality: 0.95,
                 });
-                container.style.overflow = originalOverflow;
-                container.style.maxHeight = originalMaxHeight;
-                container.style.height = "";
-                const { jsPDF } = window.jspdf;
-                const imgData = canvas.toDataURL("image/png", 0.95);
-
-                const pdf = new jsPDF({
-                  unit: "mm",
-                  format: "a4",
-                  orientation: "portrait",
-                });
-
-                const pdfWidth = 210;
-                const pdfHeight = 297;
-                const margin = 0; // Full width - no margins
-                const imgWidth = pdfWidth - 2 * margin;
-                let imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-                if (imgHeight > pdfHeight - 2 * margin) {
-                  const scaleFactor = (pdfHeight - 2 * margin) / imgHeight;
-                  imgHeight = pdfHeight - 2 * margin;
-                  const scaledWidth = imgWidth * scaleFactor;
-                  const xOffset = margin + (imgWidth - scaledWidth) / 2;
-                  pdf.addImage(
-                    imgData,
-                    "PNG",
-                    xOffset,
-                    margin,
-                    scaledWidth,
-                    imgHeight,
-                  );
-                } else {
-                  pdf.addImage(
-                    imgData,
-                    "PNG",
-                    margin,
-                    margin,
-                    imgWidth,
-                    imgHeight,
-                  );
-                }
-
-                pdf.save(`Application_Slip_${applicationNumber}.pdf`);
               } finally {
                 button.innerHTML = originalText;
                 button.disabled = false;

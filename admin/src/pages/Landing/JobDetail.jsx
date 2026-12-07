@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { jobPostingsAPI, paymentsAPI } from "../../utils/api.js";
+import { generateApplicationSlipPdf } from "../../../../landing/src/utils/applicationSlipPdf.js";
 import FloatingContactIcons from "../../components/FloatingContactIcons";
 import logo from "../../assets/jan-arogya-full-logo.png";
 import logo1 from "../../assets/jss.png";
@@ -5498,83 +5499,14 @@ export default function JobDetail() {
                       await new Promise((resolve) => setTimeout(resolve, 500));
 
                       // Get full height including all content
-                      const fullHeight = Math.max(
-                        container.scrollHeight,
-                        container.offsetHeight,
-                        container.clientHeight,
-                      );
-                      const fullWidth = Math.max(
-                        container.scrollWidth,
-                        container.offsetWidth,
-                        container.clientWidth,
-                      );
-
-                      // For base64 images, use allowTaint: false and useCORS: false
-                      const canvas = await window.html2canvas(container, {
+                      await generateApplicationSlipPdf({
+                        container,
+                        filename: `Application_Slip_${submittedApplication.applicationNumber || formData.applicationNumber}.pdf`,
                         scale: 2,
-                        useCORS: false, // Base64 images don't need CORS
-                        logging: false,
-                        backgroundColor: "#ffffff",
-                        allowTaint: false, // Set to false for base64 images
-                        width: fullWidth,
-                        height: fullHeight,
-                        windowWidth: fullWidth,
-                        windowHeight: fullHeight,
-                        scrollX: 0,
-                        scrollY: 0,
-                        removeContainer: false,
-                        imageTimeout: 15000, // Increase timeout for base64 images
+                        marginMm: 10,
+                        captureWidthPx: 794,
+                        imageQuality: 1.0,
                       });
-
-                      // Restore original styles
-                      container.style.overflow = originalOverflow;
-                      container.style.maxHeight = originalMaxHeight;
-                      container.style.height = "";
-
-                      const { jsPDF } = window.jspdf;
-                      const imgData = canvas.toDataURL("image/png", 1.0);
-
-                      const pdf = new jsPDF({
-                        unit: "mm",
-                        format: "a4",
-                        orientation: "portrait",
-                      });
-
-                      const pdfWidth = 210;
-                      const pdfHeight = 297;
-                      const margin = 0; // Full width - no margins
-                      const imgWidth = pdfWidth - 2 * margin;
-                      let imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-                      if (imgHeight > pdfHeight - 2 * margin) {
-                        const scaleFactor = (pdfHeight - 2 * margin) / imgHeight;
-                        imgHeight = pdfHeight - 2 * margin;
-                        const scaledWidth = imgWidth * scaleFactor;
-                        const xOffset = margin + (imgWidth - scaledWidth) / 2;
-                        pdf.addImage(
-                          imgData,
-                          "PNG",
-                          xOffset,
-                          margin,
-                          scaledWidth,
-                          imgHeight,
-                        );
-                      } else {
-                        pdf.addImage(
-                          imgData,
-                          "PNG",
-                          margin,
-                          margin,
-                          imgWidth,
-                          imgHeight,
-                        );
-                      }
-
-                      pdf.save(
-                        `Application_Slip_${submittedApplication.applicationNumber ||
-                        formData.applicationNumber
-                        }.pdf`,
-                      );
                     } finally {
                       button.innerHTML = originalText;
                       button.disabled = false;

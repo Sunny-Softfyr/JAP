@@ -397,6 +397,17 @@ async function findEligibleDonationForPhone(normalizedPhone) {
     .lean();
 }
 
+function isRazorpayTestApplicantRequest(normalizedPhone, effectiveRole) {
+  if (process.env.RAZORPAY_TEST_APPLICANT_LOGIN_ENABLED !== "true") return false;
+  if (effectiveRole !== "applicant") return false;
+  const testPhone = normalizeLookupPhone(
+    String(process.env.RAZORPAY_TEST_APPLICANT_PHONE || ""),
+  );
+  const testOtp = String(process.env.RAZORPAY_TEST_APPLICANT_OTP || "").trim();
+  if (!testPhone || !/^\d{6}$/.test(testOtp)) return false;
+  return normalizedPhone === testPhone;
+}
+
 async function checkPasswordlessEligibility(user, requestedRole = null) {
   const effectiveRole = requestedRole === "donor" ? "donor" : user.role;
 
@@ -617,7 +628,10 @@ router.post(
           }
         }
 
-        const otp = generateSecureOtp();
+        const isTestApplicant = isRazorpayTestApplicantRequest(normalizedPhone, effectiveOtpRole);
+        const otp = isTestApplicant
+          ? String(process.env.RAZORPAY_TEST_APPLICANT_OTP || "").trim()
+          : generateSecureOtp();
         const otpHash = hashLoginOtp({
           otp,
           userId: user._id.toString(),
@@ -634,25 +648,31 @@ router.post(
         user.loginOtpSentAt = new Date();
         await user.save();
 
-        const smsResult = await sendOTP(normalizedPhone, otp);
-        if (!smsResult.success) {
-          await User.updateOne(
-            { _id: user._id },
-            {
-              $set: {
-                loginOtpHash: null,
-                loginOtpExpiry: null,
-                loginOtpPurpose: null,
-                loginOtpRole: null,
-                loginOtpAttempts: 0,
-              },
-            },
+        if (isTestApplicant) {
+          console.info(
+            `[TEST_AUTH] Dedicated Razorpay test applicant OTP requested (phone: ***${normalizedPhone.slice(-4)})`,
           );
-          return res.status(500).json({
-            success: false,
-            error: "Failed to send SMS",
-            message: smsResult.error || "Failed to send OTP SMS",
-          });
+        } else {
+          const smsResult = await sendOTP(normalizedPhone, otp);
+          if (!smsResult.success) {
+            await User.updateOne(
+              { _id: user._id },
+              {
+                $set: {
+                  loginOtpHash: null,
+                  loginOtpExpiry: null,
+                  loginOtpPurpose: null,
+                  loginOtpRole: null,
+                  loginOtpAttempts: 0,
+                },
+              },
+            );
+            return res.status(500).json({
+              success: false,
+              error: "Failed to send SMS",
+              message: smsResult.error || "Failed to send OTP SMS",
+            });
+          }
         }
 
         return res.json({
@@ -955,6 +975,12 @@ router.post(
 
         if (!consumedUser) {
           return res.status(401).json({ error: "OTP already used or expired" });
+        }
+
+        if (isRazorpayTestApplicantRequest(normalizedPhone, effectiveOtpRole)) {
+          console.info(
+            `[TEST_AUTH] Dedicated Razorpay test applicant authenticated (userId: ${consumedUser._id})`,
+          );
         }
 
         const token = generateToken({

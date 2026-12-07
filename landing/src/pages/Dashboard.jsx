@@ -6563,7 +6563,7 @@ function HomePage({ onNavigate }) {
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                       </svg>
                     ),
-                    link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
+                    link: `${(import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174" : "https://profile.janarogyapariyojana.com")).replace(/\/(login|internal-login)?\/?$/, "")}/login`,
                   },
                   {
                     step: "02",
@@ -6575,7 +6575,7 @@ function HomePage({ onNavigate }) {
                         <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                       </svg>
                     ),
-                    link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
+                    link: `${(import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174" : "https://profile.janarogyapariyojana.com")).replace(/\/(login|internal-login)?\/?$/, "")}/login`,
                   },
                   {
                     step: "03",
@@ -6590,7 +6590,7 @@ function HomePage({ onNavigate }) {
                         <polyline points="10 9 9 9 8 9"></polyline>
                       </svg>
                     ),
-                    link: import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/"),
+                    link: `${(import.meta.env.VITE_ACCOUNT_URL || (import.meta.env.DEV ? "http://localhost:5174" : "https://profile.janarogyapariyojana.com")).replace(/\/(login|internal-login)?\/?$/, "")}/login`,
                   },
                 ].map((item, idx) => (
                   <button
@@ -8596,7 +8596,7 @@ export default function JSSAbhiyan() {
             }}
           >
             <a
-              href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
+              href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/login")}?role=applicant`}
               className="header-joinus-btn"
               style={{
                 background: "#07552E",
@@ -8808,7 +8808,7 @@ export default function JSSAbhiyan() {
             </div>
           </div>
           <a
-            href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
+            href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/login")}?role=applicant`}
             className="header-joinus-btn-mobile"
             style={{
               background: "#07552E",
@@ -9292,6 +9292,31 @@ export default function JSSAbhiyan() {
                   </button>
                 </li>
               ))}
+              <li>
+                <a
+                  href={`${(
+                    import.meta.env.VITE_ACCOUNT_URL ||
+                    (import.meta.env.DEV
+                      ? "http://localhost:5174"
+                      : "https://profile.janarogyapariyojana.com")
+                  ).replace(/\/(login|internal-login)?\/?$/, "")}/internal-login`}
+                  className="ft-link"
+                  style={{
+                    color: "#475569",
+                    textDecoration: "none",
+                    padding: "3px 0",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    transition: "all 0.2s ease",
+                  }}
+                >
+                  <span style={{ color: "#15803D", fontSize: 13, fontWeight: 800 }}>›</span>
+                  <span>Staff / Admin Login</span>
+                </a>
+              </li>
             </ul>
           </div>
 

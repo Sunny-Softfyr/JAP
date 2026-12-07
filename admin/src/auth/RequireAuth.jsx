@@ -1,7 +1,7 @@
 import React from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
-import { roleHomePath, getRoleFromPath } from "./auth";
+import { roleHomePath, getRoleFromPath, getLoginPathForRole } from "./auth";
 
 export function RequireAuth() {
   const { getSession, session } = useAuth();
@@ -13,12 +13,20 @@ export function RequireAuth() {
   const isAuthenticated = Boolean(currentSession && currentSession.token);
 
   if (!isAuthenticated) {
-    const loginTarget = routeRole ? `/login?role=${routeRole}` : "/";
+    const loginTarget = getLoginPathForRole(routeRole || "admin");
     return <Navigate to={loginTarget} replace state={{ from: location.pathname }} />;
   }
 
-  // If authenticated but role missing, redirect to login
-  if (!currentSession?.role) return <Navigate to="/" replace />;
+  // If authenticated but role missing, redirect to login preserving requested route
+  if (!currentSession?.role) {
+    return (
+      <Navigate
+        to={getLoginPathForRole(routeRole || "admin")}
+        replace
+        state={{ from: location.pathname }}
+      />
+    );
+  }
 
   return <Outlet />;
 }
@@ -55,7 +63,7 @@ export function RequireRole({ allow, children }) {
     const primaryRole = allow[0] || "applicant";
     return (
       <Navigate
-        to={`/login?role=${primaryRole}`}
+        to={getLoginPathForRole(primaryRole)}
         replace
         state={{ from: location.pathname }}
       />

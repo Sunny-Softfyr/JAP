@@ -6,7 +6,7 @@ export default function SuperAdminLogin() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const base = import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/");
+    const base = import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/login");
     const search = window.location.search || "?role=applicant";
     const sep = base.includes("?") ? "&" : (search.startsWith("?") ? "" : "?");
     window.location.replace(`${base}${sep}${search.startsWith("?") ? search.slice(1) : search}`);

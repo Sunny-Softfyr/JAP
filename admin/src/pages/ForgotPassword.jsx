@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams, useLocation } from "react-router-dom";
 import { Mail, ArrowLeft, CheckCircle, Lock, Phone, Eye, EyeOff } from "lucide-react";
 import { authAPI } from "../utils/api";
+import { getLoginPathForRole } from "../auth/auth";
 import logo from "../assets/img0.png";
 
 const GREEN = "#3AB000";
@@ -9,6 +10,10 @@ const DARK_GREEN = "#2d8a00";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const roleParam = searchParams.get("role") || location.state?.role || "";
+  const returnLoginPath = getLoginPathForRole(roleParam);
   const [step, setStep] = useState(1); // 1: Email, 2: OTP, 3: New Password, 4: Success
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -430,7 +435,7 @@ export default function ForgotPassword() {
                 Your password has been reset successfully. You can now login with your new password.
               </p>
               <button
-                onClick={() => navigate("/login")}
+                onClick={() => navigate(returnLoginPath)}
                 className="w-full text-white py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02] text-sm"
                 style={{
                   background: `linear-gradient(135deg, ${GREEN} 0%, ${DARK_GREEN} 100%)`,
@@ -445,7 +450,7 @@ export default function ForgotPassword() {
           {step !== 4 && (
             <div className="mt-6 text-center">
               <Link
-                to="/login"
+                to={returnLoginPath}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-800 transition-colors"
                 style={{ color: GREEN }}
               >

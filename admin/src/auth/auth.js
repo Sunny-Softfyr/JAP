@@ -79,12 +79,18 @@ export function resolveAdministrativeRole() {
     return "superadmin";
   }
 
+  // If the current tab has an explicitly active role of 'staff':
+  if (activeRole === "staff") {
+    return "staff";
+  }
+
   // 3. Tab active role is unestablished (direct URL hit, fresh tab, or refresh):
   const adminValid = hasValidRoleToken("admin");
   const superAdminValid = hasValidRoleToken("superadmin");
+  const staffValid = hasValidRoleToken("staff");
 
   // If only Admin session exists, safely resolve admin
-  if (adminValid && !superAdminValid) {
+  if (adminValid && !superAdminValid && !staffValid) {
     try {
       sessionStorage.setItem("jssa_active_role", "admin");
     } catch (e) {
@@ -94,7 +100,7 @@ export function resolveAdministrativeRole() {
   }
 
   // If only SuperAdmin session exists, safely resolve superadmin
-  if (superAdminValid && !adminValid) {
+  if (superAdminValid && !adminValid && !staffValid) {
     try {
       sessionStorage.setItem("jssa_active_role", "superadmin");
     } catch (e) {
@@ -103,8 +109,18 @@ export function resolveAdministrativeRole() {
     return "superadmin";
   }
 
-  // If both exist without an active tab role, avoid arbitrary guessing
-  if (adminValid && superAdminValid) {
+  // If only Staff session exists, safely resolve staff for shared /admin/* modules
+  if (staffValid && !adminValid && !superAdminValid) {
+    try {
+      sessionStorage.setItem("jssa_active_role", "staff");
+    } catch (e) {
+      void e;
+    }
+    return "staff";
+  }
+
+  // If multiple administrative sessions exist without an active tab role, avoid arbitrary guessing
+  if ((adminValid && superAdminValid) || (staffValid && (adminValid || superAdminValid))) {
     return null;
   }
 
@@ -124,6 +140,7 @@ export function getRoleFromPath(pathname = window.location?.pathname || "") {
   if (
     pathname === "/" ||
     pathname === "/login" ||
+    pathname === "/internal-login" ||
     pathname === "/admin-portal-login" ||
     pathname === "/forgot-password" ||
     pathname === "/student-register" ||
@@ -386,6 +403,13 @@ export function clearSession(role) {
  * @param {Role | undefined} role
  * @param {string} [employeeStatus]
  */
+export function getLoginPathForRole(role) {
+  if (role === "admin" || role === "staff") {
+    return `/internal-login?role=${role}`;
+  }
+  return role ? `/login?role=${role}` : "/login";
+}
+
 export function roleHomePath(role, employeeStatus) {
   if (role === "admin" || role === "superadmin") return "/admin/dashboard";
   if (role === "applicant") return "/applicant/dashboard";

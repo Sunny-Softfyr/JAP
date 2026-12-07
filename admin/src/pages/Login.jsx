@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams, Navigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
@@ -18,8 +18,11 @@ import {
 } from "lucide-react";
 import hImage from "../assets/h.png";
 import { useAuth } from "../auth/AuthProvider";
-import { roleHomePath, SUPPORTED_ROLES } from "../auth/auth";
+import { roleHomePath } from "../auth/auth";
 import { authAPI } from "../utils/api";
+
+const PUBLIC_ROLES = ["applicant", "donor", "employee"];
+const INTERNAL_REDIRECT_ROLES = ["admin", "staff"];
 
 const FOREST_GREEN = "#164B32";
 const PRIMARY_GREEN = "#176B38";
@@ -32,7 +35,8 @@ export default function JSSAbhiyanLogin() {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawQueryRole = searchParams.get("role");
   const queryRole = rawQueryRole === "administrative_staff" ? "staff" : rawQueryRole;
-  const initialRole = queryRole && SUPPORTED_ROLES.includes(queryRole) ? queryRole : "applicant";
+  const isInternalRedirect = queryRole && INTERNAL_REDIRECT_ROLES.includes(queryRole);
+  const initialRole = queryRole && PUBLIC_ROLES.includes(queryRole) ? queryRole : "applicant";
 
   const { getSession, login } = useAuth();
   const [formData, setFormData] = useState({
@@ -64,6 +68,7 @@ export default function JSSAbhiyanLogin() {
     const timer = setInterval(() => {
       setResendCooldown((prev) => (prev > 1 ? prev - 1 : 0));
     }, 1000);
+
     return () => clearInterval(timer);
   }, [resendCooldown]);
 
@@ -72,7 +77,7 @@ export default function JSSAbhiyanLogin() {
 
   // Sync role with query param if it changes
   useEffect(() => {
-    if (queryRole && SUPPORTED_ROLES.includes(queryRole) && queryRole !== formData.role) {
+    if (queryRole && PUBLIC_ROLES.includes(queryRole) && queryRole !== formData.role) {
       setFormData((prev) => ({ ...prev, role: queryRole }));
       setOtpSent(false);
       setOtpValue("");
@@ -91,6 +96,7 @@ export default function JSSAbhiyanLogin() {
       const timer = setTimeout(() => {
         navigate(roleHomePath(targetRole), { replace: true });
       }, 100);
+
       return () => clearTimeout(timer);
     }
   }, [formData.role, queryRole, getSession, navigate]);
@@ -222,6 +228,10 @@ export default function JSSAbhiyanLogin() {
     }
   };
 
+  if (isInternalRedirect) {
+    return <Navigate to={`/internal-login?role=${queryRole}`} replace />;
+  }
+
   return (
     <div
       className="min-h-screen flex items-center justify-center p-3 sm:p-6 lg:p-8"
@@ -263,10 +273,10 @@ export default function JSSAbhiyanLogin() {
               <span>जन आरोग्य परियोजना • Login Portal</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight" style={{ color: DARK_NAVY }}>
-              Welcome Back
+              Welcome to Jan Arogya Pariyojana
             </h1>
             <p className="text-xs sm:text-sm font-medium text-gray-500 mt-1">
-              Sign in to access your account &amp; services
+              Access your applicant, donor, or employee account.
             </p>
             <div className="flex items-center gap-1.5 mt-2.5">
               <div className="w-10 h-1 rounded-full" style={{ background: PRIMARY_GREEN }} />
@@ -276,130 +286,88 @@ export default function JSSAbhiyanLogin() {
 
           {/* Form Fields */}
           <div className="space-y-4 sm:space-y-5">
-            {/* Login as Dropdown */}
+            {/* Login as Role Cards */}
             <div>
               <label
-                className="block text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5"
+                className="block text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-1.5"
                 style={{ color: DARK_NAVY }}
               >
                 <CheckCircle2 size={15} style={{ color: PRIMARY_GREEN }} />
                 <span>Login as / लॉगिन प्रकार</span>
               </label>
-              <div className="relative" id="role-dropdown-container">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isRoleMenuOpen) {
-                      const el = document.getElementById("role-dropdown-container");
-                      if (el) {
-                        const rect = el.getBoundingClientRect();
-                        const spaceBelow = window.innerHeight - rect.bottom;
-                        setOpenRoleMenuUpward(spaceBelow < 220 && rect.top > spaceBelow);
-                      }
-                    }
-                    setIsRoleMenuOpen(!isRoleMenuOpen);
-                  }}
-                  className="w-full h-12 pl-10 pr-10 bg-white border-2 rounded-xl text-sm font-bold text-left transition-all focus:outline-none flex items-center relative z-20 hover:border-gray-300"
-                  style={{
-                    borderColor: isRoleMenuOpen ? PRIMARY_GREEN : "#e5e7eb",
-                    color: DARK_NAVY
-                  }}
-                >
-                  <div className="absolute left-3" style={{ color: PRIMARY_GREEN }}>
-                    {formData.role === "applicant" && <User size={18} />}
-                    {formData.role === "donor" && <HeartHandshake size={18} />}
-                    {formData.role === "employee" && <Briefcase size={18} />}
-                    {formData.role === "pharmacy" && <Briefcase size={18} />}
-                    {formData.role === "doctor" && <Briefcase size={18} />}
-                    {formData.role === "cardHolder" && <CreditCard size={18} />}
-                    {(formData.role === "admin" || formData.role === "staff" || formData.role === "superadmin") && <Shield size={18} />}
-                  </div>
-                  <span className="truncate">
-                    {formData.role === "applicant" ? "Applicant (अभ्यर्थी)" :
-                      formData.role === "donor" ? "Donor (दाता)" :
-                        formData.role === "employee" ? "Employee (कर्मचारी)" :
-                          formData.role === "pharmacy" ? "Pharmacy (फार्मेसी)" :
-                            formData.role === "doctor" ? "Doctor (डॉक्टर)" :
-                              formData.role === "cardHolder" ? "Card Holder (कार्ड धारक)" :
-                                formData.role === "staff" ? "Administrative Staff (प्रशासनिक कर्मचारी)" :
-                                  "Administrator (व्यवस्थापक)"}
-                  </span>
-                  <div
-                    className="absolute right-3 transition-transform duration-300"
-                    style={{ transform: isRoleMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                  >
-                    <ChevronDown size={18} className="text-gray-400" />
-                  </div>
-                </button>
-
-                {/* Dropdown Menu */}
-                {isRoleMenuOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-10"
-                      onClick={() => setIsRoleMenuOpen(false)}
-                    />
-                    <div
-                      className={`absolute left-0 right-0 bg-white border-2 rounded-2xl shadow-2xl overflow-y-auto overflow-x-hidden overscroll-contain max-h-[min(200px,35vh)] sm:max-h-[280px] z-30 animate-in fade-in duration-200 ${
-                        openRoleMenuUpward
-                          ? "bottom-full mb-2 slide-in-from-bottom-2"
-                          : "top-full mt-2 slide-in-from-top-2"
+              <div
+                id="role-selector-container"
+                role="radiogroup"
+                aria-label="Login as role"
+                className="flex flex-col gap-2.5"
+              >
+                {[
+                  { value: "applicant", label: "Applicant", hindi: "अभ्यर्थी", icon: User },
+                  { value: "donor", label: "Donor", hindi: "दाता", icon: HeartHandshake },
+                  { value: "employee", label: "Employee", hindi: "कर्मचारी", icon: Briefcase },
+                ].map((opt) => {
+                  const Icon = opt.icon;
+                  const active = formData.role === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      data-role={opt.value}
+                      onClick={() => {
+                        setFormData((p) => ({ ...p, role: opt.value }));
+                        setSearchParams({ role: opt.value });
+                        setOtpSent(false);
+                        setOtpValue("");
+                        setResendCooldown(0);
+                        setError("");
+                      }}
+                      className={`w-full px-4 py-3 rounded-xl border-2 flex items-center gap-3.5 text-left transition-all duration-200 cursor-pointer group ${
+                        active
+                          ? "shadow-sm"
+                          : "bg-white hover:bg-gray-50/80 hover:border-gray-300"
                       }`}
-                      style={{ borderColor: "#bbf7d0" }}
+                      style={{
+                        backgroundColor: active ? "#f0fdf4" : "#ffffff",
+                        borderColor: active ? PRIMARY_GREEN : "#e5e7eb",
+                        color: DARK_NAVY,
+                      }}
                     >
-                      {[
-                        { value: "applicant", label: "Applicant", hindi: "आवेदक", icon: User },
-                        { value: "employee", label: "Employee", hindi: "कर्मचारी", icon: Briefcase },
-                        //{ value: "cardHolder", label: "Card Holder", hindi: "कार्ड धारक", icon: CreditCard },
-                        // { value: "pharmacy", label: "Pharmacy", hindi: "फार्मेसी", icon: Briefcase },
-                        { value: "staff", label: "Administrative Staff", hindi: "प्रशासनिक कर्मचारी", icon: Shield },
-                        { value: "donor", label: "Donor", hindi: "दाता", icon: HeartHandshake },
-                        { value: "admin", label: "Administrator", hindi: "व्यवस्थापक (Admin)", icon: ShieldCheck },
-                      ].map((opt) => {
-                        const Icon = opt.icon;
-                        const active = formData.role === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setFormData(p => ({ ...p, role: opt.value }));
-                              setSearchParams({ role: opt.value });
-                              setIsRoleMenuOpen(false);
-                              setOtpSent(false);
-                              setOtpValue("");
-                              setResendCooldown(0);
-                              setError("");
-                            }}
-                            className="w-full px-4 py-3 flex items-center gap-3 transition-all duration-200 text-left group"
-                            style={{
-                              background: active ? "#f0fdf4" : "transparent",
-                              color: active ? PRIMARY_GREEN : DARK_NAVY
-                            }}
-                          >
-                            <div
-                              className={`p-2 rounded-lg transition-colors ${active
-                                ? 'bg-[#176B38] text-white'
-                                : 'bg-gray-50 text-gray-400 group-hover:bg-green-50 group-hover:text-[#176B38]'
-                                }`}
-                            >
-                              <Icon size={16} />
-                            </div>
-                            <div className="flex flex-col min-w-0">
-                              <span className="text-sm font-bold truncate">{opt.label}</span>
-                              <span className={`text-[10px] font-medium truncate ${active ? 'text-[#176B38]' : 'text-gray-400'}`}>
-                                {opt.hindi}
-                              </span>
-                            </div>
-                            {active && (
-                              <div className="ml-auto w-1.5 h-1.5 rounded-full bg-[#176B38]" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
+                      <div
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          active
+                            ? "bg-[#176B38] text-white"
+                            : "bg-gray-100 text-gray-500 group-hover:bg-green-50 group-hover:text-[#176B38]"
+                        }`}
+                      >
+                        <Icon size={18} />
+                      </div>
+                      <div className="flex flex-col min-w-0 flex-1">
+                        <span
+                          className="text-sm font-bold truncate"
+                          style={{ color: active ? PRIMARY_GREEN : DARK_NAVY }}
+                        >
+                          {opt.label}
+                        </span>
+                        <span
+                          className={`text-xs font-medium truncate ${
+                            active ? "text-[#176B38]/85" : "text-gray-500"
+                          }`}
+                        >
+                          {opt.hindi}
+                        </span>
+                      </div>
+                      <div className="shrink-0 ml-2 flex items-center justify-center">
+                        {active ? (
+                          <CheckCircle2 size={20} style={{ color: PRIMARY_GREEN }} />
+                        ) : (
+                          <span className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-[#176B38]/50 transition-colors" />
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -720,7 +688,7 @@ export default function JSSAbhiyanLogin() {
             {!isPasswordlessRole && formData.role !== "admin" && (
               <div className="text-right">
                 <Link
-                  to="/forgot-password"
+                  to={`/forgot-password?role=${formData.role}`}
                   className="text-xs font-bold hover:underline"
                   style={{ color: PRIMARY_GREEN }}
                 >

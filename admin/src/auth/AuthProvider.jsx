@@ -78,6 +78,7 @@ export function AuthProvider({ children }) {
     const publicPaths = [
       "/",
       "/login",
+      "/internal-login",
       "/admin-portal-login",
       "/landing",
       "/about",

@@ -1040,7 +1040,7 @@ function SharedLayout({ children, navigate }) {
             }}
           >
             <a
-              href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
+              href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/login")}?role=applicant`}
               className="header-joinus-btn"
               style={{
                 background: "#07552E",
@@ -1252,7 +1252,7 @@ function SharedLayout({ children, navigate }) {
             </div>
           </div>
           <a
-            href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/")}?role=applicant`}
+            href={`${import.meta.env.VITE_ACCOUNT_LOGIN_URL || (import.meta.env.DEV ? "http://localhost:5174/login" : "https://profile.janarogyapariyojana.com/login")}?role=applicant`}
             className="header-joinus-btn-mobile"
             style={{
               background: "#07552E",

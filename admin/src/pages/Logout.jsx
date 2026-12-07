@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Navigate, useSearchParams, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
+import { getLoginPathForRole } from "../auth/auth";
 
 /**
  * Resolve configured landing website base URL
@@ -48,6 +49,6 @@ export default function Logout() {
     return null;
   }
 
-  const targetPath = roleParam ? `/login?role=${roleParam}` : "/login";
+  const targetPath = getLoginPathForRole(roleParam);
   return <Navigate to={targetPath} replace />;
 }

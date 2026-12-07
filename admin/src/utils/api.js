@@ -1,4 +1,4 @@
-import { getSession, getRoleFromPath, clearSession } from "../auth/auth.js";
+import { getSession, getRoleFromPath, clearSession, getLoginPathForRole } from "../auth/auth.js";
 
 // Prefer explicit env vars, but safely fall back to Vite proxy (/api). Trigger reload.
 const RAW_API_BASE_URL =
@@ -138,9 +138,9 @@ export async function apiRequest(endpoint, options = {}) {
           clearSession(tokenRole);
 
           const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
-          const publicPaths = ["/", "/login", "/admin-portal-login"];
+          const publicPaths = ["/", "/login", "/internal-login", "/admin-portal-login"];
           if (!publicPaths.includes(currentPath)) {
-            window.location.href = `/login?role=${tokenRole}`;
+            window.location.href = getLoginPathForRole(tokenRole);
           }
         }
       }

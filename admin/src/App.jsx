@@ -212,8 +212,8 @@ function App() {
         <Toaster containerStyle={{ zIndex: 11000 }} />
         <Router>
           <Routes>
-            {/* Frontend default route - Login page */}
-            <Route path="/" element={<Login />} />
+            {/* Frontend default route - Internal Portal Login */}
+            <Route path="/" element={<Navigate to="/internal-login?role=admin" replace />} />
 
             {/* Landing/Public pages - accessible without authentication */}
             <Route path="/landing" element={<LandingDashboard />} />
@@ -232,6 +232,7 @@ function App() {
 
             {/* Login page - always accessible */}
             <Route path="/login" element={<Login />} />
+            <Route path="/internal-login" element={<AdminLogin />} />
             <Route path="/admin-portal-login" element={<AdminLogin />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/student-register" element={<StudentRegistration />} />

@@ -88,7 +88,7 @@ export default function ApplicantDashboardNotice({ style = {} }) {
         .jap-applicant-notice-btn:active {
           transform: scale(0.98);
         }
-        @media (max-width: 768px) {
+        @media (max-width: 767px) {
           .jap-applicant-notice {
             flex-direction: column;
             align-items: stretch;
@@ -111,7 +111,7 @@ export default function ApplicantDashboardNotice({ style = {} }) {
             font-size: 12px;
           }
           .jap-applicant-notice-btn {
-            align-self: flex-start;
+            align-self: center;
             padding: 8px 14px;
             font-size: 13px;
           }

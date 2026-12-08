@@ -2719,6 +2719,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { UsersRound, HandHeart, Stethoscope, Flower2, Award, BookOpen, Target } from "lucide-react";
 import FloatingContactIcons from "../components/FloatingContactIcons";
 import HomeMediaGalleryPreview from "../components/HomeMediaGalleryPreview";
+import ApplicantDashboardNotice from "../components/ApplicantDashboardNotice";
 import myGovLogo from "../assets/jss1.png";
 import unicefLogo from "../assets/jss2.png";
 import nitiAayogLogo from "../assets/jss3.jpeg";
@@ -6504,6 +6505,19 @@ function HomePage({ onNavigate }) {
       {/* Vacancies Band */}
       <div style={{ marginTop: 24 }}>
         <VacanciesBand items={vacancies} />
+      </div>
+
+      {/* Applicant Dashboard Notice */}
+      <div
+        style={{
+          maxWidth: 1400,
+          width: "100%",
+          margin: "18px auto 0",
+          padding: "0 clamp(14px, 3vw, 40px)",
+          boxSizing: "border-box",
+        }}
+      >
+        <ApplicantDashboardNotice />
       </div>
 
       {/* TEMP-DISABLED: portal-section */}

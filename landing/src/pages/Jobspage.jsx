@@ -9,6 +9,7 @@ import {
   Play,
 } from "lucide-react";
 import { jobPostingsAPI, landingConfigAPI } from "../utils/api.js";
+import ApplicantDashboardNotice from "../components/ApplicantDashboardNotice";
 
 const GREEN = "#3AB000";
 
@@ -1535,6 +1536,9 @@ export default function JobsPage() {
               </div>
             )}
           </div>
+
+          {/* Applicant Dashboard Notice */}
+          <ApplicantDashboardNotice style={{ marginBottom: 32 }} />
 
           {/* Old Vacancies (visible but not clickable) */}
           <div>

@@ -17,6 +17,7 @@ import QuestionBank from "./pages/QuestionBank/QuestionBank.jsx";
 import CreatePaper from "./pages/CreatePaper/CreatePaper.jsx";
 import TestResult from "./pages/TestResult/TestResult.jsx";
 import Exam from "./pages/MyExam/MyExam.jsx";
+import MockTestPage from "./pages/applicant/MockTestPage.jsx";
 import MOUForm from "./pages/MyExam/MOUForm.jsx";
 import ReExam from "./pages/ReExam/ReExam.jsx";
 import Unassigned from "./pages/Unassigned/Unassigned.jsx";
@@ -339,6 +340,14 @@ function App() {
                 element={
                   <RequireRole allow={["applicant"]}>
                     <Exam />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/mock-test"
+                element={
+                  <RequireRole allow={["applicant"]}>
+                    <MockTestPage />
                   </RequireRole>
                 }
               />

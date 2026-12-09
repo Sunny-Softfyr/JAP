@@ -37,7 +37,8 @@ import {
   Award,
   Stethoscope,
   HeartHandshake,
-  PieChart
+  PieChart,
+  ClipboardList
 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { meetingAPI } from "../utils/api";
@@ -178,6 +179,7 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
     if (role === "applicant") {
       base.splice(3, 0,
         { name: "My Exam", icon: Bell, path: "/my-exam" },
+        { name: "Mock Test", icon: ClipboardList, path: "/mock-test" },
         // { name: "Refund Request", icon: Shield, path: "/applicant/refund" },
         { name: "Transactions", icon: CreditCard, path: "/transactions" },
         { name: "My Donations", icon: HeartHandshake, path: "/applicant/donations" }

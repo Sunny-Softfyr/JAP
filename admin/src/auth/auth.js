@@ -185,6 +185,7 @@ export function getRoleFromPath(pathname = window.location?.pathname || "") {
     pathname.startsWith("/applicant/") ||
     pathname === "/applicant" ||
     pathname === "/my-exam" ||
+    pathname === "/mock-test" ||
     pathname === "/transactions" ||
     pathname.startsWith("/mou/process/")
   ) {

@@ -174,6 +174,18 @@ export const notificationsAPI = {
 };
 
 /**
+ * Blogs API (Public)
+ */
+export const blogAPI = {
+  getAll: async () => {
+    return apiRequest("/blogs", { method: "GET" });
+  },
+  getById: async (id) => {
+    return apiRequest(`/blogs/${encodeURIComponent(id)}`, { method: "GET" });
+  },
+};
+
+/**
  * Payments API
  */
 export const paymentsAPI = {

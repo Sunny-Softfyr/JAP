@@ -266,6 +266,37 @@ const CertificateTemplate = ({ exam, templateRef }) => {
           </div>
         </div>
       </div>
+
+      {showBackLeaveModal && (
+        <div className="fixed inset-0 z-[120] bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white text-gray-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-gray-200">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">
+              Are you sure you want to leave the examination?
+            </h3>
+            <p className="text-sm text-gray-600 leading-relaxed mb-5">
+              If you go back now, your current examination will be submitted. You will not be able to continue this attempt.
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                disabled={submittingAttempt}
+                onClick={() => setShowBackLeaveModal(false)}
+                className="px-4 py-2 rounded-md border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={submittingAttempt}
+                onClick={() => handleSubmitExam(false)}
+                className="px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {submittingAttempt ? t.submitting : "Yes, Submit Exam"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -364,6 +395,37 @@ const MOUAgreementTemplate = ({ exam, templateRef }) => {
           </div>
         </div>
       </div>
+
+      {showBackLeaveModal && (
+        <div className="fixed inset-0 z-[120] bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white text-gray-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-gray-200">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">
+              Are you sure you want to leave the examination?
+            </h3>
+            <p className="text-sm text-gray-600 leading-relaxed mb-5">
+              If you go back now, your current examination will be submitted. You will not be able to continue this attempt.
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                disabled={submittingAttempt}
+                onClick={() => setShowBackLeaveModal(false)}
+                className="px-4 py-2 rounded-md border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={submittingAttempt}
+                onClick={() => handleSubmitExam(false)}
+                className="px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {submittingAttempt ? t.submitting : "Yes, Submit Exam"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -381,6 +443,9 @@ export default function MyExam() {
   const [warnings, setWarnings] = useState([]);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [submittingAttempt, setSubmittingAttempt] = useState(false);
+  const [showBackLeaveModal, setShowBackLeaveModal] = useState(false);
+  const backGuardPushedRef = useRef(false);
+  const submittingAttemptRef = useRef(false);
   const [shuffledQuestions, setShuffledQuestions] = useState([]);
   const [submissionResult, setSubmissionResult] = useState(null);
   const [reviewData, setReviewData] = useState(null);
@@ -779,6 +844,30 @@ export default function MyExam() {
   }, [step]);
 
   useEffect(() => {
+    if (step !== STEP.running) {
+      backGuardPushedRef.current = false;
+      setShowBackLeaveModal(false);
+      return;
+    }
+
+    if (!backGuardPushedRef.current) {
+      window.history.pushState({ myExamBackGuard: true }, "", window.location.href);
+      backGuardPushedRef.current = true;
+    }
+
+    const onPopState = () => {
+      if (submittingAttemptRef.current) return;
+      window.history.pushState({ myExamBackGuard: true }, "", window.location.href);
+      setShowBackLeaveModal(true);
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [step]);
+
+  useEffect(() => {
     return () => {
       stopMediaAndRecorders();
     };
@@ -910,7 +999,8 @@ export default function MyExam() {
   };
 
   const handleSubmitExam = async (auto = false) => {
-    if (!selectedExam || submittingAttempt) return;
+    if (!selectedExam || submittingAttemptRef.current) return;
+    submittingAttemptRef.current = true;
     setSubmittingAttempt(true);
     try {
       const response = await createPaperAPI.submitAttempt(selectedExam._id || selectedExam.id, {
@@ -927,11 +1017,13 @@ export default function MyExam() {
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => { });
       }
+      setShowBackLeaveModal(false);
       setStep(STEP.submitted);
       await loadStudentExams();
     } catch (e) {
       setError(e.message || "Failed to submit exam attempt.");
     } finally {
+      submittingAttemptRef.current = false;
       setSubmittingAttempt(false);
     }
   };
@@ -1716,6 +1808,37 @@ export default function MyExam() {
           )}
         </div>
       </div>
+
+      {showBackLeaveModal && (
+        <div className="fixed inset-0 z-[120] bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white text-gray-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-gray-200">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">
+              Are you sure you want to leave the examination?
+            </h3>
+            <p className="text-sm text-gray-600 leading-relaxed mb-5">
+              If you go back now, your current examination will be submitted. You will not be able to continue this attempt.
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                disabled={submittingAttempt}
+                onClick={() => setShowBackLeaveModal(false)}
+                className="px-4 py-2 rounded-md border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={submittingAttempt}
+                onClick={() => handleSubmitExam(false)}
+                className="px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {submittingAttempt ? t.submitting : "Yes, Submit Exam"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

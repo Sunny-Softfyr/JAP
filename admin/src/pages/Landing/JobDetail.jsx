@@ -4333,7 +4333,9 @@ export default function JobDetail() {
                   type="button"
                   onClick={async () => {
                     if (job.advertisementFile && job.advertisementFile.trim()) {
-                      window.open(resolveFileUrl(job.advertisementFile), "_blank", "noopener,noreferrer");
+                      const fileUrl = new URL(resolveFileUrl(job.advertisementFile));
+fileUrl.searchParams.set("download", "1");
+window.open(fileUrl.toString(), "_blank", "noopener,noreferrer");
                       return;
                     }
                     setDownloading("en");
@@ -4441,7 +4443,9 @@ export default function JobDetail() {
                   type="button"
                   onClick={async () => {
                     if (job.advertisementFileHi && job.advertisementFileHi.trim()) {
-                      window.open(resolveFileUrl(job.advertisementFileHi), "_blank", "noopener,noreferrer");
+                      const fileUrl = new URL(resolveFileUrl(job.advertisementFileHi));
+fileUrl.searchParams.set("download", "1");
+window.open(fileUrl.toString(), "_blank", "noopener,noreferrer");
                       return;
                     }
                     setDownloading("hi");

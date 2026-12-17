@@ -3,6 +3,7 @@ import { body, validationResult } from "express-validator";
 import JobPosting from "../models/JobPosting.js";
 import Application from "../models/Application.js";
 import { authenticate } from "../middleware/auth.js";
+import { toRelativeFilePath, normalizeFileFields } from "../utils/fileUrl.js";
 
 const router = express.Router();
 
@@ -112,7 +113,9 @@ router.get("/", async (req, res) => {
     res.json({
       success: true,
       data: {
-        postings: postingsWithCounts,
+        postings: postingsWithCounts.map((p) =>
+          normalizeFileFields(p, ["advertisementFile", "advertisementFileHi"], req)
+        ),
         pagination: {
           page: parseInt(page),
           limit: limitVal,
@@ -258,7 +261,9 @@ router.get("/:id", async (req, res) => {
 
     res.json({
       success: true,
-      data: { posting },
+      data: {
+        posting: normalizeFileFields(posting, ["advertisementFile", "advertisementFileHi"], req),
+      },
     });
   } catch (error) {
     console.error("Get job posting error:", error);
@@ -356,8 +361,8 @@ router.post(
         // Ensure feeStructure is saved
         feeStructure: req.body.feeStructure || {},
         // Ensure advertisement files are saved
-        advertisementFile: req.body.advertisementFile || "",
-        advertisementFileHi: req.body.advertisementFileHi || "",
+        advertisementFile: toRelativeFilePath(req.body.advertisementFile || ""),
+        advertisementFileHi: toRelativeFilePath(req.body.advertisementFileHi || ""),
         createdBy: req.user.id,
       };
 
@@ -437,8 +442,8 @@ router.put(
         // Ensure feeStructure is updated
         feeStructure: req.body.feeStructure || posting.feeStructure || {},
         // Ensure advertisement files are updated
-        advertisementFile: req.body.advertisementFile !== undefined ? req.body.advertisementFile : posting.advertisementFile,
-        advertisementFileHi: req.body.advertisementFileHi !== undefined ? req.body.advertisementFileHi : posting.advertisementFileHi,
+        advertisementFile: req.body.advertisementFile !== undefined ? toRelativeFilePath(req.body.advertisementFile) : posting.advertisementFile,
+        advertisementFileHi: req.body.advertisementFileHi !== undefined ? toRelativeFilePath(req.body.advertisementFileHi) : posting.advertisementFileHi,
       };
 
       Object.assign(posting, updateData);

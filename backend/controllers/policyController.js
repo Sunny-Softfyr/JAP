@@ -14,14 +14,9 @@ if (!fs.existsSync(policyDir)) {
   console.log("✅ Created policy upload directory:", policyDir);
 }
 
-// Helper: build public file URL
-const buildFileUrl = (req, filename) => {
-  const protocol = req.protocol || "http";
-  const host =
-    req.get("host") ||
-    process.env.BACKEND_URL ||
-    `localhost:${process.env.PORT || 3006}`;
-  return `${protocol}://${host}/api/files/policy/${filename}`;
+// Helper: store relative file path
+const buildFileUrl = (_req, filename) => {
+  return `/api/files/policy/${filename}`;
 };
 
 // @desc    Get all policies

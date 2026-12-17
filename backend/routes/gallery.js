@@ -8,6 +8,7 @@ import { upload } from "../middleware/upload.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { resolvePublicFileUrl } from "../utils/fileUrl.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -114,7 +115,13 @@ router.get("/", async (req, res) => {
       .populate("uploadedBy", "email name")
       .sort({ order: 1, createdAt: -1 });
 
-    const images = rawImages.map((img) => serializeGalleryImage(img, includePromo));
+    const images = rawImages.map((img) => {
+      const serialized = serializeGalleryImage(img, includePromo);
+      if (serialized?.imageUrl) {
+        serialized.imageUrl = resolvePublicFileUrl(serialized.imageUrl, req);
+      }
+      return serialized;
+    });
 
     res.setHeader("Cache-Control", "no-store");
     res.json({
@@ -267,13 +274,7 @@ router.post(
       // Save file to local storage
       fs.writeFileSync(filepath, req.file.buffer);
 
-      // Get base URL from request or environment
-      const protocol = req.protocol || "http";
-      const host = req.get("host") || process.env.BACKEND_URL || `localhost:${process.env.PORT || 3006}`;
-      const baseUrl = `${protocol}://${host}`;
-
-      // Return full local file URL
-      const fileUrl = `${baseUrl}/api/files/gallery/${filename}`;
+      const fileUrl = `/api/files/gallery/${filename}`;
 
       const gallery = new Gallery({
         title: req.body.title || "",

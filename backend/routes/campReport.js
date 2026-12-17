@@ -82,11 +82,7 @@ router.post('/', authenticate, uploadMedia.array('media', 10), async (req, res) 
         // Save file locally
         fs.writeFileSync(filepath, file.buffer);
 
-        // Get base URL
-        const protocol = req.protocol || "http";
-        const host = req.get("host") || process.env.BACKEND_URL || `localhost:${process.env.PORT || 3006}`;
-        const baseUrl = `${protocol}://${host}`;
-        const fileUrl = `${baseUrl}/api/files/camp_reports/${filename}`;
+        const fileUrl = `/api/files/camp_reports/${filename}`;
 
         if (isVideo) {
           uploadedVideos.push(fileUrl);
@@ -206,10 +202,7 @@ router.put('/:id', authenticate, uploadMedia.array('media', 10), async (req, res
 
         fs.writeFileSync(filepath, file.buffer);
 
-        const protocol = req.protocol || "http";
-        const host = req.get("host") || process.env.BACKEND_URL || `localhost:${process.env.PORT || 3006}`;
-        const baseUrl = `${protocol}://${host}`;
-        const fileUrl = `${baseUrl}/api/files/camp_reports/${filename}`;
+        const fileUrl = `/api/files/camp_reports/${filename}`;
 
         if (isVideo) {
           newUploadedVideos.push(fileUrl);

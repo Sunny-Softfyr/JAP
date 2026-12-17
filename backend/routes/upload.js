@@ -4,6 +4,7 @@ import { authenticate } from "../middleware/auth.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { resolvePublicFileUrl } from "../utils/fileUrl.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,10 +54,8 @@ if (!fs.existsSync(doctorsDir)) {
   console.log("✅ Created doctors directory:", doctorsDir);
 }
 
-const createPublicFileUrl = (req, relativePath) => {
-  const protocol = req.protocol || "http";
-  const host = req.get("host") || process.env.BACKEND_URL || `localhost:${process.env.PORT || 3006}`;
-  return `${protocol}://${host}/api/files/${relativePath.replace(/\\/g, "/")}`;
+const createPublicFileUrl = (_req, relativePath) => {
+  return `/api/files/${relativePath.replace(/\\/g, "/").replace(/^\/+/, "")}`;
 };
 
 /**
@@ -184,19 +183,15 @@ router.post("/advertisement", uploadPDF.single("file"), async (req, res) => {
     // Save file to local storage
     fs.writeFileSync(filepath, req.file.buffer);
 
-    // Get base URL from request or environment
-    const protocol = req.protocol || "http";
-    const host = req.get("host") || process.env.BACKEND_URL || `localhost:${process.env.PORT || 3006}`;
-    const baseUrl = `${protocol}://${host}`;
-
-    // Return full local file URL
-    const fileUrl = `${baseUrl}/api/files/advertisements/${filename}`;
+    const relativePath = `/api/files/advertisements/${filename}`;
 
     res.json({
       success: true,
       message: "File uploaded successfully",
       data: {
-        url: fileUrl,
+        url: relativePath,
+        relativePath,
+        publicUrl: resolvePublicFileUrl(relativePath, req),
         filename: filename,
       },
     });

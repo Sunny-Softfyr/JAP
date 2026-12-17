@@ -20,14 +20,9 @@ if (!fs.existsSync(lettersDir)) {
   console.log("✅ Created letters upload directory:", lettersDir);
 }
 
-// Helper: build public file URL
-const buildFileUrl = (req, filename) => {
-  const protocol = req.protocol || "http";
-  const host =
-    req.get("host") ||
-    process.env.BACKEND_URL ||
-    `localhost:${process.env.PORT || 3006}`;
-  return `${protocol}://${host}/api/files/letters/${filename}`;
+// Helper: store relative file path
+const buildFileUrl = (_req, filename) => {
+  return `/api/files/letters/${filename}`;
 };
 
 // Helper: normalize designation to canonical post for matching

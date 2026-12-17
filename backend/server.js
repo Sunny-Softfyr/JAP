@@ -194,20 +194,35 @@ app.use("/api/uploads", express.static(uploadsPath, {
   }
 }));
 
-app.use("/api/files", express.static(uploadsPath, {
-  setHeaders: (res, filePath) => {
-    // Enable CORS for static files
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+app.use("/api/files", (req, res, next) => {
+  const forceDownload = req.query?.download === "1" || req.query?.download === "true";
+  express.static(uploadsPath, {
+    setHeaders: (resObj, filePath) => {
+      resObj.setHeader('Access-Control-Allow-Origin', '*');
+      resObj.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+      resObj.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      resObj.setHeader('X-Content-Type-Options', 'nosniff');
 
-    // Set proper Content-Type for PDFs
-    if (filePath.endsWith('.pdf')) {
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'inline; filename="' + path.basename(filePath) + '"');
+      const ext = path.extname(filePath).toLowerCase();
+      const mimeMap = {
+        '.pdf': 'application/pdf',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.webp': 'image/webp',
+        '.gif': 'image/gif',
+        '.svg': 'image/svg+xml',
+      };
+      if (mimeMap[ext]) {
+        resObj.setHeader('Content-Type', mimeMap[ext]);
+      }
+      const disp = forceDownload ? 'attachment' : 'inline';
+      resObj.setHeader('Content-Disposition', `${disp}; filename="${path.basename(filePath)}"`);
     }
-  }
-}));
+  })(req, res, () => {
+    res.status(404).json({ success: false, error: 'File not found' });
+  });
+});
 
 // Health check
 app.get("/health", (req, res) => {

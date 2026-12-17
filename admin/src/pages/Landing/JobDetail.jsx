@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { jobPostingsAPI, paymentsAPI } from "../../utils/api.js";
+import { resolveFileUrl } from "../../utils/fileUrl.js";
 import { generateApplicationSlipPdf } from "../../../../landing/src/utils/applicationSlipPdf.js";
 import FloatingContactIcons from "../../components/FloatingContactIcons";
 import logo from "../../assets/jan-arogya-full-logo.png";
@@ -4332,7 +4333,7 @@ export default function JobDetail() {
                   type="button"
                   onClick={async () => {
                     if (job.advertisementFile && job.advertisementFile.trim()) {
-                      window.open(job.advertisementFile, "_blank");
+                      window.open(resolveFileUrl(job.advertisementFile), "_blank", "noopener,noreferrer");
                       return;
                     }
                     setDownloading("en");
@@ -4440,7 +4441,7 @@ export default function JobDetail() {
                   type="button"
                   onClick={async () => {
                     if (job.advertisementFileHi && job.advertisementFileHi.trim()) {
-                      window.open(job.advertisementFileHi, "_blank");
+                      window.open(resolveFileUrl(job.advertisementFileHi), "_blank", "noopener,noreferrer");
                       return;
                     }
                     setDownloading("hi");

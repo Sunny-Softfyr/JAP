@@ -2719,6 +2719,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { UsersRound, HandHeart, Stethoscope, Flower2, Award, BookOpen, Target } from "lucide-react";
 import FloatingContactIcons from "../components/FloatingContactIcons";
 import HomeMediaGalleryPreview from "../components/HomeMediaGalleryPreview";
+import HomeBlogsSection from "../components/HomeBlogsSection";
 import ApplicantDashboardNotice from "../components/ApplicantDashboardNotice";
 import myGovLogo from "../assets/jss1.png";
 import unicefLogo from "../assets/jss2.png";
@@ -6772,6 +6773,9 @@ function HomePage({ onNavigate }) {
 
       {/* Redesigned Premium Public Notice Section */}
       <PublicNoticeSection />
+
+      {/* Public Blogs Section */}
+      <HomeBlogsSection />
 
       {/* Premium Healthcare Donation Campaign Banner */}
       <DonationBanner />

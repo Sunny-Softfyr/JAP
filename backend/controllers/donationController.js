@@ -4,6 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import mongoose from "mongoose";
 import DonationPurpose from "../models/DonationPurpose.js";
+import { resolvePublicFileUrl } from "../utils/fileUrl.js";
 import Donation from "../models/Donation.js";
 import SampleDonation from "../models/SampleDonation.js";
 import DonationPayment from "../models/DonationPayment.js";
@@ -1708,9 +1709,7 @@ export async function uploadPurposeImage(req, res) {
 
     fs.writeFileSync(targetPath, req.file.buffer);
 
-    const protocol = req.protocol || "http";
-    const host = req.get("host") || `localhost:${process.env.PORT || 3006}`;
-    const url = `${protocol}://${host}/api/files/donations/purposes/${filename}`;
+    const relativePath = `/api/files/donations/purposes/${filename}`;
 
     await writeAuditLog({
       action: "PURPOSE_IMAGE_UPLOADED",
@@ -1724,8 +1723,9 @@ export async function uploadPurposeImage(req, res) {
       success: true,
       data: {
         filename,
-        relativePath: `/api/files/donations/purposes/${filename}`,
-        url,
+        relativePath,
+        url: relativePath,
+        publicUrl: resolvePublicFileUrl(relativePath, req),
       },
     });
   } catch (error) {

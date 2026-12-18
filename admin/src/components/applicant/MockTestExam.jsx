@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock, Monitor } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Clock, Mic, Monitor, Video } from "lucide-react";
 
 function formatTimer(seconds) {
   const safe = Math.max(0, seconds);
@@ -14,11 +14,34 @@ export default function MockTestExam({
   answers = {},
   currentIndex = 0,
   timeLeft = 0,
+  mediaStream = null,
   onSelectAnswer,
   onNavigate,
   onConfirmSubmit,
 }) {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+    videoEl.srcObject = mediaStream || null;
+    if (mediaStream) {
+      videoEl.play?.().catch(() => { });
+    }
+    return () => {
+      if (videoEl) {
+        videoEl.srcObject = null;
+      }
+    };
+  }, [mediaStream]);
+
+  const hasLiveAudio = Boolean(
+    mediaStream?.getAudioTracks?.().some((t) => t.readyState === "live" && t.enabled)
+  );
+  const hasLiveVideo = Boolean(
+    mediaStream?.getVideoTracks?.().some((t) => t.readyState === "live" && t.enabled)
+  );
 
   const safeQuestions = Array.isArray(questions) ? questions : [];
   const safeAnswers = answers && typeof answers === "object" ? answers : {};
@@ -32,53 +55,80 @@ export default function MockTestExam({
   if (!currentQuestion) return null;
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
+    <div className="min-h-screen bg-slate-900 text-white overflow-x-hidden">
       {/* Green Top Examination Header (matching MyExam) */}
-      <div className="bg-[#3AB000] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <Monitor size={20} /> Mock Test – District Manager
+      <div className="bg-[#3AB000] px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-base sm:text-xl font-bold flex items-center gap-2">
+            <Monitor size={18} className="shrink-0" />
+            <span className="truncate">Mock Test</span>
           </h1>
-          <p className="text-sm text-[#d4f5a0]">
+          <p className="text-xs sm:text-sm text-[#d4f5a0]">
             Question {currentIndex + 1} / {totalQuestions}
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="font-semibold">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <div className="text-sm sm:text-base font-semibold">
             {answeredCount}/{totalQuestions}
           </div>
           <div
             data-testid="mock-test-timer"
-            className={`px-3 py-2 rounded font-semibold ${
-              isLowTime ? "bg-red-600 animate-pulse" : "bg-red-500"
-            }`}
+            className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded text-sm sm:text-base font-semibold ${isLowTime ? "bg-red-600 animate-pulse" : "bg-red-500"
+              }`}
           >
-            <Clock size={16} className="inline mr-1" />
+            <Clock size={15} className="inline mr-1" />
             {formatTimer(timeLeft)}
           </div>
         </div>
       </div>
 
-      {/* Main Content: Left Question Navigator + Right Question Panel */}
-      <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
-        <div className="space-y-4">
-          <div className="bg-white text-gray-900 rounded-lg p-3 shadow-sm border border-gray-100">
-            <p className="font-semibold mb-2">Question Navigator</p>
-            <div className="grid grid-cols-5 gap-2">
+      {/* Main Content: Left Camera + Question Navigator, Right Question Panel */}
+      <div className="max-w-7xl mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 sm:gap-6">
+        <div className="space-y-3 sm:space-y-4 min-w-0">
+          {/* Compact Live Camera & Microphone Status */}
+          <div
+            data-testid="mock-test-media-preview"
+            className="bg-white text-gray-900 rounded-lg p-2.5 sm:p-3 shadow-sm border border-gray-100 flex lg:flex-col items-center lg:items-stretch gap-3"
+          >
+            <div className="w-24 h-16 sm:w-28 sm:h-20 lg:w-full lg:h-32 rounded-md overflow-hidden bg-slate-950 shrink-0 relative">
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full object-cover"
+              />
+              <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-semibold">
+                <Video className="w-3 h-3 text-[#3AB000]" />
+                {hasLiveVideo ? "Camera Live" : "Camera"}
+              </span>
+            </div>
+            <div className="min-w-0 flex-1 flex flex-col justify-center gap-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a5000] bg-[#f0fce8] border border-[#b5e08a] rounded-md px-2 py-1 w-fit">
+                <Mic className="w-3.5 h-3.5 text-[#3AB000] shrink-0" />
+                <span>{hasLiveAudio ? "Microphone Active" : "Microphone"}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white text-gray-900 rounded-lg p-2.5 sm:p-3 shadow-sm border border-gray-100">
+            <p className="font-semibold text-sm sm:text-base mb-2">Question Navigator</p>
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 max-h-[220px] sm:max-h-[320px] lg:max-h-[380px] overflow-y-auto pr-1">
               {questions.map((q, idx) => {
                 const isAnswered = answers[q.id] !== undefined;
+                const isCurrent = idx === currentIndex;
                 return (
                   <button
                     key={q.id}
                     type="button"
                     data-qnav={idx + 1}
                     data-answered={isAnswered ? "true" : "false"}
+                    data-current={isCurrent ? "true" : "false"}
                     onClick={() => onNavigate(idx)}
-                    className={`h-9 rounded text-sm font-semibold border transition-all cursor-pointer ${
-                      isAnswered
-                        ? "bg-[#3AB000] text-white border-[#3AB000]"
-                        : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                    }`}
+                    className={`h-9 rounded text-sm font-semibold border transition-all cursor-pointer ${isAnswered
+                      ? "bg-[#3AB000] text-white border-[#3AB000]"
+                      : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                      } ${isCurrent ? "ring-2 ring-offset-1 ring-slate-900 font-bold" : ""}`}
                   >
                     {idx + 1}
                   </button>
@@ -90,7 +140,7 @@ export default function MockTestExam({
           <button
             type="button"
             onClick={() => setShowConfirmModal(true)}
-            className="w-full py-4 bg-red-600 hover:bg-red-700 text-white rounded-xl font-black transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
+            className="w-full py-3 sm:py-4 bg-red-600 hover:bg-red-700 text-white rounded-xl font-black text-sm sm:text-base transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
           >
             <CheckCircle2 size={18} />
             Submit Test
@@ -98,24 +148,21 @@ export default function MockTestExam({
         </div>
 
         {/* Question Panel */}
-        <div className="bg-white text-gray-900 rounded-lg p-6">
-          <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
-            <h2 className="text-lg font-semibold">
+        <div className="bg-white text-gray-900 rounded-lg p-3.5 sm:p-6 min-w-0">
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-3 sm:mb-4">
+            <h2 className="text-base sm:text-lg font-semibold">
               Question {currentIndex + 1} of {totalQuestions}
             </h2>
             <div className="flex items-center gap-3">
-              <span className="text-xs font-medium text-gray-500">
-                {currentQuestion.category}
-              </span>
               {answers[currentQuestion.id] !== undefined ? (
-                <span className="text-[#3AB000] text-sm font-semibold flex items-center gap-1">
+                <span className="text-[#3AB000] text-xs sm:text-sm font-semibold flex items-center gap-1">
                   <CheckCircle2 size={16} /> Answered
                 </span>
               ) : null}
             </div>
           </div>
 
-          <p className="text-base font-medium mb-4">
+          <p className="text-sm sm:text-base font-medium mb-4 break-words">
             {currentQuestion.question[language]}
           </p>
 
@@ -129,11 +176,10 @@ export default function MockTestExam({
                   data-option={opt.id}
                   aria-pressed={selected}
                   onClick={() => onSelectAnswer(currentQuestion.id, opt.id)}
-                  className={`w-full text-left p-3 border rounded cursor-pointer transition-colors ${
-                    selected
-                      ? "border-[#3AB000] bg-[#f0fce8] text-[#1a5000] font-medium"
-                      : "border-gray-200 bg-white text-gray-900 hover:bg-gray-50"
-                  }`}
+                  className={`w-full text-left p-2.5 sm:p-3 text-sm sm:text-base border rounded cursor-pointer transition-colors break-words ${selected
+                    ? "border-[#3AB000] bg-[#f0fce8] text-[#1a5000] font-medium"
+                    : "border-gray-200 bg-white text-gray-900 hover:bg-gray-50"
+                    }`}
                 >
                   <span className="font-semibold mr-2">{opt.id}.</span>
                   {opt[language]}
@@ -142,12 +188,12 @@ export default function MockTestExam({
             })}
           </div>
 
-          <div className="mt-6 flex justify-between">
+          <div className="mt-6 flex justify-between gap-2">
             <button
               type="button"
               disabled={currentIndex === 0}
               onClick={() => onNavigate(Math.max(0, currentIndex - 1))}
-              className="px-4 py-2 border border-gray-300 rounded text-gray-700 disabled:opacity-50 cursor-pointer"
+              className="px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded text-gray-700 disabled:opacity-50 cursor-pointer"
             >
               Previous
             </button>
@@ -157,7 +203,7 @@ export default function MockTestExam({
               onClick={() =>
                 onNavigate(Math.min(totalQuestions - 1, currentIndex + 1))
               }
-              className="px-4 py-2 bg-[#3AB000] text-white rounded hover:bg-[#2d8a00] disabled:opacity-50 cursor-pointer"
+              className="px-3 sm:px-4 py-2 text-sm sm:text-base bg-[#3AB000] text-white rounded hover:bg-[#2d8a00] disabled:opacity-50 cursor-pointer"
             >
               Next
             </button>

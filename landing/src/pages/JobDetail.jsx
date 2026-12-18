@@ -454,6 +454,7 @@ const navLinks = [
   { label: "OUR SERVICES", page: "/services" },
   { label: "CAREERS", page: "/jobs" },
   { label: "NEWS & NOTICES", page: "/notifications" },
+  { label: "BLOGS", page: "/blogs" },
   { label: "MEDIA GALLERY", page: "/gallery" },
   // { label: "VERIFICATION", page: "/verification" },
   { label: "CONTACT US", page: "/contacts" },

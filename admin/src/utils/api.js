@@ -2651,6 +2651,94 @@ export const landingConfigAPI = {
   },
 };
 
+function uploadPdfWithProgress(url, method, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const { token } = resolveAuthInfo();
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url, true);
+    if (token) {
+      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    }
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && typeof onProgress === "function") {
+        const pct = Math.round((event.loaded / event.total) * 100);
+        onProgress(pct);
+      }
+    };
+    xhr.onload = () => {
+      let data = null;
+      try {
+        data = JSON.parse(xhr.responseText || "{}");
+      } catch {
+        data = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && data?.success) {
+        resolve(data);
+      } else {
+        reject(new Error(data?.error || data?.message || `Upload failed (${xhr.status})`));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network error during PDF upload"));
+    const formData = new FormData();
+    formData.append("file", file);
+    xhr.send(formData);
+  });
+}
+
+async function fetchAuthorizedPdfBlob(endpoint, download = false) {
+  const { token } = resolveAuthInfo();
+  const suffix = download ? "?download=1" : "";
+  const response = await fetch(`${API_BASE_URL}${endpoint}${suffix}`, {
+    method: "GET",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) {
+    let errMsg = `Failed to load PDF (${response.status})`;
+    try {
+      const json = await response.json();
+      errMsg = json?.error || json?.message || errMsg;
+    } catch {
+      // ignore parse failure
+    }
+    throw new Error(errMsg);
+  }
+  return response.blob();
+}
+
+export const questionBankPdfAPI = {
+  getAdminList: async () => apiRequest("/question-bank-pdfs/admin/list", { method: "GET" }),
+  uploadPdf: (jobPostingId, file, onProgress) =>
+    uploadPdfWithProgress(
+      `${API_BASE_URL}/question-bank-pdfs/admin/${encodeURIComponent(jobPostingId)}`,
+      "POST",
+      file,
+      onProgress
+    ),
+  replacePdf: (jobPostingId, file, onProgress) =>
+    uploadPdfWithProgress(
+      `${API_BASE_URL}/question-bank-pdfs/admin/${encodeURIComponent(jobPostingId)}`,
+      "PUT",
+      file,
+      onProgress
+    ),
+  deletePdf: async (jobPostingId) =>
+    apiRequest(`/question-bank-pdfs/admin/${encodeURIComponent(jobPostingId)}`, {
+      method: "DELETE",
+    }),
+  fetchAdminPdfBlob: (jobPostingId, download = false) =>
+    fetchAuthorizedPdfBlob(
+      `/question-bank-pdfs/admin/${encodeURIComponent(jobPostingId)}/file`,
+      download
+    ),
+  getApplicantList: async () =>
+    apiRequest("/question-bank-pdfs/applicant/list", { method: "GET" }),
+  fetchApplicantPdfBlob: (jobPostingId, download = false) =>
+    fetchAuthorizedPdfBlob(
+      `/question-bank-pdfs/applicant/${encodeURIComponent(jobPostingId)}/file`,
+      download
+    ),
+};
+
 export const api = {
   auth: authAPI,
   certificates: certificatesAPI,
@@ -2658,6 +2746,7 @@ export const api = {
   jobPostings: jobPostingsAPI,
 
   questionBank: questionBankAPI,
+  questionBankPdf: questionBankPdfAPI,
   createPaper: createPaperAPI,
   upload: uploadAPI,
   testResults: testResultsAPI,

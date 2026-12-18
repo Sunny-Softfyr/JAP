@@ -11,6 +11,10 @@ node_modules/
 uploads/*
 !uploads/.gitkeep
 
+# Private Storage (Authenticated Only)
+storage/*
+!storage/.gitkeep
+
 # Build and Data Directories
 dist/
 data/

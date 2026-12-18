@@ -231,6 +231,7 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
           icon: BookOpen,
           children: [
             { name: "Question Bank", icon: FileText, path: "/question-bank" },
+            { name: "Question Bank PDF", icon: FileText, path: "/question-bank-pdf" },
             { name: "Exam Event", icon: FileText, path: "/create-paper" },
             { name: "Exam Results", icon: Bell, path: "/test-result" },
             { name: "Re-Exam", icon: FileText, path: "/re-exam" },

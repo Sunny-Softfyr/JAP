@@ -58,6 +58,7 @@ import certificateRoutes from "./routes/certificateRoutes.js";
 import customCertificateRoutes from "./routes/customCertificateRoutes.js";
 import donationRoutes from "./routes/donations.js";
 import donorRoutes from "./routes/donor.js";
+import questionBankPdfRoutes from "./routes/questionBankPdfs.js";
 import { connectDB } from "./config/database.js";
 import { initScheduledSms, initClaimEscalationCron, initCertificateAutoAssignCron, initGalleryPromoCron } from "./scheduler.js";
 import path from "path";
@@ -290,6 +291,7 @@ app.use("/api/certificates", certificateRoutes);
 app.use("/api/custom-certificates", customCertificateRoutes);
 app.use("/api/donations", donationRoutes);
 app.use("/api/donor", donorRoutes);
+app.use("/api/question-bank-pdfs", questionBankPdfRoutes);
 
 // 404 handler
 app.use((req, res) => {

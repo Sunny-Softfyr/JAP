@@ -14,6 +14,7 @@ import ApplicationEdit from "./pages/ApplicationForm/ApplicationEdit";
 import JobPosting from "./pages/JobPosting/JobPosting";
 import JobPostingApplicants from "./pages/JobPosting/JobPostingApplicants.jsx";
 import QuestionBank from "./pages/QuestionBank/QuestionBank.jsx";
+import QuestionBankPdf from "./pages/QuestionBank/QuestionBankPdf.jsx";
 import CreatePaper from "./pages/CreatePaper/CreatePaper.jsx";
 import TestResult from "./pages/TestResult/TestResult.jsx";
 import Exam from "./pages/MyExam/MyExam.jsx";
@@ -627,6 +628,14 @@ function App() {
                 element={
                   <RequireRole allow={["admin", "superadmin", "staff"]}>
                     <QuestionBank />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/question-bank-pdf"
+                element={
+                  <RequireRole allow={["admin", "superadmin", "staff"]}>
+                    <QuestionBankPdf />
                   </RequireRole>
                 }
               />

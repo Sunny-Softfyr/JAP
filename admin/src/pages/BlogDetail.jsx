@@ -51,50 +51,50 @@ const BlogDetail = () => {
           >
             <ArrowLeft size={18} /> Back
           </button>
-        {/* Blog Header Info */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-5xl font-black text-gray-900 uppercase tracking-tight leading-none mb-6">
-            {blog.title}
-          </h1>
-          <div className="flex flex-wrap items-center gap-6 text-[10px] font-black uppercase tracking-widest text-gray-500 bg-white p-4 border-l-4 border-[#3AB000] shadow-sm">
-            <div className="flex items-center gap-2">
-              <User size={14} className="text-[#3AB000]" />
-              {blog.createdBy?.name || "System Administrator"}
-            </div>
-            <div className="flex items-center gap-2">
-              <Calendar size={14} className="text-[#3AB000]" />
-              {new Date(blog.createdAt).toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-              })}
+          {/* Blog Header Info */}
+          <div className="mb-8">
+            <h1 className="text-3xl md:text-5xl font-black text-gray-900 uppercase tracking-tight leading-none mb-6">
+              {blog.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-6 text-[10px] font-black uppercase tracking-widest text-gray-500 bg-white p-4 border-l-4 border-[#3AB000] shadow-sm">
+              <div className="flex items-center gap-2">
+                <User size={14} className="text-[#3AB000]" />
+                {blog.createdBy?.name || "System Administrator"}
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar size={14} className="text-[#3AB000]" />
+                {new Date(blog.createdAt).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric"
+                })}
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Hero Image */}
-        {blog.image && (
-          <div className="w-full h-[300px] md:h-[450px] mb-10 border-4 border-white shadow-xl relative overflow-hidden group bg-gray-200">
-            <img 
-              src={blog.image} 
-              alt={blog.title} 
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          {/* Hero Image */}
+          {blog.image && (
+            <div className="w-full h-[300px] md:h-[450px] mb-10 border-4 border-white shadow-xl relative overflow-hidden group bg-gray-200">
+              <img
+                src={blog.image}
+                alt={blog.title}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+            </div>
+          )}
+
+          {/* Description / Subtitle */}
+          <div className="text-xl font-bold text-gray-600 mb-10 italic border-l-2 border-gray-300 pl-4 py-2">
+            {blog.description}
+          </div>
+
+          {/* Rendered HTML Content */}
+          <div className="bg-white p-6 md:p-12 border-2 border-gray-100 shadow-sm">
+            <div
+              className="prose prose-lg max-w-none prose-green html-preview-container"
+              dangerouslySetInnerHTML={{ __html: blog.htmlContent }}
             />
           </div>
-        )}
-
-        {/* Description / Subtitle */}
-        <div className="text-xl font-bold text-gray-600 mb-10 italic border-l-2 border-gray-300 pl-4 py-2">
-          {blog.description}
-        </div>
-
-        {/* Rendered HTML Content */}
-        <div className="bg-white p-6 md:p-12 border-2 border-gray-100 shadow-sm">
-          <div 
-            className="prose prose-lg max-w-none prose-green html-preview-container"
-            dangerouslySetInnerHTML={{ __html: blog.htmlContent }} 
-          />
-        </div>
         </div>
       </div>
     </DashboardLayout>

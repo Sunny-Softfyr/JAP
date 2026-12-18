@@ -34,7 +34,7 @@ router.post("/", authenticate, authorize("admin", "superadmin", "staff"), async 
   try {
 
     const { title, description, image, htmlContent } = req.body;
-    
+
     if (!title || !description || !image || !htmlContent) {
       return res.status(400).json({ success: false, error: "All fields are required" });
     }

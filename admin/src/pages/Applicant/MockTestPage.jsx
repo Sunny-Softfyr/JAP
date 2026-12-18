@@ -20,8 +20,104 @@ export default function MockTestPage() {
   const [mediaStream, setMediaStream] = useState(null);
   const [permissionStatus, setPermissionStatus] = useState("idle"); // "idle" | "requesting" | "granted" | "error"
   const [permissionError, setPermissionError] = useState("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenSupported, setFullscreenSupported] = useState(false);
+  const [showEscapeAlert, setShowEscapeAlert] = useState(false);
   const submittedRef = useRef(false);
   const mediaStreamRef = useRef(null);
+  const stageRef = useRef(stage);
+  const wasFullscreenRef = useRef(false);
+
+  useEffect(() => {
+    stageRef.current = stage;
+  }, [stage]);
+
+  const exitFullscreenIfActive = useCallback(() => {
+    try {
+      navigator.keyboard?.unlock?.();
+    } catch {
+      // ignore keyboard unlock errors
+    }
+    try {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    } catch {
+      // ignore fullscreen exit errors
+    }
+  }, []);
+
+  const enterFullscreen = useCallback(async () => {
+    try {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+        navigator.keyboard?.lock?.(["Escape"]).catch(() => {});
+        return true;
+      }
+      if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+        return true;
+      }
+    } catch {
+      // graceful fallback if fullscreen is rejected or blocked
+    }
+    return false;
+  }, []);
+
+  useEffect(() => {
+    const el = document.documentElement;
+    setFullscreenSupported(Boolean(el?.requestFullscreen || el?.webkitRequestFullscreen));
+
+    const handleFullscreenChange = () => {
+      const fsActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const exitedUnexpectedly =
+        wasFullscreenRef.current &&
+        !fsActive &&
+        stageRef.current === "exam" &&
+        !submittedRef.current;
+
+      wasFullscreenRef.current = fsActive;
+      setIsFullscreen(fsActive);
+
+      if (exitedUnexpectedly) {
+        setShowEscapeAlert(true);
+        enterFullscreen();
+      }
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
+    };
+  }, [enterFullscreen]);
+
+  useEffect(() => {
+    if (stage !== "exam") {
+      setShowEscapeAlert(false);
+      return undefined;
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" || e.code === "Escape" || e.keyCode === 27) {
+        e.preventDefault();
+        e.stopPropagation();
+        setShowEscapeAlert(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, true);
+    };
+  }, [stage]);
 
   const stopMediaTracks = useCallback(() => {
     const stream = mediaStreamRef.current;
@@ -77,9 +173,10 @@ export default function MockTestPage() {
     if (submittedRef.current) return;
     submittedRef.current = true;
     stopMediaTracks();
+    exitFullscreenIfActive();
     setResult(calculateResult(answers));
     setStage("result");
-  }, [answers, calculateResult, stopMediaTracks]);
+  }, [answers, calculateResult, exitFullscreenIfActive, stopMediaTracks]);
 
   useEffect(() => {
     return () => {
@@ -93,8 +190,9 @@ export default function MockTestPage() {
         });
         mediaStreamRef.current = null;
       }
+      exitFullscreenIfActive();
     };
-  }, []);
+  }, [exitFullscreenIfActive]);
 
   useEffect(() => {
     if (stage !== "exam") return undefined;
@@ -125,6 +223,9 @@ export default function MockTestPage() {
     setPermissionStatus("requesting");
     setPermissionError("");
 
+    // Request fullscreen directly from the user click gesture before awaiting getUserMedia
+    enterFullscreen();
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: true,
@@ -135,6 +236,7 @@ export default function MockTestPage() {
       const hasAudio = stream.getAudioTracks().length > 0;
       if (!hasVideo || !hasAudio) {
         stream.getTracks().forEach((track) => track.stop());
+        exitFullscreenIfActive();
         setPermissionStatus("error");
         setPermissionError(
           "Both camera and microphone are required to start the Mock Test. Please connect both devices and click Retry."
@@ -152,6 +254,7 @@ export default function MockTestPage() {
       setTimeLeft(MOCK_TEST_DURATION_SECONDS);
       setStage("exam");
     } catch (err) {
+      exitFullscreenIfActive();
       const name = err?.name || "";
       let message =
         "Unable to access camera and microphone. Please allow permissions and click Retry.";
@@ -175,6 +278,7 @@ export default function MockTestPage() {
 
   const handleResetToStart = () => {
     stopMediaTracks();
+    exitFullscreenIfActive();
     submittedRef.current = false;
     setAnswers({});
     setResult(null);
@@ -192,6 +296,14 @@ export default function MockTestPage() {
     }));
   };
 
+  const handleDismissEscapeAlert = useCallback(() => {
+    setShowEscapeAlert(false);
+    const fsActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!fsActive && stageRef.current === "exam" && !submittedRef.current) {
+      enterFullscreen();
+    }
+  }, [enterFullscreen]);
+
   if (stage === "exam") {
     return (
       <MockTestExam
@@ -201,6 +313,11 @@ export default function MockTestPage() {
         currentIndex={currentIndex}
         timeLeft={timeLeft}
         mediaStream={mediaStream}
+        isFullscreen={isFullscreen}
+        fullscreenSupported={fullscreenSupported}
+        showEscapeAlert={showEscapeAlert}
+        onDismissEscapeAlert={handleDismissEscapeAlert}
+        onEnterFullscreen={enterFullscreen}
         onSelectAnswer={handleSelectAnswer}
         onNavigate={setCurrentIndex}
         onConfirmSubmit={handleSubmit}

@@ -61,7 +61,7 @@ Do **not** start fixing until a specific batch is approved. Each batch is small,
 ## Decisions Needed From You Before Fixing
 
 1. **Organization Branding & Contact Details (`AUD-041` / Section 4):**
-   - Official English/Hindi name (`Jan Arogya Pariyojana` vs `Jan Swasthya Sahayata Abhiyan`), Parent Board (`Healthcare Research & Development Board` vs `Jan Kalyan Health Board` vs `NAC India`), Official Domain (`janarogyapariyojana.com` vs `jssabhiyan.com`), Support Email (`support@` vs `info@`), and Helpline Phone (`+91-9801060798` vs `+91-9546599311` vs `9289397569`).
+   - Official English/Hindi name (`Jan Arogya Pariyojana` vs `Jan Swasthya Sahayata Abhiyan`), Parent Board (`Healthcare Research & Development Board` vs `Jan Kalyan Health Board` vs `NAC India`), Official Domain (`janarogyapariyojana.com` vs `jssabhiyan.com`), Support Email (`support@` vs `info@`), and Helpline Phone (`+91-9801060798` vs `+91-9801060798` vs `9289397569`).
 2. **Duplicate `admin/src/pages/Landing/` Pages (`AUD-027`):**
    - Should `admin` portal keep public landing/verification/contact routes (and sync them with `landing/`), or remove/redirect them to `landing`?
 3. **File Storage Architecture (`AUD-012`):**

@@ -834,7 +834,7 @@ function SharedLayout({ children, navigate, activePath = "/jobs" }) {
               }}
             >
               <a
-                href={`tel:${landingConfig?.contactUs?.phones?.[0] || "+919546599311"}`}
+                href={`tel:${landingConfig?.contactUs?.phones?.[0] || "+919801060798"}`}
                 className="tb-phone"
                 style={{
                   display: "inline-flex",

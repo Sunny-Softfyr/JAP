@@ -211,8 +211,8 @@ const BlogManagement = () => {
                   ) : filteredBlogs.length === 0 ? (
                     <tr>
                       <td colSpan="5" className="px-6 py-24 text-center">
-                         <FileText size={64} className="text-gray-100 mx-auto mb-4" />
-                         <p className="text-sm font-black text-gray-300 uppercase tracking-[0.3em]">No articles found</p>
+                        <FileText size={64} className="text-gray-100 mx-auto mb-4" />
+                        <p className="text-sm font-black text-gray-300 uppercase tracking-[0.3em]">No articles found</p>
                       </td>
                     </tr>
                   ) : (
@@ -287,7 +287,7 @@ const BlogManagement = () => {
                 <X size={24} />
               </button>
             </div>
-            
+
             <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
               <div className="p-8 space-y-6 flex-1">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

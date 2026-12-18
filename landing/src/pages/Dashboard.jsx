@@ -2756,6 +2756,7 @@ import AboutPage from "../pages/Aboutpage";
 import ServicesPage from "../pages/Servicespage";
 import JobsPage from "../pages/Jobspage";
 import NotificationsPage from "../pages/Notificationspage";
+import BlogsPage from "../pages/Blogspage";
 import GalleryPage from "../pages/Gallerypage";
 import VerificationPage from "../pages/Verificationpage";
 import ContactsPage from "../pages/Contactspage";
@@ -2793,6 +2794,7 @@ const PATH_TO_PAGE = {
   "/services": "services",
   "/jobs": "jobs",
   "/notifications": "notifications",
+  "/blogs": "blogs",
   "/gallery": "gallery",
   "/verification": "verification",
   "/contacts": "contacts",
@@ -2813,6 +2815,7 @@ const PAGE_TO_PATH = {
   services: "/services",
   jobs: "/jobs",
   notifications: "/notifications",
+  blogs: "/blogs",
   gallery: "/gallery",
   verification: "/verification",
   contacts: "/contacts",
@@ -2833,6 +2836,7 @@ const navLinks = [
   { label: "OUR SERVICES", page: "services" },
   { label: "CAREERS", page: "jobs" },
   { label: "NEWS & NOTICES", page: "notifications" },
+  { label: "BLOGS", page: "blogs" },
   { label: "MEDIA GALLERY", page: "gallery" },
   // { label: "VERIFICATION", page: "verification" },
   { label: "CONTACT US", page: "contacts" },
@@ -8266,6 +8270,8 @@ export default function JSSAbhiyan() {
         return <JobsPage />;
       case "notifications":
         return <NotificationsPage />;
+      case "blogs":
+        return <BlogsPage />;
       case "gallery":
         return <GalleryPage />;
       case "verification":

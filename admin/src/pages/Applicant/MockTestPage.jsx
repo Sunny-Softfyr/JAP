@@ -17,7 +17,26 @@ export default function MockTestPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(MOCK_TEST_DURATION_SECONDS);
   const [result, setResult] = useState(null);
+  const [mediaStream, setMediaStream] = useState(null);
+  const [permissionStatus, setPermissionStatus] = useState("idle"); // "idle" | "requesting" | "granted" | "error"
+  const [permissionError, setPermissionError] = useState("");
   const submittedRef = useRef(false);
+  const mediaStreamRef = useRef(null);
+
+  const stopMediaTracks = useCallback(() => {
+    const stream = mediaStreamRef.current;
+    if (stream) {
+      stream.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch {
+          // ignore track stop errors
+        }
+      });
+      mediaStreamRef.current = null;
+    }
+    setMediaStream(null);
+  }, []);
 
   const calculateResult = useCallback((currentAnswers) => {
     const safeAnswers =
@@ -25,6 +44,7 @@ export default function MockTestPage() {
     const totalQuestions = mockTestQuestions.length;
     let attempted = 0;
     let correct = 0;
+    let marksObtained = 0;
 
     for (const q of mockTestQuestions) {
       const selected = safeAnswers[q.id];
@@ -32,13 +52,13 @@ export default function MockTestPage() {
         attempted += 1;
         if (selected === q.correctAnswer) {
           correct += 1;
+          marksObtained += Number(q.marks) || 1;
         }
       }
     }
 
     const wrong = attempted - correct;
     const unattempted = totalQuestions - attempted;
-    const marksObtained = correct;
     const percentage =
       totalQuestions > 0 ? Math.round((correct / totalQuestions) * 100) : 0;
 
@@ -56,9 +76,25 @@ export default function MockTestPage() {
   const handleSubmit = useCallback(() => {
     if (submittedRef.current) return;
     submittedRef.current = true;
+    stopMediaTracks();
     setResult(calculateResult(answers));
     setStage("result");
-  }, [answers, calculateResult]);
+  }, [answers, calculateResult, stopMediaTracks]);
+
+  useEffect(() => {
+    return () => {
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((track) => {
+          try {
+            track.stop();
+          } catch {
+            // ignore track stop errors
+          }
+        });
+        mediaStreamRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (stage !== "exam") return undefined;
@@ -76,21 +112,76 @@ export default function MockTestPage() {
     }
   }, [stage, timeLeft, handleSubmit]);
 
-  const handleStart = () => {
-    submittedRef.current = false;
-    setAnswers({});
-    setResult(null);
-    setCurrentIndex(0);
-    setTimeLeft(MOCK_TEST_DURATION_SECONDS);
-    setStage("exam");
+  const handleStart = async () => {
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      setPermissionStatus("error");
+      setPermissionError(
+        "Your browser does not support camera and microphone access. Please use a modern browser to start the Mock Test."
+      );
+      return;
+    }
+
+    stopMediaTracks();
+    setPermissionStatus("requesting");
+    setPermissionError("");
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+
+      const hasVideo = stream.getVideoTracks().length > 0;
+      const hasAudio = stream.getAudioTracks().length > 0;
+      if (!hasVideo || !hasAudio) {
+        stream.getTracks().forEach((track) => track.stop());
+        setPermissionStatus("error");
+        setPermissionError(
+          "Both camera and microphone are required to start the Mock Test. Please connect both devices and click Retry."
+        );
+        return;
+      }
+
+      mediaStreamRef.current = stream;
+      setMediaStream(stream);
+      setPermissionStatus("granted");
+      submittedRef.current = false;
+      setAnswers({});
+      setResult(null);
+      setCurrentIndex(0);
+      setTimeLeft(MOCK_TEST_DURATION_SECONDS);
+      setStage("exam");
+    } catch (err) {
+      const name = err?.name || "";
+      let message =
+        "Unable to access camera and microphone. Please allow permissions and click Retry.";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        message =
+          "Camera and microphone permission was denied. Please allow both camera and microphone access in your browser and click Retry.";
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        message =
+          "Camera or microphone not found. Please connect both devices and click Retry.";
+      } else if (name === "NotReadableError" || name === "TrackStartError") {
+        message =
+          "Camera or microphone is currently in use by another app. Close the other app and click Retry.";
+      } else if (name === "SecurityError") {
+        message =
+          "Camera and microphone access requires a secure (HTTPS) connection.";
+      }
+      setPermissionStatus("error");
+      setPermissionError(message);
+    }
   };
 
   const handleResetToStart = () => {
+    stopMediaTracks();
     submittedRef.current = false;
     setAnswers({});
     setResult(null);
     setCurrentIndex(0);
     setTimeLeft(MOCK_TEST_DURATION_SECONDS);
+    setPermissionStatus("idle");
+    setPermissionError("");
     setStage("start");
   };
 
@@ -109,6 +200,7 @@ export default function MockTestPage() {
         answers={answers}
         currentIndex={currentIndex}
         timeLeft={timeLeft}
+        mediaStream={mediaStream}
         onSelectAnswer={handleSelectAnswer}
         onNavigate={setCurrentIndex}
         onConfirmSubmit={handleSubmit}
@@ -118,13 +210,15 @@ export default function MockTestPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-3 sm:p-6">
+      <div className="p-2 sm:p-6 overflow-x-hidden">
         {stage === "start" && (
           <MockTestStart
             language={language}
             onSelectLanguage={setLanguage}
             onStart={handleStart}
             onBack={() => navigate("/applicant/dashboard")}
+            permissionStatus={permissionStatus}
+            permissionError={permissionError}
           />
         )}
 

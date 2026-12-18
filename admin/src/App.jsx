@@ -18,6 +18,8 @@ import CreatePaper from "./pages/CreatePaper/CreatePaper.jsx";
 import TestResult from "./pages/TestResult/TestResult.jsx";
 import Exam from "./pages/MyExam/MyExam.jsx";
 import MockTestPage from "./pages/Applicant/MockTestPage.jsx";
+import QuestionBankPage from "./pages/Applicant/QuestionBankPage.jsx";
+import RequirePaidApplicant from "./components/applicant/RequirePaidApplicant.jsx";
 import MOUForm from "./pages/MyExam/MOUForm.jsx";
 import ReExam from "./pages/ReExam/ReExam.jsx";
 import Unassigned from "./pages/Unassigned/Unassigned.jsx";
@@ -176,7 +178,6 @@ import LandingDashboard from "./pages/Landing/LandingDashboard";
 import JobDetail from "./pages/Landing/JobDetail";
 import CertificateVerify from "./pages/CertificateVerify";
 
-import { AuthProvider } from "./auth/AuthProvider";
 import { BroadcastProvider } from "./context/BroadcastContext";
 import { RequireAuth, RequireRole } from "./auth/RequireAuth";
 import { RequireOnboarding } from "./auth/RequireOnboarding";
@@ -207,7 +208,7 @@ function App() {
   console.log("🚀 FRONTEND App Running on Port 5173");
 
   return (
-    <AuthProvider>
+    <>
       <GlobalPasswordModal />
       <BroadcastProvider>
         <Toaster containerStyle={{ zIndex: 11000 }} />
@@ -344,10 +345,22 @@ function App() {
                 }
               />
               <Route
+                path="/applicant/question-bank"
+                element={
+                  <RequireRole allow={["applicant"]}>
+                    <RequirePaidApplicant>
+                      <QuestionBankPage />
+                    </RequirePaidApplicant>
+                  </RequireRole>
+                }
+              />
+              <Route
                 path="/mock-test"
                 element={
                   <RequireRole allow={["applicant"]}>
-                    <MockTestPage />
+                    <RequirePaidApplicant>
+                      <MockTestPage />
+                    </RequirePaidApplicant>
                   </RequireRole>
                 }
               />
@@ -1230,7 +1243,7 @@ function App() {
           </Routes>
         </Router>
       </BroadcastProvider>
-    </AuthProvider>
+    </>
   );
 }
 

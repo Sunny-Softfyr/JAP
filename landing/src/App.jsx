@@ -133,6 +133,7 @@ function App() {
         <Route path="/services" element={<Dashboard />} />
         <Route path="/jobs" element={<Dashboard />} />
         <Route path="/notifications" element={<Dashboard />} />
+        <Route path="/blogs" element={<Dashboard />} />
         <Route path="/gallery" element={<Dashboard />} />
         <Route path="/verification" element={<Dashboard />} />
         <Route path="/contacts" element={<Dashboard />} />

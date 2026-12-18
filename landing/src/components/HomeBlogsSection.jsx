@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Calendar, FileText, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, Calendar, FileText } from "lucide-react";
 import { blogAPI } from "../utils/api.js";
 import { resolveImageUrl } from "../pages/Gallerypage.jsx";
+import BlogDetailModal from "./BlogDetailModal.jsx";
 
 function formatBlogDate(dateStr) {
   if (!dateStr) return "";
@@ -16,7 +18,8 @@ function formatBlogDate(dateStr) {
   }
 }
 
-export default function HomeBlogsSection() {
+export default function HomeBlogsSection({ onViewAll }) {
+  const navigate = useNavigate();
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -31,7 +34,13 @@ export default function HomeBlogsSection() {
         const res = await blogAPI.getAll();
         if (!active) return;
         if (res?.success && Array.isArray(res.data)) {
-          const sorted = [...res.data].sort(
+          const published = res.data.filter((b) => {
+            if (b?.isPublished === false) return false;
+            const st = String(b?.status || "").toLowerCase();
+            if (st === "draft" || st === "unpublished" || st === "archived") return false;
+            return true;
+          });
+          const sorted = [...published].sort(
             (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
           );
           setBlogs(sorted);
@@ -50,6 +59,14 @@ export default function HomeBlogsSection() {
     };
   }, []);
 
+  const handleViewBlogs = () => {
+    if (typeof onViewAll === "function") {
+      onViewAll();
+      return;
+    }
+    navigate("/blogs");
+  };
+
   return (
     <section
       id="home-blogs-section"
@@ -58,6 +75,7 @@ export default function HomeBlogsSection() {
         padding: "42px 0",
         borderTop: "1px solid #e2e8f0",
         borderBottom: "1px solid #e2e8f0",
+        overflowX: "hidden",
       }}
     >
       <style>{`
@@ -85,13 +103,23 @@ export default function HomeBlogsSection() {
           display: flex;
           flex-direction: column;
           transition: transform 0.2s ease, box-shadow 0.2s ease;
-          cursor: pointer;
           text-align: left;
           padding: 0;
+          min-width: 0;
         }
-        .jap-blog-card:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 10px 24px rgba(21, 128, 61, 0.12);
+        @media (hover: hover) {
+          .jap-blog-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(21, 128, 61, 0.12);
+          }
+        }
+        .jap-blogs-header-row {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 14px;
+          margin-bottom: 24px;
+          flex-wrap: wrap;
         }
       `}</style>
 
@@ -104,27 +132,51 @@ export default function HomeBlogsSection() {
           boxSizing: "border-box",
         }}
       >
-        <div style={{ marginBottom: 24 }}>
-          <h2
+        <div className="jap-blogs-header-row">
+          <div style={{ minWidth: 0, flex: "1 1 260px" }}>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: "clamp(20px, 2.2vw, 28px)",
+                fontWeight: 800,
+                color: "#14532D",
+                fontFamily: "'Inter', system-ui, sans-serif",
+              }}
+            >
+              Latest Blogs &amp; Updates
+            </h2>
+            <p
+              style={{
+                margin: "6px 0 0",
+                fontSize: 14,
+                color: "#475569",
+              }}
+            >
+              Health awareness articles, project stories, and community updates.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleViewBlogs}
             style={{
-              margin: 0,
-              fontSize: "clamp(20px, 2.2vw, 28px)",
-              fontWeight: 800,
-              color: "#14532D",
-              fontFamily: "'Inter', system-ui, sans-serif",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "9px 16px",
+              borderRadius: 8,
+              border: "none",
+              background: "#15803D",
+              color: "#ffffff",
+              fontSize: 13.5,
+              fontWeight: 700,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+              boxShadow: "0 4px 10px rgba(21, 128, 61, 0.2)",
             }}
           >
-            Latest Blogs &amp; Updates
-          </h2>
-          <p
-            style={{
-              margin: "6px 0 0",
-              fontSize: 14,
-              color: "#475569",
-            }}
-          >
-            Health awareness articles, project stories, and community updates.
-          </p>
+            <span>View Blogs</span>
+            <ArrowRight size={15} />
+          </button>
         </div>
 
         {loading ? (
@@ -173,13 +225,20 @@ export default function HomeBlogsSection() {
             {blogs.map((blog) => {
               const imgUrl = resolveImageUrl(blog.image);
               return (
-                <button
+                <article
                   key={blog._id || blog.id || blog.title}
-                  type="button"
                   className="jap-blog-card"
-                  onClick={() => setActiveBlog(blog)}
                 >
-                  <div style={{ width: "100%", height: 195, background: "#f0fdf4", overflow: "hidden" }}>
+                  <div
+                    onClick={() => setActiveBlog(blog)}
+                    style={{
+                      width: "100%",
+                      aspectRatio: "16 / 10",
+                      background: "#f0fdf4",
+                      overflow: "hidden",
+                      cursor: "pointer",
+                    }}
+                  >
                     {imgUrl ? (
                       <img
                         src={imgUrl}
@@ -209,19 +268,22 @@ export default function HomeBlogsSection() {
                       <span>{formatBlogDate(blog.createdAt)}</span>
                     </div>
                     <h3
+                      onClick={() => setActiveBlog(blog)}
                       style={{
                         margin: "0 0 8px",
                         fontSize: 16.5,
                         fontWeight: 800,
                         color: "#0f172a",
                         lineHeight: 1.35,
+                        cursor: "pointer",
+                        overflowWrap: "break-word",
                       }}
                     >
                       {blog.title}
                     </h3>
                     <p
                       style={{
-                        margin: 0,
+                        margin: "0 0 16px",
                         fontSize: 13.5,
                         color: "#475569",
                         lineHeight: 1.5,
@@ -229,98 +291,42 @@ export default function HomeBlogsSection() {
                         WebkitLineClamp: 3,
                         WebkitBoxOrient: "vertical",
                         overflow: "hidden",
+                        overflowWrap: "break-word",
                       }}
                     >
                       {blog.description}
                     </p>
+                    <div style={{ marginTop: "auto" }}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveBlog(blog)}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "8px 14px",
+                          borderRadius: 8,
+                          border: "1px solid #bbf7d0",
+                          background: "#f0fdf4",
+                          color: "#15803D",
+                          fontSize: 13,
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        <span>Read More</span>
+                        <ArrowRight size={14} />
+                      </button>
+                    </div>
                   </div>
-                </button>
+                </article>
               );
             })}
           </div>
         )}
       </div>
 
-      {activeBlog && (
-        <div
-          onClick={() => setActiveBlog(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 12000,
-            background: "rgba(15, 23, 42, 0.65)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: "#ffffff",
-              borderRadius: 16,
-              maxWidth: 760,
-              width: "100%",
-              maxHeight: "88vh",
-              overflowY: "auto",
-              padding: 24,
-              position: "relative",
-              boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)",
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveBlog(null)}
-              aria-label="Close blog"
-              style={{
-                position: "absolute",
-                top: 14,
-                right: 14,
-                width: 34,
-                height: 34,
-                borderRadius: "50%",
-                border: "1px solid #e2e8f0",
-                background: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
-            >
-              <X size={18} />
-            </button>
-            {activeBlog.image && (
-              <img
-                src={resolveImageUrl(activeBlog.image)}
-                alt={activeBlog.title}
-                style={{
-                  width: "100%",
-                  maxHeight: 320,
-                  objectFit: "cover",
-                  borderRadius: 10,
-                  marginBottom: 16,
-                }}
-              />
-            )}
-            <div style={{ fontSize: 12.5, color: "#15803D", fontWeight: 700, marginBottom: 6 }}>
-              {formatBlogDate(activeBlog.createdAt)}
-            </div>
-            <h3 style={{ margin: "0 0 10px", fontSize: 22, fontWeight: 800, color: "#0f172a" }}>
-              {activeBlog.title}
-            </h3>
-            <p style={{ margin: "0 0 16px", fontSize: 14.5, color: "#475569", lineHeight: 1.6 }}>
-              {activeBlog.description}
-            </p>
-            {activeBlog.htmlContent && (
-              <div
-                style={{ fontSize: 14.5, color: "#1e293b", lineHeight: 1.7 }}
-                dangerouslySetInnerHTML={{ __html: activeBlog.htmlContent }}
-              />
-            )}
-          </div>
-        </div>
-      )}
+      <BlogDetailModal blog={activeBlog} onClose={() => setActiveBlog(null)} />
     </section>
   );
 }

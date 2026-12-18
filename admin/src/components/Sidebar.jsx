@@ -133,7 +133,7 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
   const [openMenus, setOpenMenus] = useState([]);
   const location = useLocation();
   const navigate = useNavigate();
-  const { role, employeeProfile } = useAuth();
+  const { role, employeeProfile, isPaidApplicant } = useAuth();
   const permissions = useMemo(() => employeeProfile?.jobRoleId?.permissions || [], [employeeProfile]);
   const activeItem = location.pathname + location.search;
   const [invitationCount, setInvitationCount] = useState(0);
@@ -177,13 +177,19 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
     ];
 
     if (role === "applicant") {
-      base.splice(3, 0,
+      const applicantItems = [
+        ...(isPaidApplicant
+          ? [{ name: "Question Bank", icon: BookOpen, path: "/applicant/question-bank" }]
+          : []),
         { name: "My Exam", icon: Bell, path: "/my-exam" },
-        { name: "Mock Test", icon: ClipboardList, path: "/mock-test" },
+        ...(isPaidApplicant
+          ? [{ name: "Mock Test", icon: ClipboardList, path: "/mock-test" }]
+          : []),
         // { name: "Refund Request", icon: Shield, path: "/applicant/refund" },
         { name: "Transactions", icon: CreditCard, path: "/transactions" },
-        { name: "My Donations", icon: HeartHandshake, path: "/applicant/donations" }
-      );
+        { name: "My Donations", icon: HeartHandshake, path: "/applicant/donations" },
+      ];
+      base.splice(3, 0, ...applicantItems);
       base.push({ name: "Logout", icon: LogOut, path: "/logout?role=applicant" });
       return base;
     }
@@ -475,7 +481,7 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
 
     base.push({ name: "Logout", icon: LogOut, path: logoutPath });
     return base;
-  }, [role, permissions, employeeProfile]);
+  }, [role, permissions, employeeProfile, isPaidApplicant]);
 
   // Effect to keep parent menu open if a child is active
   useEffect(() => {
@@ -518,7 +524,7 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
     <>
       {/* Sidebar - Preserving Exact Width w-64 */}
       <aside
-        className={`sidebar-panel fixed top-[56px] md:top-0 left-0 h-[calc(100vh-56px)] md:h-screen w-64 text-[#172033] shadow-lg flex flex-col transition-transform duration-300 z-40 border-r border-[#DCE9F8]
+        className={`sidebar-panel fixed top-[56px] md:top-0 left-0 h-[calc(100dvh-56px)] md:h-screen w-64 text-[#172033] shadow-lg flex flex-col overflow-x-hidden transition-transform duration-300 z-40 border-r border-[#DCE9F8]
           ${isOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
       >
         {/* ── Header ── */}
@@ -574,15 +580,15 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
         </div>
 
         {/* Section Label */}
-        <div className="px-5 mb-2 mt-2">
+        <div className="px-5 mb-2 mt-2 shrink-0">
           <p className="text-[10px] text-[#687386] font-bold tracking-wider uppercase">
             Main Menu
           </p>
         </div>
 
         {/* ── Menu Items (Preserving Exact Element Sizes) ── */}
-        <div className="flex-1 overflow-y-auto px-3 custom-scrollbar-green sidebar-menu-area">
-          <ul className="text-sm flex flex-col space-y-1">
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 custom-scrollbar-green sidebar-menu-area">
+          <ul className="text-sm flex flex-col space-y-1 pb-6">
             {menuItems.map((item) => {
               if (item.isSeparator) {
                 return (
@@ -708,6 +714,7 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
         .sidebar-menu-area {
           scrollbar-color: #9fb8d7 transparent;
           scrollbar-width: thin;
+          -webkit-overflow-scrolling: touch;
         }
 
         /* White menu cards with a clearer edge and subtle depth */

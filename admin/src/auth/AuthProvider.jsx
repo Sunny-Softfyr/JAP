@@ -1,8 +1,7 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AuthContext } from "./AuthContext.js";
 import { clearSession, getSession, setSession, getAllSessions, getRoleFromPath } from "./auth.js";
-import { api, authAPI } from "../utils/api";
-
-const AuthContext = createContext(null);
+import { api, applicationsAPI, authAPI } from "../utils/api";
 
 const GREEN = "#3AB000";
 const GREEN_DARK = "#2d8a00";
@@ -11,6 +10,9 @@ export function AuthProvider({ children }) {
   const [sessions, setSessions] = useState(() => getAllSessions());
   const [currentPath, setCurrentPath] = useState(() => typeof window !== "undefined" ? window.location.pathname : "");
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [applicantPaidStatus, setApplicantPaidStatus] = useState("idle"); // "idle" | "loading" | "paid" | "unpaid" | "error"
+  const verifiedApplicantKeyRef = useRef(null);
+  const inFlightApplicantKeyRef = useRef(null);
 
   // Monitor location changes
   useEffect(() => {
@@ -230,6 +232,73 @@ export function AuthProvider({ children }) {
     };
   }, [session]);
 
+  const applicantSessionKey = useMemo(() => {
+    if (session?.role !== "applicant" || !session?.token) return null;
+    const uid = session?.user?.id || session?.user?._id || session?.identifier || "";
+    return `${uid}:${session.token}`;
+  }, [session?.role, session?.token, session?.user?.id, session?.user?._id, session?.identifier]);
+
+  useEffect(() => {
+    if (!applicantSessionKey) {
+      verifiedApplicantKeyRef.current = null;
+      inFlightApplicantKeyRef.current = null;
+      setApplicantPaidStatus("idle");
+      return;
+    }
+
+    if (verifiedApplicantKeyRef.current === applicantSessionKey) {
+      return;
+    }
+
+    if (inFlightApplicantKeyRef.current === applicantSessionKey) {
+      return;
+    }
+
+    let cancelled = false;
+    inFlightApplicantKeyRef.current = applicantSessionKey;
+    setApplicantPaidStatus("loading");
+
+    const verifyPaidStatus = async () => {
+      try {
+        const res = await applicationsAPI.getAll({
+          paymentStatus: "paid",
+          limit: 1,
+        });
+
+        if (cancelled) return;
+
+        if (!res?.success) {
+          inFlightApplicantKeyRef.current = null;
+          setApplicantPaidStatus("error");
+          return;
+        }
+
+        const hasPaidApp =
+          (res.data?.pagination?.total || 0) > 0 ||
+          (res.data?.applications || []).some(
+            (app) => String(app?.paymentStatus || "").toLowerCase() === "paid"
+          );
+
+        verifiedApplicantKeyRef.current = applicantSessionKey;
+        inFlightApplicantKeyRef.current = null;
+        setApplicantPaidStatus(hasPaidApp ? "paid" : "unpaid");
+      } catch {
+        if (cancelled) return;
+        inFlightApplicantKeyRef.current = null;
+        setApplicantPaidStatus("error");
+      }
+    };
+
+    verifyPaidStatus();
+
+    return () => {
+      cancelled = true;
+      if (inFlightApplicantKeyRef.current === applicantSessionKey) {
+        inFlightApplicantKeyRef.current = null;
+      }
+    };
+  }, [applicantSessionKey]);
+
   const value = useMemo(() => {
     return {
       session,
@@ -242,6 +311,8 @@ export function AuthProvider({ children }) {
       isZoneLocked,
       employeeProfile,
       profileLoading,
+      applicantPaidStatus,
+      isPaidApplicant: applicantPaidStatus === "paid",
       refreshProfile: async () => {
         setProfileLoading(true);
         setEmployeeProfile(null);
@@ -255,6 +326,9 @@ export function AuthProvider({ children }) {
         const roleToLogout = targetRole || session?.role || activeRouteRole || (typeof window !== "undefined" ? sessionStorage.getItem("jssa_active_role") : null) || "admin";
         setEmployeeProfile(null);
         setProfileLoading(false);
+        verifiedApplicantKeyRef.current = null;
+        inFlightApplicantKeyRef.current = null;
+        setApplicantPaidStatus("idle");
         try {
           if (typeof window !== "undefined" && sessionStorage.getItem("jssa_active_role") === roleToLogout) {
             sessionStorage.removeItem("jssa_active_role");
@@ -263,7 +337,7 @@ export function AuthProvider({ children }) {
         await authAPI.logout(roleToLogout);
       },
     };
-  }, [session, sessions, isZoneLocked, employeeProfile, profileLoading, activeRouteRole]);
+  }, [session, sessions, isZoneLocked, employeeProfile, profileLoading, activeRouteRole, applicantPaidStatus]);
 
   return (
     <AuthContext.Provider value={value}>

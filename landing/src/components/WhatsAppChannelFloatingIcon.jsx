@@ -16,10 +16,9 @@ const WhatsAppChannelFloatingIcon = () => {
       <style>{`
         .wa-channel-float-wrap {
           position: fixed;
-          right: 0px;
-          bottom: 88px;
-          top: auto;
-          transform: none;
+          right: 0;
+          top: 50%;
+          transform: translateY(-50%);
           z-index: 999;
           display: flex;
           flex-direction: column;
@@ -44,17 +43,9 @@ const WhatsAppChannelFloatingIcon = () => {
           width: 56px;
         }
         @media (max-width: 767px) {
-          .wa-channel-float-wrap {
-            top: auto !important;
-            bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
-            right: 12px !important;
-            transform: none !important;
-          }
           .wa-channel-float-btn {
             width: 42px !important;
             height: 42px !important;
-            border-radius: 50% !important;
-            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.38) !important;
           }
           .wa-channel-float-btn svg {
             width: 22px !important;

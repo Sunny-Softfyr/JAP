@@ -2764,7 +2764,9 @@ import PrivacyPolicy from "../pages/Policypage";
 import RefundPage from "../pages/Refundpage";
 import TermsPage from "../pages/Termspage";
 import EnquiryPage from "../pages/Enquirypage";
-import { jobPostingsAPI, scrollerAPI, notificationsAPI } from "../utils/api.js";
+import { jobPostingsAPI, notificationsAPI } from "../utils/api.js";
+import HeroVideoPlayer from "../components/HeroVideoPlayer";
+import ApplicationTutorialStrip from "../components/ApplicationTutorialStrip";
 import brochurePDF from "../assets/broucher.pdf";
 import NoticeDisplay from "../components/NoticeDisplay.jsx";
 import DonationBanner from "../components/DonationBanner.jsx";
@@ -2772,18 +2774,9 @@ import RecentContributionsStrip from "../components/RecentContributionsStrip.jsx
 import DonationPage from "./DonationPage.jsx";
 import { CampSlider } from "./Verificationpage";
 import apiRequest from "../utils/api";
-import fallback1 from "../assets/banner1.png";
-import fallback2 from "../assets/banner2.png";
-import fallback3 from "../assets/banner3.png";
 
 const GREEN = "#0aca00";
 const BLUE_TEXT = "#1a56c4";
-
-const fallbackSlides = [
-  fallback1,
-  fallback2,
-  fallback3,
-];
 
 const PATH_TO_PAGE = {
   "/": "home",
@@ -6023,26 +6016,11 @@ function PublicNoticeSection() {
 
 /* ─── HOME PAGE ─── */
 function HomePage({ onNavigate }) {
-  const [slide, setSlide] = useState(0);
-  const [slides, setSlides] = useState(fallbackSlides);
-  const [scrollerImages, setScrollerImages] = useState([]);
   const [results, setResults] = useState([]);
   const [vacancies, setVacancies] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [loadingVacancies, setLoadingVacancies] = useState(true);
   const [loadingResults, setLoadingResults] = useState(true);
-
-  const BASE_URL = import.meta.env.VITE_API_URL
-    ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")
-    : (import.meta.env.DEV ? "http://localhost:3005" : "https://api.janarogyapariyojana.com");
-
-  const getImageUrl = (rawUrl) => {
-    if (!rawUrl) return "";
-    const url = rawUrl.replace(/\\/g, "/");
-    if (url.startsWith("http")) return url;
-    if (url.startsWith("/")) return `${BASE_URL}${url}`;
-    return `${BASE_URL}/${url}`;
-  };
   const [activeCamps, setActiveCamps] = useState([]);
   const [feeds, setFeeds] = useState([]);
   const [selectedFeed, setSelectedFeed] = useState(null);
@@ -6078,63 +6056,6 @@ function HomePage({ onNavigate }) {
     };
     fetchCamps();
   }, []);
-
-  useEffect(() => {
-    const fetch_ = async () => {
-      try {
-        const res = await scrollerAPI.getAll(null);
-        if (res?.success && res.data) {
-          const allImages = res.data.scrollerImages || [];
-          const validImages = allImages.filter(
-            (img) => img.imageUrl && img.imageUrl.trim() !== "",
-          );
-          if (validImages.length > 0) {
-            const sortedImages = validImages.sort((a, b) => {
-              if (a.order !== b.order) return (a.order || 0) - (b.order || 0);
-              return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-            });
-            setSlides(sortedImages.map((i) => getImageUrl(i.imageUrl)));
-            setScrollerImages(sortedImages);
-            setSlide(0);
-          } else {
-            setSlides(fallbackSlides);
-            setSlide(0);
-          }
-        } else {
-          setSlides(fallbackSlides);
-          setSlide(0);
-        }
-      } catch {
-        setSlides(fallbackSlides);
-        setSlide(0);
-      }
-    };
-    fetch_();
-  }, []);
-
-  // Ensure slide index is always valid when slides change
-  useEffect(() => {
-    if (slides.length > 0 && slide >= slides.length) {
-      setSlide(0);
-    }
-  }, [slides.length, slide]);
-
-  useEffect(() => {
-    if (slides.length > 0) {
-      // Ensure slide index is valid
-      if (slide >= slides.length) {
-        setSlide(0);
-      }
-      const t = setInterval(
-        () => setSlide((s) => {
-          const next = (s + 1) % slides.length;
-          return next >= 0 && next < slides.length ? next : 0;
-        }),
-        4000,
-      );
-      return () => clearInterval(t);
-    }
-  }, [slides.length, slide]);
 
   useEffect(() => {
     const fetch_ = async () => {
@@ -6276,214 +6197,10 @@ function HomePage({ onNavigate }) {
 
   return (
     <>
-      {/* Slider + Stats */}
+      {/* Hero Video + Stats */}
       <div className="slider-stats-wrap">
-        <div className="slider-area"
-          style={{
-            border: "2px solid #94a3b8",
-            borderRadius: "16px",
-            boxShadow: "0 4px 14px rgba(15, 23, 42, 0.10)",
-          }}>
-          {/* Decorative slogan overlays only — no slider behavior or navigation changes */}
-          <div className="slider-slogan-layer" aria-hidden="true">
-            <div className="slider-slogan-card slider-slogan-left slider-slogan-left-top">
-              <span className="slider-slogan-mark">✦</span>
-              <span>Building a Healthier Tomorrow</span>
-            </div>
-            <div className="slider-slogan-card slider-slogan-left slider-slogan-left-bottom">
-              <span className="slider-slogan-mark">✦</span>
-              <span>Care, Compassion &amp; Community</span>
-            </div>
-            <div className="slider-slogan-card slider-slogan-right slider-slogan-right-top">
-              <span className="slider-slogan-mark">✦</span>
-              <span>Every Life Deserves Better Healthcare</span>
-            </div>
-            <div className="slider-slogan-card slider-slogan-right slider-slogan-right-bottom">
-              <span className="slider-slogan-mark">✦</span>
-              <span>Together for a Stronger Nation</span>
-            </div>
-          </div>
-          {slides.length > 0 ? (
-            <>
-              {slides.map((src, i) => {
-                const si = scrollerImages[i];
-                const isActive = i === slide;
-                const slideContainerStyle = {
-                  position: "absolute",
-                  inset: 0,
-                  opacity: isActive ? 1 : 0,
-                  visibility: isActive ? "visible" : "hidden",
-                  pointerEvents: isActive ? "auto" : "none",
-                  transition: "opacity 0.65s ease, visibility 0.65s ease",
-                  zIndex: isActive ? 2 : 1,
-                };
-                const imgEl = (
-                  <img
-                    src={src}
-                    alt={si?.title || `slide ${i + 1}`}
-                    loading={i <= 2 ? "eager" : "lazy"}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      objectPosition: "center 22%",
-                      display: "block",
-                    }}
-                    onError={(e) => {
-                      if (e.currentTarget.dataset.fallbackStage !== "1") {
-                        e.currentTarget.dataset.fallbackStage = "1";
-                        e.currentTarget.src = fallbackSlides[i % fallbackSlides.length];
-                      } else if (e.currentTarget.dataset.fallbackStage === "1") {
-                        e.currentTarget.dataset.fallbackStage = "2";
-                        e.currentTarget.src = secMainImg;
-                      }
-                    }}
-                  />
-                );
-                if (si?.link)
-                  return (
-                    <a
-                      key={i}
-                      href={si.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={slideContainerStyle}
-                    >
-                      {imgEl}
-                    </a>
-                  );
-                return (
-                  <div key={i} style={slideContainerStyle}>
-                    {imgEl}
-                  </div>
-                );
-              })}
-              {slides.length > 1 && (
-                <>
-                  <button
-                    className="slider-arrow-btn slider-arrow-prev"
-                    onClick={() => {
-                      setSlide((s) => {
-                        const prev = (s - 1 + slides.length) % slides.length;
-                        return prev >= 0 && prev < slides.length ? prev : 0;
-                      });
-                    }}
-                    style={{
-                      position: "absolute",
-                      left: 14,
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      background: "rgba(255,255,255,0.88)",
-                      backdropFilter: "blur(4px)",
-                      color: "#1e293b",
-                      border: "none",
-                      borderRadius: "50%",
-                      width: 40,
-                      height: 40,
-                      fontSize: 24,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: "pointer",
-                      zIndex: 10,
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                    }}
-                    aria-label="Previous Slide"
-                  >
-                    ‹
-                  </button>
-                  <button
-                    className="slider-arrow-btn slider-arrow-next"
-                    onClick={() => {
-                      setSlide((s) => {
-                        const next = (s + 1) % slides.length;
-                        return next >= 0 && next < slides.length ? next : 0;
-                      });
-                    }}
-                    style={{
-                      position: "absolute",
-                      right: 14,
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      background: "rgba(255,255,255,0.88)",
-                      backdropFilter: "blur(4px)",
-                      color: "#1e293b",
-                      border: "none",
-                      borderRadius: "50%",
-                      width: 40,
-                      height: 40,
-                      fontSize: 24,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: "pointer",
-                      zIndex: 10,
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                    }}
-                    aria-label="Next Slide"
-                  >
-                    ›
-                  </button>
-                </>
-              )}
-            </>
-          ) : (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                height: "100%",
-                minHeight: "200px",
-                background: "#f1f5f9",
-                color: "#666",
-                fontSize: "14px",
-              }}
-            >
-              Loading...
-            </div>
-          )}
-          <div
-            className="slider-dots-bar"
-            style={{
-              position: "absolute",
-              bottom: 12,
-              left: "50%",
-              transform: "translateX(-50%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: slides.length > 10 ? 5 : 8,
-              maxWidth: "calc(100% - 24px)",
-              overflowX: "auto",
-              scrollbarWidth: "none",
-              zIndex: 10,
-              background: "rgba(0,0,0,0.32)",
-              padding: slides.length > 10 ? "5px 10px" : "5px 12px",
-              borderRadius: 20,
-              backdropFilter: "blur(4px)",
-            }}
-          >
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                className={`slider-dot ${i === slide ? "slider-dot-active" : ""}`}
-                onClick={() => setSlide(i)}
-                style={{
-                  width: i === slide ? 18 : slides.length > 10 ? 6 : 8,
-                  height: slides.length > 10 ? 6 : 8,
-                  borderRadius: 4,
-                  border: "none",
-                  cursor: "pointer",
-                  background: i === slide ? "#fff" : "rgba(255,255,255,0.55)",
-                  padding: 0,
-                  flexShrink: 0,
-                  transition: "all 0.3s ease",
-                }}
-                aria-label={`Go to slide ${i + 1}`}
-              />
-            ))}
-          </div>
+        <div className="slider-area" style={{ border: "none", boxShadow: "none", background: "transparent" }}>
+          <HeroVideoPlayer />
         </div>
         <div className="stats-area">
           {statsData.map((s, i) => (
@@ -6507,8 +6224,11 @@ function HomePage({ onNavigate }) {
         </div>
       </div>
 
+      {/* Application Tutorial Link */}
+      <ApplicationTutorialStrip />
+
       {/* Vacancies Band */}
-      <div style={{ marginTop: 24 }}>
+      <div style={{ marginTop: 20 }}>
         <VacanciesBand items={vacancies} />
       </div>
 
@@ -9806,13 +9526,10 @@ export default function JSSAbhiyan() {
           max-width: 1400px;
           position: relative;
           overflow: hidden;
-          height: 440px;
-          min-height: 360px;
-          max-height: 480px;
-          border-radius: 14px;
-          background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-          border: 1px solid rgba(0, 0, 0, 0.06);
+          aspect-ratio: 16 / 9;
+          height: auto;
+          border-radius: 12px;
+          background: transparent;
         }
         .stats-area {
           width: 100%;
@@ -9971,7 +9688,8 @@ export default function JSSAbhiyan() {
             padding: 9px 14px !important;
           }
           .slider-area {
-            height: 460px !important;
+            aspect-ratio: 16 / 9 !important;
+            height: auto !important;
           }
         }
 
@@ -10003,7 +9721,8 @@ export default function JSSAbhiyan() {
             padding: 18px 24px 22px !important;
           }
           .slider-area {
-            height: 410px !important;
+            aspect-ratio: 16 / 9 !important;
+            height: auto !important;
           }
           .app-process-inner,
           .about-services-inner,
@@ -10060,8 +9779,9 @@ export default function JSSAbhiyan() {
             gap: 14px !important;
           }
           .slider-area {
-            height: 350px !important;
-            min-height: 320px !important;
+            aspect-ratio: 16 / 9 !important;
+            height: auto !important;
+            min-height: unset !important;
           }
           .stat-num { font-size: 20px !important; }
           .stat-label { font-size: 11px !important; }
@@ -10142,8 +9862,9 @@ export default function JSSAbhiyan() {
             gap: 14px !important;
           }
           .slider-area {
-            height: 320px !important;
-            min-height: 280px !important;
+            aspect-ratio: 16 / 9 !important;
+            height: auto !important;
+            min-height: unset !important;
             border-radius: 12px !important;
           }
           .stats-area {
@@ -10231,9 +9952,10 @@ export default function JSSAbhiyan() {
             gap: 10px !important;
           }
           .slider-area {
-            height: 210px !important;
-            min-height: 195px !important;
-            max-height: 230px !important;
+            aspect-ratio: 16 / 9 !important;
+            height: auto !important;
+            min-height: unset !important;
+            max-height: none !important;
             border-radius: 10px !important;
           }
           .slider-arrow-btn {
@@ -10258,28 +9980,31 @@ export default function JSSAbhiyan() {
           }
 
           .stats-area {
-            grid-template-columns: 1fr 1fr !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             gap: 8px !important;
           }
           .stat-cell {
             transform: none !important;
-            padding: 10px 10px !important;
+            padding: 10px 8px !important;
             border-radius: 10px !important;
             border: 1px solid #e2e8f0 !important;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+            min-width: 0 !important;
+            height: 100% !important;
           }
           .stat-cell:hover { transform: none !important; }
-          .stat-content-wrapper { gap: 8px !important; }
+          .stat-content-wrapper { gap: 7px !important; min-width: 0 !important; width: 100% !important; }
           .stat-icon-desktop { display: none !important; }
           .stat-icon-mobile  { display: flex !important; align-items: center !important; }
           .stat-icon-bg {
-            width: 34px !important;
-            height: 34px !important;
-            min-width: 34px !important;
+            width: 32px !important;
+            height: 32px !important;
+            min-width: 32px !important;
             border-radius: 8px !important;
           }
+          .stat-text-wrap { min-width: 0 !important; flex: 1 !important; }
           .stat-num {
-            font-size: 16.5px !important;
+            font-size: 15.5px !important;
             font-weight: 800 !important;
             color: #1e293b !important;
             line-height: 1.15 !important;
@@ -10287,9 +10012,12 @@ export default function JSSAbhiyan() {
           .stat-label {
             font-size: 10px !important;
             font-weight: 700 !important;
-            letter-spacing: 0.02em !important;
-            margin-top: 1px !important;
+            letter-spacing: 0.01em !important;
+            margin-top: 2px !important;
             color: #64748b !important;
+            white-space: normal !important;
+            line-height: 1.25 !important;
+            overflow-wrap: break-word !important;
           }
 
           .notif-cards-desktop { display: none !important; }
@@ -10406,9 +10134,13 @@ export default function JSSAbhiyan() {
           .hdr-mobile { padding: 8px 10px !important; gap: 8px !important; }
           .hdr-mobile-row2 { padding: 6px 8px !important; justify-content: center !important; }
           .header-joinus-btn-mobile { font-size: 10.5px !important; padding: 3px 9px 3px 4px !important; gap: 5px !important; }
-          .slider-stats-wrap { padding: 8px 8px !important; }
-          .slider-area { height: 195px !important; min-height: 185px !important; }
-          .stat-num { font-size: 15px !important; }
+          .slider-stats-wrap { padding: 8px 8px !important; overflow-x: hidden !important; }
+          .slider-area {
+            aspect-ratio: 16 / 9 !important;
+            height: auto !important;
+            min-height: unset !important;
+          }
+          .stat-num { font-size: 14.5px !important; }
           .stat-label { font-size: 9px !important; }
         }
 

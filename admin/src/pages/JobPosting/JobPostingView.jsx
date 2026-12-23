@@ -46,12 +46,13 @@ const JobPostingView = () => {
             try {
               const checkResponse = await applicationsAPI.checkApplication(id);
               if (checkResponse.success && checkResponse.data) {
-                setHasApplied(checkResponse.data.hasApplied);
+                setHasApplied(Boolean(checkResponse.data.hasApplied));
                 setApplicationStatus({
                   applicationId: checkResponse.data.applicationId,
                   paymentStatus: checkResponse.data.paymentStatus,
                   gender: checkResponse.data.gender,
                   category: checkResponse.data.category,
+                  count: checkResponse.data.count || (checkResponse.data.hasApplied ? 1 : 0),
                 });
               }
             } catch (err) {
@@ -704,39 +705,36 @@ const JobPostingView = () => {
               )}
               {/* Removed auto-generated PDF buttons; only show uploaded advertisement PDFs */}
             </div>
-            {/* Apply Now Button - Only show for applicants who haven't applied yet */}
-            {role === "applicant" && isActive && !hasApplied && (
+            {/* Apply Now Button - Always available for active jobs (multiple applications allowed) */}
+            {role === "applicant" && isActive && (
               <button
-                onClick={() => navigate(`/application-form?new=true&jobId=${id}`)}
+                onClick={() => navigate(`/job-postings/view/${id}`)}
                 className="flex items-center gap-2 bg-[#3AB000] hover:bg-[#2d8a00] text-white px-6 py-2.5 rounded-lg text-sm font-bold transition-colors shadow-md hover:shadow-lg"
               >
                 <Send className="w-4 h-4" />
-                Apply Now
+                {hasApplied ? "Apply Again" : "Apply Now"}
               </button>
             )}
-            {/* Pay Now Button - Show if form filled but payment pending or failed */}
+            {/* Pay Now Button - Show for latest pending/failed application if applicable */}
             {role === "applicant" && isActive && hasApplied && (applicationStatus?.paymentStatus === "pending" || applicationStatus?.paymentStatus === "failed") && (
               <button
                 onClick={handlePayNow}
                 disabled={processingPayment}
-                className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-lg text-sm font-bold transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Send className="w-4 h-4" />
-                {processingPayment ? "Processing..." : "Pay Now"}
+                {processingPayment ? "Processing..." : "Pay Pending Fee"}
               </button>
             )}
-            {/* Show message if already submitted (form + payment done) */}
-            {role === "applicant" && isActive && hasApplied && applicationStatus?.paymentStatus === "paid" && (
-              <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-lg">
+            {/* Non-blocking badge showing prior application count */}
+            {role === "applicant" && isActive && hasApplied && (
+              <div className="flex items-center gap-2 px-3.5 py-2 bg-green-50 border border-green-200 rounded-lg">
                 <CheckCircle2 className="w-4 h-4 text-green-600" />
-                <span className="text-sm font-semibold text-green-700">Already Submitted</span>
-              </div>
-            )}
-            {/* Show message if applied but payment status unknown */}
-            {role === "applicant" && isActive && hasApplied && applicationStatus?.paymentStatus !== "pending" && applicationStatus?.paymentStatus !== "failed" && applicationStatus?.paymentStatus !== "paid" && (
-              <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-lg">
-                <CheckCircle2 className="w-4 h-4 text-blue-600" />
-                <span className="text-sm font-semibold text-blue-700">Already Applied</span>
+                <span className="text-xs font-semibold text-green-700">
+                  {applicationStatus?.count > 1
+                    ? `${applicationStatus.count} Applications Submitted`
+                    : "Applied Previously"}
+                </span>
               </div>
             )}
           </div>

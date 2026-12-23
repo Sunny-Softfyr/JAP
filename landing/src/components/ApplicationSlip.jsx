@@ -223,7 +223,21 @@ const ApplicationSlip = ({
           <tr>
             <td style={styles.td}>{applicationNumber}</td>
             <td style={styles.td}>{formData.email || ""}</td>
-            <td style={styles.td}>Complete</td>
+            <td style={styles.td}>
+              {(() => {
+                const rawStatus = String(
+                  applicationData?.paymentStatus || "",
+                )
+                  .trim()
+                  .toLowerCase();
+                if (rawStatus === "paid") return "Complete";
+                if (rawStatus === "pending") return "Pending";
+                if (rawStatus === "failed") return "Failed";
+                if (rawStatus === "refunded") return "Refunded";
+                if (rawStatus === "refund processing") return "Refund Processing";
+                return "Pending / Unknown";
+              })()}
+            </td>
             <td style={styles.td}>{currentDate}</td>
           </tr>
         </tbody>

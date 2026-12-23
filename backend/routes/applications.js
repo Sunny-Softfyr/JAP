@@ -12,6 +12,21 @@ import { sendApplicationSuccessSMS } from "../utils/smsService.js";
 
 const router = express.Router();
 
+/**
+ * Generate a unique 9-digit applicationNumber server-side using crypto.randomInt
+ * with bounded collision checks against existing Application records.
+ */
+async function generateUniqueApplicationNumber(maxAttempts = 15) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const candidate = String(crypto.randomInt(100000000, 1000000000));
+    const exists = await Application.exists({ applicationNumber: candidate });
+    if (!exists) {
+      return candidate;
+    }
+  }
+  throw new Error("Unable to generate unique application number");
+}
+
 const getJobTitleFromPosting = (jobPosting) => {
   if (!jobPosting || typeof jobPosting !== "object") return null;
   if (jobPosting.post && typeof jobPosting.post === "object") {
@@ -90,27 +105,8 @@ router.post(
       // Normalize phone
       const normalizedPhone = normalizePhone(mobile);
 
-      // Generate application number if not provided
-      // Format: Random 9-digit number
-      let generatedApplicationNumber = applicationNumber;
-      if (!generatedApplicationNumber) {
-        // Generate random 9-digit number (100000000 to 999999999)
-        generatedApplicationNumber = String(Math.floor(100000000 + Math.random() * 900000000));
-
-        // Ensure uniqueness by checking if it already exists
-        let isUnique = false;
-        let attempts = 0;
-        while (!isUnique && attempts < 10) {
-          const existing = await Application.findOne({ applicationNumber: generatedApplicationNumber });
-          if (!existing) {
-            isUnique = true;
-          } else {
-            // Generate a new number if duplicate found
-            generatedApplicationNumber = String(Math.floor(100000000 + Math.random() * 900000000));
-            attempts++;
-          }
-        }
-      }
+      // Always generate application number on the backend (ignore client-supplied placeholder)
+      const generatedApplicationNumber = await generateUniqueApplicationNumber();
 
       // Optional verified session of caller (reject payment-scoped tokens)
       const callerToken = extractToken(req.headers.authorization);
@@ -164,76 +160,6 @@ router.post(
               user.role === "applicant"
                 ? "This mobile number is already registered with an applicant account. Please verify your mobile number via OTP to continue applying."
                 : "An account already exists with this mobile number or email. Please log in to your account to apply.",
-          });
-        }
-
-        const existingApplication = await Application.findOne({
-          createdBy: user._id,
-          jobPostingId: jobPostingId,
-        });
-
-        if (existingApplication) {
-          if (["pending", "failed"].includes(existingApplication.paymentStatus)) {
-            const updatableFields = {
-              candidateName,
-              fatherName,
-              mobile: normalizedPhone,
-              district: district ?? existingApplication.district,
-              higherEducation,
-              gender: gender ?? existingApplication.gender,
-              category: category ?? existingApplication.category,
-              photo: photo ?? existingApplication.photo,
-              signature: signature ?? existingApplication.signature,
-              motherName: motherName ?? existingApplication.motherName,
-              dob: dob ?? existingApplication.dob,
-              nationality: nationality ?? existingApplication.nationality,
-              aadhar: aadhar ?? existingApplication.aadhar,
-              pan: pan ?? existingApplication.pan,
-              email: normalizedEmail ?? existingApplication.email,
-              address: address ?? existingApplication.address,
-              state: state ?? existingApplication.state,
-              block: block ?? existingApplication.block,
-              panchayat: panchayat ?? existingApplication.panchayat,
-              pincode: pincode ?? existingApplication.pincode,
-              board: board ?? existingApplication.board,
-              marks: marks ?? existingApplication.marks,
-              markPercentage: markPercentage ?? existingApplication.markPercentage,
-              referredBy: referredBy ?? existingApplication.referredBy,
-            };
-            Object.assign(existingApplication, updatableFields);
-            await existingApplication.save();
-
-            const paymentToken = generateScopedToken(
-              {
-                id: user._id.toString(),
-                role: user.role,
-                purpose: "application_payment",
-                applicationId: existingApplication._id.toString(),
-              },
-              "30m"
-            );
-
-            return res.status(200).json({
-              success: true,
-              resumed: true,
-              message: "Resuming your incomplete application for this job.",
-              data: {
-                application: existingApplication,
-                user: {
-                  id: user._id,
-                  phone: user.phone,
-                  email: user.email,
-                  role: user.role,
-                },
-                token: paymentToken,
-                defaultPassword: null,
-              },
-            });
-          }
-
-          return res.status(400).json({
-            error: "Duplicate Application",
-            message: "You have already applied for this job.",
           });
         }
       }
@@ -582,55 +508,40 @@ router.post(
         });
       }
 
-      const { jobPostingId } = req.body;
       const normalizedMobile = req.body.mobile
         ? normalizePhone(req.body.mobile)
         : req.body.mobile;
 
-      if (jobPostingId) {
-        const existingApplication = await Application.findOne({
-          createdBy: req.user.id,
-          jobPostingId,
-        });
+      const generatedApplicationNumber = await generateUniqueApplicationNumber();
 
-        if (existingApplication) {
-          if (["pending", "failed"].includes(existingApplication.paymentStatus)) {
-            const {
-              _id,
-              createdBy,
-              jobPostingId: _jobPostingId,
-              status: _status,
-              paymentStatus: _paymentStatus,
-              paymentId: _paymentId,
-              orderId: _orderId,
-              applicationNumber: _applicationNumber,
-              ...allowedUpdates
-            } = req.body;
+      const isPrivilegedRole = ["admin", "superadmin", "staff"].includes(req.user?.role);
 
-            Object.assign(existingApplication, {
-              ...allowedUpdates,
-              ...(normalizedMobile ? { mobile: normalizedMobile } : {}),
-            });
-            await existingApplication.save();
-
-            return res.status(200).json({
-              success: true,
-              resumed: true,
-              message: "Resuming your incomplete application for this job.",
-              data: { application: existingApplication },
-            });
-          }
-
-          return res.status(400).json({
-            error: "Duplicate Application",
-            message: "You have already applied for this job.",
-          });
-        }
-      }
+      const {
+        _id: _ignoredId,
+        createdBy: _ignoredCreatedBy,
+        applicationNumber: _ignoredAppNumber,
+        paymentStatus: _ignoredPaymentStatus,
+        paymentId: _ignoredPaymentId,
+        orderId: _ignoredOrderId,
+        status: requestedStatus,
+        mouStatus: _ignoredMouStatus,
+        mouPaymentId: _ignoredMouPaymentId,
+        mouPaidAt: _ignoredMouPaidAt,
+        mouOrderId: _ignoredMouOrderId,
+        mouAmount: _ignoredMouAmount,
+        employeeId: _ignoredEmployeeId,
+        amount: _ignoredAmount,
+        paymentMethod: _ignoredPaymentMethod,
+        ...safeBody
+      } = req.body;
 
       const applicationData = {
-        ...req.body,
+        ...safeBody,
         ...(normalizedMobile ? { mobile: normalizedMobile } : {}),
+        applicationNumber: generatedApplicationNumber,
+        status: isPrivilegedRole && requestedStatus ? requestedStatus : "Pending",
+        paymentStatus: "pending",
+        mouStatus: "pending",
         createdBy: req.user.id,
       };
 
@@ -642,12 +553,6 @@ router.post(
         data: { application },
       });
     } catch (error) {
-      if (error?.code === 11000) {
-        return res.status(400).json({
-          error: "Duplicate Application",
-          message: "You have already applied for this job.",
-        });
-      }
       console.error("Create application error:", error);
       res.status(500).json({
         error: "Failed to create application",
@@ -950,19 +855,32 @@ router.get("/check/:jobPostingId", async (req, res) => {
       });
     }
 
-    const existingApplication = await Application.findOne({
+    const existingApplications = await Application.find({
       jobPostingId: jobPostingId,
       createdBy: req.user.id,
-    });
+    })
+      .sort({ createdAt: -1 })
+      .select("_id applicationNumber paymentStatus gender category createdAt")
+      .lean();
+
+    const latestApplication = existingApplications[0] || null;
 
     res.json({
       success: true,
       data: {
-        hasApplied: !!existingApplication,
-        applicationId: existingApplication?._id || null,
-        paymentStatus: existingApplication?.paymentStatus || null,
-        gender: existingApplication?.gender || null,
-        category: existingApplication?.category || null,
+        hasApplied: existingApplications.length > 0,
+        canApply: true,
+        count: existingApplications.length,
+        applicationId: latestApplication?._id || null,
+        paymentStatus: latestApplication?.paymentStatus || null,
+        gender: latestApplication?.gender || null,
+        category: latestApplication?.category || null,
+        applications: existingApplications.map((app) => ({
+          applicationId: app._id,
+          applicationNumber: app.applicationNumber || null,
+          paymentStatus: app.paymentStatus || "pending",
+          createdAt: app.createdAt,
+        })),
       },
     });
   } catch (error) {

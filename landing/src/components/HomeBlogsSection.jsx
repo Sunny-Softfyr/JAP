@@ -40,9 +40,13 @@ export default function HomeBlogsSection({ onViewAll }) {
             if (st === "draft" || st === "unpublished" || st === "archived") return false;
             return true;
           });
-          const sorted = [...published].sort(
-            (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-          );
+          const sorted = [...published]
+            .sort(
+              (a, b) =>
+                new Date(b.publishedAt || b.createdAt || 0) -
+                new Date(a.publishedAt || a.createdAt || 0)
+            )
+            .slice(0, 9);
           setBlogs(sorted);
         } else {
           setBlogs([]);

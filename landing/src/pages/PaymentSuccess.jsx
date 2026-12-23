@@ -3,6 +3,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { jobPostingsAPI } from "../utils/api.js";
 import ApplicationSlip from "../components/ApplicationSlip.jsx";
 import { generateApplicationSlipPdf } from "../utils/applicationSlipPdf.js";
+import {
+  readPendingApplication,
+  removePendingApplication,
+} from "../utils/pendingApplicationStorage.js";
 
 const GREEN = "#0aca00";
 
@@ -76,19 +80,15 @@ function PaymentSuccess() {
     const loadData = async () => {
       try {
         console.log("📄 PaymentSuccess page loading data...");
-        const pendingData = sessionStorage.getItem("pendingApplication");
-        const orderId = searchParams.get("orderId");
         const applicationId = searchParams.get("applicationId");
-        console.log("PaymentSuccess - orderId:", orderId, "applicationId:", applicationId, "pendingData exists:", !!pendingData);
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        const finalPendingData = sessionStorage.getItem("pendingApplication") || pendingData;
+        const data = readPendingApplication(applicationId);
 
-        if (finalPendingData) {
+        if (data) {
           try {
-            const data = JSON.parse(finalPendingData);
-            console.log("✅ Found pending application data in sessionStorage");
+            console.log("✅ Found scoped pending application data in sessionStorage");
             console.log("📦 Full formData keys:", Object.keys(data.formData || {}));
             console.log("📸 Photo exists:", !!data.formData?.photo, "Type:", typeof data.formData?.photo);
             console.log("✍️ Signature exists:", !!data.formData?.signature, "Type:", typeof data.formData?.signature);
@@ -163,11 +163,7 @@ function PaymentSuccess() {
         }
 
         console.warn("⚠️ PaymentSuccess: No application data found. Redirecting to home page.");
-        try {
-          sessionStorage.removeItem("pendingApplication");
-        } catch (e) {
-          // ignore
-        }
+        removePendingApplication(applicationId);
         navigate("/");
       } catch (err) {
         console.error("Error loading payment success data:", err);
@@ -244,7 +240,7 @@ function PaymentSuccess() {
             </div>
             <button
               onClick={() => {
-                sessionStorage.removeItem("pendingApplication");
+                removePendingApplication(applicationId);
                 navigate("/");
               }}
               style={{
@@ -295,7 +291,7 @@ function PaymentSuccess() {
           </div>
           <button
             onClick={() => {
-              sessionStorage.removeItem("pendingApplication");
+              removePendingApplication(applicationId);
               navigate("/");
             }}
             style={{
@@ -470,7 +466,7 @@ function PaymentSuccess() {
         </button>
         <button
           onClick={() => {
-            sessionStorage.removeItem("pendingApplication");
+            removePendingApplication(searchParams.get("applicationId") || applicationData?._id);
             navigate("/");
           }}
           style={{

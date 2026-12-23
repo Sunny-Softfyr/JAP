@@ -41,6 +41,9 @@ export default function ApplicantDashboard() {
   const [error, setError] = useState(null);
   const [dashboardData, setDashboardData] = useState(null);
   const [recentApplications, setRecentApplications] = useState([]);
+  const [appsPage, setAppsPage] = useState(1);
+  const [appsPagination, setAppsPagination] = useState({ total: 0, page: 1, limit: 6, pages: 1 });
+  const [appsLoading, setAppsLoading] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [jobPostings, setJobPostings] = useState([]);
   const [assignedTests, setAssignedTests] = useState([]);
@@ -66,22 +69,26 @@ export default function ApplicantDashboard() {
           console.error("Error fetching assigned tests:", err);
         }
 
-        // Fetch recent applications
-        const appsResponse = await applicationsAPI.getAll({ limit: 5 });
+        // Fetch paginated applications (page 1 initially)
+        const appsResponse = await applicationsAPI.getAll({ page: 1, limit: 6 });
         if (appsResponse.success && appsResponse.data) {
           const transformed = appsResponse.data.applications.map((app) => ({
             id: app._id,
+            applicationNumber: app.applicationNumber || null,
             candidateName: app.candidateName,
             district: app.district,
             status: app.status || "Pending",
             paymentStatus: app.paymentStatus || "pending",
             createdAt: app.createdAt,
             jobPosting: app.jobPostingId
-              ? app.jobPostingId.post?.en || app.jobPostingId.post || "General"
+              ? app.jobPostingId.post?.en || app.jobPostingId.post || app.jobPostingId.title || "General"
               : "General",
             jobPostingId: app.jobPostingId?._id || app.jobPostingId,
           }));
           setRecentApplications(transformed);
+          if (appsResponse.data.pagination) {
+            setAppsPagination(appsResponse.data.pagination);
+          }
         }
 
         // Fetch notifications and notices
@@ -192,6 +199,38 @@ export default function ApplicantDashboard() {
       </DashboardLayout>
     );
   }
+
+  const handleAppsPageChange = async (nextPage) => {
+    if (nextPage < 1 || nextPage > (appsPagination.pages || 1) || nextPage === appsPage) return;
+    setAppsLoading(true);
+    try {
+      const appsResponse = await applicationsAPI.getAll({ page: nextPage, limit: 6 });
+      if (appsResponse.success && appsResponse.data) {
+        const transformed = appsResponse.data.applications.map((app) => ({
+          id: app._id,
+          applicationNumber: app.applicationNumber || null,
+          candidateName: app.candidateName,
+          district: app.district,
+          status: app.status || "Pending",
+          paymentStatus: app.paymentStatus || "pending",
+          createdAt: app.createdAt,
+          jobPosting: app.jobPostingId
+            ? app.jobPostingId.post?.en || app.jobPostingId.post || app.jobPostingId.title || "General"
+            : "General",
+          jobPostingId: app.jobPostingId?._id || app.jobPostingId,
+        }));
+        setRecentApplications(transformed);
+        setAppsPage(nextPage);
+        if (appsResponse.data.pagination) {
+          setAppsPagination(appsResponse.data.pagination);
+        }
+      }
+    } catch (err) {
+      console.error("Error fetching applications page:", err);
+    } finally {
+      setAppsLoading(false);
+    }
+  };
 
   // Error state - Preserving exact original size
   if (error) {
@@ -470,38 +509,106 @@ export default function ApplicantDashboard() {
                   </button>
                 </div>
                 <div className="space-y-3">
-                  {recentApplications.length > 0 ? (
-                    recentApplications.map((app) => (
-                      <div
-                        key={app.id}
-                        className="p-4 bg-[#F7F9FC] rounded-xl border border-[#E6EAF0] hover:bg-emerald-50/50 transition-colors cursor-pointer"
-                        onClick={() => navigate(`/applications/view/${app.id}`)}
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex-1">
-                            <h3 className="font-bold text-[#172033] text-sm mb-1">
-                              {app.candidateName}
-                            </h3>
-                            <p className="text-xs text-gray-600 mb-2">
-                              {app.jobPosting}
-                            </p>
-                            <div className="flex items-center gap-3">
-                              {app.paymentStatus === "pending" && (
-                                <span className="px-2.5 py-1 rounded text-xs font-semibold bg-amber-50 text-[#F28C16] border border-amber-200">
-                                  Payment Pending
-                                </span>
-                              )}
-                              {app.paymentStatus === "paid" && (
-                                <span className="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-50 text-[#159447] border border-emerald-200">
-                                  Payment Done
-                                </span>
-                              )}
+                  {appsLoading ? (
+                    <div className="flex items-center justify-center py-8 text-gray-500 text-sm gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin text-[#159447]" />
+                      Loading applications...
+                    </div>
+                  ) : recentApplications.length > 0 ? (
+                    <>
+                      {recentApplications.map((app) => {
+                        const payStatus = String(app.paymentStatus || "pending").toLowerCase();
+                        const formattedDate = app.createdAt
+                          ? new Date(app.createdAt).toLocaleDateString("en-IN", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "N/A";
+                        return (
+                          <div
+                            key={app.id}
+                            className="p-4 bg-[#F7F9FC] rounded-xl border border-[#E6EAF0] hover:bg-emerald-50/50 transition-colors cursor-pointer"
+                            onClick={() => navigate(`/applications/view/${app.id}`)}
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex-1 min-w-0">
+                                <div className="flex flex-wrap items-center gap-2 mb-1">
+                                  <h3 className="font-bold text-[#172033] text-sm">
+                                    {app.candidateName}
+                                  </h3>
+                                  <span className="text-[11px] font-semibold text-gray-600 bg-white px-2 py-0.5 rounded border border-gray-200">
+                                    {app.applicationNumber ? `App No: ${app.applicationNumber}` : "App No: N/A"}
+                                  </span>
+                                </div>
+                                <p className="text-xs font-medium text-gray-700 mb-1 truncate">
+                                  {app.jobPosting}
+                                </p>
+                                <p className="text-[11px] text-gray-500 mb-2">
+                                  ID: {app.id} • Applied: {formattedDate}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {payStatus === "paid" && (
+                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-[#159447] border border-emerald-200">
+                                      Payment Done
+                                    </span>
+                                  )}
+                                  {payStatus === "pending" && (
+                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-50 text-[#F28C16] border border-amber-200">
+                                      Payment Pending
+                                    </span>
+                                  )}
+                                  {payStatus === "failed" && (
+                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-red-50 text-[#D92D32] border border-red-200">
+                                      Payment Failed
+                                    </span>
+                                  )}
+                                  {payStatus === "refunded" && (
+                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">
+                                      Refunded
+                                    </span>
+                                  )}
+                                  {payStatus === "refund processing" && (
+                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                                      Refund Processing
+                                    </span>
+                                  )}
+                                  <span className="px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-[#1762B5] border border-blue-200">
+                                    Status: {app.status || "Pending"}
+                                  </span>
+                                </div>
+                              </div>
+                              <Eye className="w-5 h-5 text-gray-400 flex-shrink-0" />
                             </div>
                           </div>
-                          <Eye className="w-5 h-5 text-gray-400 flex-shrink-0" />
+                        );
+                      })}
+                      {(appsPagination.pages || 1) > 1 && (
+                        <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-600">
+                          <span>
+                            Page {appsPage} of {appsPagination.pages} ({appsPagination.total} total)
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleAppsPageChange(appsPage - 1)}
+                              disabled={appsPage <= 1 || appsLoading}
+                              className="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50"
+                            >
+                              Prev
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleAppsPageChange(appsPage + 1)}
+                              disabled={appsPage >= (appsPagination.pages || 1) || appsLoading}
+                              className="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50"
+                            >
+                              Next
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ))
+                      )}
+                    </>
                   ) : (
                     <div className="text-center py-8">
                       <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
@@ -509,7 +616,7 @@ export default function ApplicantDashboard() {
                         No applications yet. Start by applying for a job!
                       </p>
                       <button
-                        onClick={() => navigate("/application-form?new=true")}
+                        onClick={() => navigate("/job-postings")}
                         className="bg-[#159447] text-white px-6 py-2.5 rounded-lg hover:bg-[#117a3a] transition-colors text-sm font-semibold shadow-sm"
                       >
                         Create Application
@@ -607,7 +714,7 @@ export default function ApplicantDashboard() {
                   </button>
 
                   <button
-                    onClick={() => navigate("/application-form?new=true")}
+                    onClick={() => navigate("/job-postings")}
                     className="w-full text-left p-4 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 transition shadow-sm hover:shadow-md"
                   >
                     <div className="flex items-center justify-between">
@@ -698,18 +805,26 @@ export default function ApplicantDashboard() {
                     </div>
                     <div className="flex items-center justify-between p-3.5 rounded-xl bg-blue-50/60 border border-blue-200">
                       <span className="text-sm font-semibold text-gray-700">
-                        Approved
+                        Paid Applications
                       </span>
                       <span className="text-lg font-bold text-[#1762B5]">
-                        {dashboardData.statusDistribution?.Approved || 0}
+                        {(dashboardData.stats?.totalPaidApplications ?? (dashboardData.statusDistribution?.paid || 0)).toLocaleString()}
                       </span>
                     </div>
                     <div className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50/60 border border-amber-200">
                       <span className="text-sm font-semibold text-gray-700">
-                        Pending
+                        Pending Applications
                       </span>
                       <span className="text-lg font-bold text-[#F28C16]">
-                        {dashboardData.statusDistribution?.Pending || 0}
+                        {(dashboardData.statusDistribution?.pending || 0).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-red-50/60 border border-red-200">
+                      <span className="text-sm font-semibold text-gray-700">
+                        Failed Applications
+                      </span>
+                      <span className="text-lg font-bold text-[#D92D32]">
+                        {(dashboardData.statusDistribution?.failed || 0).toLocaleString()}
                       </span>
                     </div>
                   </div>

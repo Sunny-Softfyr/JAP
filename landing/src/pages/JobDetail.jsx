@@ -3,6 +3,10 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { jobPostingsAPI, paymentsAPI } from "../utils/api.js";
 import { resolveFileUrl } from "../utils/fileUrl.js";
 import { generateApplicationSlipPdf } from "../utils/applicationSlipPdf.js";
+import {
+  readPendingApplication,
+  savePendingApplication,
+} from "../utils/pendingApplicationStorage.js";
 import { useLandingConfig } from "../context/LandingConfigContext";
 import FloatingContactIcons from "../components/FloatingContactIcons";
 import logo from "../assets/jan-arogya-full-logo.png";
@@ -3156,8 +3160,8 @@ export default function JobDetail() {
     const paymentId = urlParams.get("paymentId") || urlParams.get("razorpay_payment_id");
     const txStatus = urlParams.get("txStatus") || urlParams.get("tx_status") || urlParams.get("payment_status") || "";
 
-    // Get pending data - if this exists, we're returning from payment
-    const pendingData = sessionStorage.getItem("pendingApplication");
+    // Get pending data scoped to URL applicationId (prevents multi-tab collisions)
+    const pendingData = readPendingApplication(applicationId);
 
     // Only log if there are actual payment-related URL parameters (not just pendingData from previous session)
     // This prevents logging on every page load when pendingData exists but user isn't returning from payment
@@ -3406,7 +3410,7 @@ export default function JobDetail() {
       const applicationId = urlParams.get("applicationId");
       const paymentStatus = urlParams.get("payment_status") || urlParams.get("txStatus") || urlParams.get("tx_status");
       const txStatus = urlParams.get("txStatus") || urlParams.get("tx_status") || urlParams.get("payment_status") || "";
-      const pendingData = sessionStorage.getItem("pendingApplication");
+      const pendingParsed = readPendingApplication(applicationId);
 
       // Only proceed if there are actual payment indicators
       if (!payment && !orderId && !applicationId && !paymentStatus) {
@@ -3418,11 +3422,11 @@ export default function JobDetail() {
         return;
       }
 
-      // If we have pendingData, we're coming back from payment - redirect immediately
-      if (pendingData) {
+      // If we have pendingData for this exact applicationId, redirect immediately
+      if (pendingParsed) {
         try {
           redirectAttempted = true; // Set flag before redirect
-          const data = JSON.parse(pendingData);
+          const data = pendingParsed;
           const finalApplicationId = applicationId || data.applicationId || data.applicationData?._id || "";
           const finalOrderId = orderId || data.orderId || "";
 
@@ -3521,22 +3525,17 @@ export default function JobDetail() {
     // If payment=success or payment_status=SUCCESS, redirect immediately to payment success page
     if (payment === "success" || paymentStatus === "SUCCESS" || paymentStatus === "success") {
       console.log("âœ… Payment success detected, redirecting immediately...", { payment, paymentStatus, orderId, applicationId });
-      const pendingData = sessionStorage.getItem("pendingApplication");
+      const data = readPendingApplication(applicationId);
       let finalApplicationId = applicationId || "";
       let finalOrderId = orderId || "";
 
-      // Try to get applicationId and orderId from sessionStorage if not in URL
-      if (pendingData) {
-        try {
-          const data = JSON.parse(pendingData);
-          if (!finalApplicationId) {
-            finalApplicationId = data.applicationId || data.applicationData?._id || "";
-          }
-          if (!finalOrderId) {
-            finalOrderId = data.orderId || "";
-          }
-        } catch (e) {
-          console.error("Error parsing pendingData:", e);
+      // Try to get applicationId and orderId from scoped sessionStorage if not in URL
+      if (data) {
+        if (!finalApplicationId) {
+          finalApplicationId = data.applicationId || data.applicationData?._id || "";
+        }
+        if (!finalOrderId) {
+          finalOrderId = data.orderId || "";
         }
       }
 
@@ -3553,22 +3552,17 @@ export default function JobDetail() {
     // If we have these params, we're likely coming back from payment - redirect immediately
     if (orderId || applicationId || paymentId) {
       console.log("ðŸ’° Payment return detected with params:", { orderId, applicationId, paymentId });
-      const pendingData = sessionStorage.getItem("pendingApplication");
+      const data = readPendingApplication(applicationId);
       let finalApplicationId = applicationId || "";
       let finalOrderId = orderId || "";
 
-      // Try to get applicationId and orderId from sessionStorage if not in URL
-      if (pendingData) {
-        try {
-          const data = JSON.parse(pendingData);
-          if (!finalApplicationId) {
-            finalApplicationId = data.applicationId || data.applicationData?._id || "";
-          }
-          if (!finalOrderId) {
-            finalOrderId = data.orderId || "";
-          }
-        } catch (e) {
-          console.error("Error parsing pendingData:", e);
+      // Try to get applicationId and orderId from scoped sessionStorage if not in URL
+      if (data) {
+        if (!finalApplicationId) {
+          finalApplicationId = data.applicationId || data.applicationData?._id || "";
+        }
+        if (!finalOrderId) {
+          finalOrderId = data.orderId || "";
         }
       }
 
@@ -4120,19 +4114,16 @@ export default function JobDetail() {
 
       if (feeAmount <= 0) {
         // No payment required, redirect to success page
-        sessionStorage.setItem(
-          "pendingApplication",
-          JSON.stringify({
-            applicationId: applyData.data.application._id,
-            applicationData: applyData.data.application,
-            defaultPassword: applyData.data.defaultPassword,
-            applicationNumber:
-              applyData.data.application.applicationNumber ||
-              formData.applicationNumber,
-            token: applyData.data.token,
-            formData: formData,
-          }),
-        );
+        savePendingApplication(applyData.data.application._id, {
+          applicationId: applyData.data.application._id,
+          applicationData: applyData.data.application,
+          defaultPassword: applyData.data.defaultPassword,
+          applicationNumber:
+            applyData.data.application.applicationNumber ||
+            formData.applicationNumber,
+          token: applyData.data.token,
+          formData: formData,
+        });
         navigate(
           `/payment-success?applicationId=${applyData.data.application._id}`,
         );
@@ -4189,15 +4180,18 @@ export default function JobDetail() {
               token,
             );
             if (verifyResponse.success) {
-              // Redirect to payment success page
-              sessionStorage.setItem("pendingApplication", JSON.stringify({
+              // Redirect to payment success page using applicationId-scoped sessionStorage
+              savePendingApplication(applyData.data.application._id, {
                 applicationId: applyData.data.application._id,
-                applicationData: applyData.data.application,
+                applicationData: {
+                  ...applyData.data.application,
+                  paymentStatus: verifyResponse?.data?.application?.paymentStatus || "paid",
+                },
                 defaultPassword: applyData.data.defaultPassword,
                 applicationNumber: applyData.data.application.applicationNumber || formData.applicationNumber,
                 token: applyData.data.token,
                 formData: formDataWithImages,
-              }));
+              });
               navigate(`/payment-success?applicationId=${applyData.data.application._id}`);
             } else {
               alert(

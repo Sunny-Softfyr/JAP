@@ -2765,7 +2765,7 @@ import RefundPage from "../pages/Refundpage";
 import TermsPage from "../pages/Termspage";
 import EnquiryPage from "../pages/Enquirypage";
 import { jobPostingsAPI, notificationsAPI } from "../utils/api.js";
-import HeroVideoPlayer from "../components/HeroVideoPlayer";
+import HeroVideoPlayer, { YouTubeFrameDivider } from "../components/HeroVideoPlayer";
 import ApplicationTutorialStrip from "../components/ApplicationTutorialStrip";
 import brochurePDF from "../assets/broucher.pdf";
 import NoticeDisplay from "../components/NoticeDisplay.jsx";
@@ -6199,8 +6199,24 @@ function HomePage({ onNavigate }) {
     <>
       {/* Hero Video + Stats */}
       <div className="slider-stats-wrap">
-        <div className="slider-area" style={{ border: "none", boxShadow: "none", background: "transparent" }}>
-          <HeroVideoPlayer />
+        <div
+          style={{
+            width: "100%",
+            maxWidth: 1400,
+            position: "relative",
+            border: "3.5px solid #eab308",
+            borderRadius: 16,
+            padding: "12px 10px",
+            margin: "12px 0",
+            boxSizing: "border-box",
+            background: "transparent",
+          }}
+        >
+          <YouTubeFrameDivider position="top" />
+          <div className="slider-area" style={{ border: "none", boxShadow: "none", background: "transparent" }}>
+            <HeroVideoPlayer />
+          </div>
+          <YouTubeFrameDivider position="bottom" />
         </div>
         <div className="stats-area">
           {statsData.map((s, i) => (

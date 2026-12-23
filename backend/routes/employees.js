@@ -156,7 +156,7 @@ router.get("/me", authenticate, async (req, res) => {
     const paidMouApp = await Application.findOne({
       createdBy: req.user.id,
       mouStatus: "paid"
-    }).populate("jobPostingId");
+    }).sort({ createdAt: -1 }).populate("jobPostingId");
 
     let employee = await Employee.findOne({ userId: req.user.id })
       .populate("jobPostingId")
@@ -1532,13 +1532,13 @@ router.get("/onboarding-status", authenticate, async (req, res) => {
       let application = await Application.findOne({
         createdBy: req.user.id,
         mouStatus: "paid"
-      }).populate("jobPostingId");
+      }).sort({ createdAt: -1 }).populate("jobPostingId");
 
       if (!application) {
         application = await Application.findOne({
           createdBy: req.user.id,
           paymentStatus: "paid"
-        }).populate("jobPostingId");
+        }).sort({ createdAt: -1 }).populate("jobPostingId");
       }
 
       if (application) {
@@ -1618,7 +1618,7 @@ router.get("/onboarding-status", authenticate, async (req, res) => {
           { mouStatus: { $regex: /^paid$/i } },
           { paymentStatus: { $regex: /^paid$/i } }
         ]
-      });
+      }).sort({ createdAt: -1 });
 
       if (application) {
         employee.onboardingComplete = true;
@@ -3368,7 +3368,7 @@ async function fetchEmployeeStatsAndDetails(employee, req, res) {
     let application = await Application.findOne({
       createdBy: employee.userId,
       mouStatus: "paid"
-    }).populate("jobPostingId");
+    }).sort({ createdAt: -1 }).populate("jobPostingId");
 
     if (!application) {
       application = await Application.findOne({

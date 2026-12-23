@@ -893,3 +893,68 @@ export default function HeroVideoPlayer() {
     </>
   );
 }
+
+/**
+ * Decorative horizontal golden/yellow divider with a centered YouTube logo badge.
+ * Non-interactive visual frame used above and below the homepage hero video.
+ */
+export function YouTubeFrameDivider({ position = "top" }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-testid={`hero-youtube-divider-${position}`}
+      style={{
+        position: "absolute",
+        left: "50%",
+        ...(position === "top" ? { top: -15 } : { bottom: -15 }),
+        transform: "translateX(-50%)",
+        zIndex: 30,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        pointerEvents: "none",
+        userSelect: "none",
+      }}
+    >
+      {/* Centered YouTube logo badge sitting directly on the 3.5px golden border */}
+      <div
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+          background: "#ffffff",
+          border: "2px solid #eab308",
+          borderRadius: 999,
+          padding: "4px 13px",
+          boxShadow: "0 2px 8px rgba(234, 179, 8, 0.22)",
+        }}
+      >
+        <svg
+          width="22"
+          height="16"
+          viewBox="0 0 24 17"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M23.5 2.66A3.01 3.01 0 0 0 21.38.53C19.5 0 12 0 12 0S4.5 0 2.62.53A3.01 3.01 0 0 0 .5 2.66C0 4.55 0 8.5 0 8.5s0 3.95.5 5.84a3.01 3.01 0 0 0 2.12 2.13C4.5 17 12 17 12 17s7.5 0 9.38-.53a3.01 3.01 0 0 0 2.12-2.13C24 12.45 24 8.5 24 8.5s0-3.95-.5-5.84Z"
+            fill="#FF0000"
+          />
+          <path d="M9.6 12.14 15.84 8.5 9.6 4.86v7.28Z" fill="#FFFFFF" />
+        </svg>
+        <span
+          style={{
+            color: "#0f0f0f",
+            fontSize: 13.5,
+            fontWeight: 800,
+            letterSpacing: "-0.03em",
+            lineHeight: 1,
+            fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+          }}
+        >
+          YouTube
+        </span>
+      </div>
+    </div>
+  );
+}

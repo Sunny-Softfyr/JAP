@@ -6197,14 +6197,24 @@ function HomePage({ onNavigate }) {
 
   return (
     <>
-      {/* Hero Video + Stats */}
-      <div className="slider-stats-wrap">
+      {/* Hero Video Section with Rich Red Gradient Background */}
+      <div
+        style={{
+          width: "100%",
+          background: "linear-gradient(135deg, #991b1b 0%, #dc2626 48%, #7f1d1d 100%)",
+          padding: "clamp(16px, 2.2vw, 24px) clamp(10px, 2.5vw, 28px)",
+          display: "flex",
+          justifyContent: "center",
+          boxSizing: "border-box",
+          overflowX: "hidden",
+        }}
+      >
         <div
           style={{
             width: "100%",
             maxWidth: 1400,
             position: "relative",
-            border: "3.5px solid #eab308",
+            border: "3px solid #ffffff",
             borderRadius: 16,
             padding: "12px 10px",
             margin: "12px 0",
@@ -6218,6 +6228,10 @@ function HomePage({ onNavigate }) {
           </div>
           <YouTubeFrameDivider position="bottom" />
         </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="slider-stats-wrap">
         <div className="stats-area">
           {statsData.map((s, i) => (
             <div key={i} className="stat-cell">

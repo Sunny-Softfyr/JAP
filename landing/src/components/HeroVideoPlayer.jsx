@@ -900,61 +900,149 @@ export default function HeroVideoPlayer() {
  */
 export function YouTubeFrameDivider({ position = "top" }) {
   return (
-    <div
-      aria-hidden="true"
-      data-testid={`hero-youtube-divider-${position}`}
-      style={{
-        position: "absolute",
-        left: "50%",
-        ...(position === "top" ? { top: -15 } : { bottom: -15 }),
-        transform: "translateX(-50%)",
-        zIndex: 30,
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        pointerEvents: "none",
-        userSelect: "none",
-      }}
-    >
-      {/* Centered YouTube logo badge sitting directly on the 3.5px golden border */}
+    <>
+      <style>{`
+        @keyframes japYtBadgeGlide {
+          0%, 100% {
+            transform: translateX(calc(-50% - 14px));
+          }
+          50% {
+            transform: translateX(calc(-50% + 14px));
+          }
+        }
+        @keyframes japYtStreakFlow {
+          0% {
+            opacity: 0.45;
+            transform: translateX(-8px);
+          }
+          50% {
+            opacity: 1;
+            transform: translateX(8px);
+          }
+          100% {
+            opacity: 0.45;
+            transform: translateX(-8px);
+          }
+        }
+        .jap-yt-badge-motion {
+          animation: japYtBadgeGlide 3.4s ease-in-out infinite;
+          will-change: transform;
+        }
+        .jap-yt-streak-track {
+          animation: japYtStreakFlow 2.2s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .jap-yt-badge-motion,
+          .jap-yt-streak-track {
+            animation: none !important;
+          }
+        }
+      `}</style>
       <div
+        aria-hidden="true"
+        data-testid={`hero-youtube-divider-${position}`}
+        className="jap-yt-badge-motion"
         style={{
+          position: "absolute",
+          left: "50%",
+          ...(position === "top" ? { top: -16 } : { bottom: -16 }),
+          transform: "translateX(-50%)",
+          zIndex: 30,
           display: "inline-flex",
           alignItems: "center",
-          gap: 6,
-          background: "#ffffff",
-          border: "2px solid #eab308",
-          borderRadius: 999,
-          padding: "4px 13px",
-          boxShadow: "0 2px 8px rgba(234, 179, 8, 0.22)",
+          justifyContent: "center",
+          gap: 8,
+          pointerEvents: "none",
+          userSelect: "none",
+          maxWidth: "calc(100% - 16px)",
         }}
       >
-        <svg
-          width="22"
-          height="16"
-          viewBox="0 0 24 17"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M23.5 2.66A3.01 3.01 0 0 0 21.38.53C19.5 0 12 0 12 0S4.5 0 2.62.53A3.01 3.01 0 0 0 .5 2.66C0 4.55 0 8.5 0 8.5s0 3.95.5 5.84a3.01 3.01 0 0 0 2.12 2.13C4.5 17 12 17 12 17s7.5 0 9.38-.53a3.01 3.01 0 0 0 2.12-2.13C24 12.45 24 8.5 24 8.5s0-3.95-.5-5.84Z"
-            fill="#FF0000"
-          />
-          <path d="M9.6 12.14 15.84 8.5 9.6 4.86v7.28Z" fill="#FFFFFF" />
-        </svg>
-        <span
+        {/* Left subtle motion streak + chevrons */}
+        <div
+          className="jap-yt-streak-track"
           style={{
-            color: "#0f0f0f",
-            fontSize: 13.5,
-            fontWeight: 800,
-            letterSpacing: "-0.03em",
-            lineHeight: 1,
-            fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
           }}
         >
-          YouTube
-        </span>
+          <span
+            style={{
+              width: 34,
+              height: 2,
+              borderRadius: 999,
+              background: "linear-gradient(90deg, rgba(251, 191, 36, 0) 0%, #fbbf24 100%)",
+              boxShadow: "0 0 8px rgba(251, 191, 36, 0.7)",
+            }}
+          />
+          <span style={{ color: "#fde047", fontSize: 13, fontWeight: 900, lineHeight: 1, textShadow: "0 0 8px rgba(251, 191, 36, 0.85)" }}>
+            »
+          </span>
+        </div>
+
+        {/* Centered YouTube logo badge */}
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            background: "#ffffff",
+            border: "2px solid #ffffff",
+            borderRadius: 999,
+            padding: "4px 13px",
+            boxShadow: "0 3px 12px rgba(0, 0, 0, 0.25), 0 0 12px rgba(254, 240, 138, 0.45)",
+          }}
+        >
+          <svg
+            width="22"
+            height="16"
+            viewBox="0 0 24 17"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M23.5 2.66A3.01 3.01 0 0 0 21.38.53C19.5 0 12 0 12 0S4.5 0 2.62.53A3.01 3.01 0 0 0 .5 2.66C0 4.55 0 8.5 0 8.5s0 3.95.5 5.84a3.01 3.01 0 0 0 2.12 2.13C4.5 17 12 17 12 17s7.5 0 9.38-.53a3.01 3.01 0 0 0 2.12-2.13C24 12.45 24 8.5 24 8.5s0-3.95-.5-5.84Z"
+              fill="#FF0000"
+            />
+            <path d="M9.6 12.14 15.84 8.5 9.6 4.86v7.28Z" fill="#FFFFFF" />
+          </svg>
+          <span
+            style={{
+              color: "#0f0f0f",
+              fontSize: 13.5,
+              fontWeight: 800,
+              letterSpacing: "-0.03em",
+              lineHeight: 1,
+              fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+            }}
+          >
+            YouTube
+          </span>
+        </div>
+
+        {/* Right subtle motion streak + chevrons */}
+        <div
+          className="jap-yt-streak-track"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
+          }}
+        >
+          <span style={{ color: "#fde047", fontSize: 13, fontWeight: 900, lineHeight: 1, textShadow: "0 0 8px rgba(251, 191, 36, 0.85)" }}>
+            »
+          </span>
+          <span
+            style={{
+              width: 34,
+              height: 2,
+              borderRadius: 999,
+              background: "linear-gradient(90deg, #fbbf24 0%, rgba(251, 191, 36, 0) 100%)",
+              boxShadow: "0 0 8px rgba(251, 191, 36, 0.7)",
+            }}
+          />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

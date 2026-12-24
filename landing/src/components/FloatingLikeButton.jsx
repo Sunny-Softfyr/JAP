@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Heart, ThumbsUp } from "lucide-react";
 import {
   formatLikeCount,
@@ -28,25 +28,16 @@ export default function FloatingLikeButton() {
     };
   }, []);
 
-  const removeHeart = (id) => {
+  const removeHeart = useCallback((id) => {
     const timerId = cleanupTimersRef.current.get(id);
     if (timerId) {
       clearTimeout(timerId);
       cleanupTimersRef.current.delete(id);
     }
     setHearts((prev) => prev.filter((item) => item.id !== id));
-  };
+  }, []);
 
-  const handleLikeClick = () => {
-    setUserLikes((prev) => {
-      const next = prev + 1;
-      writeUserLikes(next);
-      return next;
-    });
-
-    setIsPressed(true);
-    setTimeout(() => setIsPressed(false), 160);
-
+  const spawnHeartBatch = useCallback(() => {
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -80,6 +71,44 @@ export default function FloatingLikeButton() {
     }
 
     setHearts((prev) => [...prev, ...batch]);
+  }, [removeHeart]);
+
+  // Decorative auto-trigger: once on mount/reload, then every 5–10s while open (never modifies likes/localStorage)
+  useEffect(() => {
+    let cancelled = false;
+    let autoTimerId = null;
+
+    spawnHeartBatch();
+
+    const scheduleNext = () => {
+      if (cancelled) return;
+      const nextDelayMs = 5000 + Math.floor(Math.random() * 5001); // 5000–10000ms
+      autoTimerId = setTimeout(() => {
+        if (cancelled) return;
+        spawnHeartBatch();
+        scheduleNext();
+      }, nextDelayMs);
+    };
+
+    scheduleNext();
+
+    return () => {
+      cancelled = true;
+      if (autoTimerId) clearTimeout(autoTimerId);
+    };
+  }, [spawnHeartBatch]);
+
+  const handleLikeClick = () => {
+    setUserLikes((prev) => {
+      const next = prev + 1;
+      writeUserLikes(next);
+      return next;
+    });
+
+    setIsPressed(true);
+    setTimeout(() => setIsPressed(false), 160);
+
+    spawnHeartBatch();
   };
 
   return (

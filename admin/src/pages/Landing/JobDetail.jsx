@@ -4629,115 +4629,128 @@ window.open(fileUrl.toString(), "_blank", "noopener,noreferrer");
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                <div>
-                  <label
+                {[
+                  {
+                    key: "agreed1",
+                    checked: agreed1,
+                    setChecked: setAgreed1,
+                    error: validationErrors.agreed1,
+                    heading:
+                      "Application Fee & Examination Consent | आवेदन शुल्क एवं परीक्षा संबंधी सहमति",
+                    en: "I understand that ₹260 is a mandatory application and examination assistance fee applicable to all categories.",
+                    hi: "मैं समझता/समझती हूँ कि ₹260 सभी श्रेणियों के लिए अनिवार्य आवेदन एवं परीक्षा सहायता शुल्क है।",
+                  },
+                  {
+                    key: "agreed2",
+                    checked: agreed2,
+                    setChecked: setAgreed2,
+                    error: validationErrors.agreed2,
+                    heading:
+                      "Social Contribution & Certificate | सामाजिक सहयोग एवं प्रमाणपत्र",
+                    en: "I understand that the fee also supports the organisation's health awareness initiatives. Applicable donation certificates are subject to the organisation's official terms and eligibility.",
+                    hi: "मैं समझता/समझती हूँ कि यह शुल्क संस्था के स्वास्थ्य जागरूकता कार्यक्रमों में भी सहयोग करता है। लागू शर्तों एवं पात्रता के अनुसार दान प्रमाणपत्र जारी किया जा सकता है।",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.key}
                     style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 12,
-                      fontSize: 13,
-                      cursor: "pointer",
-                      color: "#334155",
-                      lineHeight: 1.5,
+                      borderRadius: 10,
+                      overflow: "hidden",
+                      border: item.error
+                        ? "1px solid #fca5a5"
+                        : "1px solid #bbf7d0",
+                      background: "#ffffff",
                     }}
                   >
-                    <input
-                      type="checkbox"
-                      checked={agreed1}
-                      onChange={(e) => {
-                        setAgreed1(e.target.checked);
-                        if (e.target.checked && validationErrors.agreed1)
-                          setValidationErrors((prev) => {
-                            const u = { ...prev };
-                            delete u.agreed1;
-                            return u;
-                          });
-                      }}
+                    <label
                       style={{
-                        width: 17,
-                        height: 17,
-                        marginTop: 2,
-                        flexShrink: 0,
-                        accentColor: "#16a34a",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 12,
+                        padding: "12px 14px",
+                        background: item.error ? "#fef2f2" : "#f0fdf4",
+                        borderBottom: item.error
+                          ? "1px solid #fecaca"
+                          : "1px solid #dcfce7",
                         cursor: "pointer",
                       }}
-                    />
-                    <span>
-                      I have read and agree to the <strong>Terms and Conditions</strong> and recruitment guidelines for this position.
-                      <br />
-                      <span style={{ fontSize: 12, color: "#64748b" }}>
-                        {"\u092e\u0948\u0902\u0928\u0947 \u0938\u092d\u0940 \u0928\u093f\u092f\u092e \u090f\u094c\u0902 \u0938\u093c\u0930\u094d\u0924\u094b\u0902 \u0914\u0930 \u092d\u0930\u094d\u0924\u0940 \u0926\u093f\u0936\u093e\u0928\u093f\u0930\u094d\u0926\u0947\u0936\u094b\u0902 \u0915\u094b \u0927\u094d\u092f\u093e\u0928\u092a\u0942\u0930\u094d\u0935\u0915 \u092a\u0922\u093c \u0932\u093f\u092f\u093e \u0939\u0948 \u0914\u0930 \u092e\u0948\u0902 \u0909\u0928\u0938\u0947 \u0938\u0939\u092e\u0924 \u0939\u0942\u0901\u0964"}
-                      </span>
-                    </span>
-                  </label>
-                  {validationErrors.agreed1 && (
-                    <div
-                      style={{
-                        color: "#dc2626",
-                        fontSize: 12,
-                        marginTop: 4,
-                        marginLeft: 29,
-                      }}
                     >
-                      {validationErrors.agreed1}
-                    </div>
-                  )}
-                </div>
+                      <input
+                        name={item.key}
+                        type="checkbox"
+                        checked={item.checked}
+                        onChange={(e) => {
+                          item.setChecked(e.target.checked);
+                          if (e.target.checked && item.error) {
+                            setValidationErrors((prev) => {
+                              const u = { ...prev };
+                              delete u[item.key];
+                              return u;
+                            });
+                          }
+                        }}
+                        style={{
+                          width: 18,
+                          height: 18,
+                          margin: 0,
+                          flexShrink: 0,
+                          accentColor: "#16a34a",
+                          cursor: "pointer",
+                        }}
+                      />
+                      <span
+                        style={{
+                          color: "#0f2942",
+                          fontWeight: 800,
+                          fontSize: 14,
+                          lineHeight: 1.4,
+                        }}
+                      >
+                        {item.heading}
+                      </span>
+                    </label>
 
-                <div>
-                  <label
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 12,
-                      fontSize: 13,
-                      cursor: "pointer",
-                      color: "#334155",
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={agreed2}
-                      onChange={(e) => {
-                        setAgreed2(e.target.checked);
-                        if (e.target.checked && validationErrors.agreed2)
-                          setValidationErrors((prev) => {
-                            const u = { ...prev };
-                            delete u.agreed2;
-                            return u;
-                          });
-                      }}
-                      style={{
-                        width: 17,
-                        height: 17,
-                        marginTop: 2,
-                        flexShrink: 0,
-                        accentColor: "#16a34a",
-                        cursor: "pointer",
-                      }}
-                    />
-                    <span>
-                      I declare that all the information given in this application form is correct to the best of my knowledge and belief. If any information provided is found false, my candidature may be rejected at any point of time. I have read and understood the conditions which I would abide by. Thus, I have given the above declaration in my full consciousness without any pressure.
-                      <br />
-                      <span style={{ fontSize: 12, color: "#64748b" }}>
-                        {"\u092e\u0948\u0902 \u092f\u0939 \u092a\u094d\u0930\u092e\u093e\u0923\u093f\u0924 \u0915\u0930\u0924\u093e/\u0915\u0930\u0924\u0940 \u0939\u0942\u0901 \u0915\u093f \u0907\u0938 \u0906\u0935\u0947\u0926\u0928 \u092e\u0947\u0902 \u0926\u0940 \u0917\u0908 \u0938\u092d\u0940 \u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u092e\u0947\u0930\u0940 \u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u0914\u0930 \u0935\u093f\u0938\u094d\u0935\u093e\u0938 \u0915\u0947 \u0905\u0928\u0941\u0938\u093e\u0930 \u092a\u0942\u0930\u094d\u0923\u0924\u0903 \u0938\u0924\u094d\u092f \u0939\u0948\u0964 \u0915\u093f\u0938\u0940 \u092d\u0940 \u0905\u0938\u0924\u094d\u092f \u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u092a\u093e\u090f \u091c\u093e\u0928\u0947 \u092a\u0930 \u092e\u0947\u0930\u0940 \u0909\u092e\u094d\u092e\u0940\u0926\u094c\u093e\u0930\u0940 \u0930\u0926\u094d\u0926 \u0915\u0940 \u091c\u093e \u0938\u0915\u0924\u0940 \u0939\u0948\u0964"}
-                      </span>
-                    </span>
-                  </label>
-                  {validationErrors.agreed2 && (
                     <div
                       style={{
-                        color: "#dc2626",
-                        fontSize: 12,
-                        marginTop: 4,
-                        marginLeft: 29,
+                        background: "#ffffff",
+                        padding: "12px 14px 12px 44px",
                       }}
                     >
-                      {validationErrors.agreed2}
+                      <p
+                        style={{
+                          margin: "0 0 6px 0",
+                          fontSize: 13,
+                          color: "#334155",
+                          lineHeight: 1.55,
+                        }}
+                      >
+                        {item.en}
+                      </p>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: 12.5,
+                          color: "#475569",
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        {item.hi}
+                      </p>
+                      {item.error && (
+                        <div
+                          style={{
+                            color: "#dc2626",
+                            fontSize: 12,
+                            marginTop: 6,
+                            fontWeight: 600,
+                          }}
+                        >
+                          {item.error}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
 

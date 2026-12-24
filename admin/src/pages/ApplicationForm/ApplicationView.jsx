@@ -470,8 +470,8 @@ const ApplicationView = () => {
             />
             <QuickInfo
               icon={<MapPin className="w-4 h-4" />}
-              label="District"
-              value={application.district}
+              label="State"
+              value={application.state}
             />
             <QuickInfo
               icon={<GraduationCap className="w-4 h-4" />}
@@ -496,7 +496,7 @@ const ApplicationView = () => {
                     ["Candidate Name", application.candidateName],
                     ["Father's Name", application.fatherName],
                     ["Mobile Number", application.mobile],
-                    ["District", application.district],
+                    ["State", application.state],
                     ["Higher Education", application.higherEducation],
                   ].map(([key, val]) => (
                     <tr

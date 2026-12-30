@@ -22,6 +22,9 @@ import {
   ChevronRight,
   Loader2,
   HeartHandshake,
+  Zap,
+  UploadCloud,
+  BarChart3,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { dashboardAPI, applicationsAPI, notificationsAPI, createPaperAPI, noticesAPI } from "../utils/api";
@@ -150,9 +153,9 @@ export default function ApplicantDashboard() {
       stage: "Exam",
       icon: BookOpen,
       description: "Complete the assessment exam",
-      color: "bg-[#F28C16]",
-      lightColor: "bg-amber-50",
-      textColor: "text-[#F28C16]",
+      color: "bg-[#159447]",
+      lightColor: "bg-emerald-50",
+      textColor: "text-[#159447]",
     },
     {
       stage: "MoU",
@@ -290,14 +293,47 @@ export default function ApplicantDashboard() {
 
           {/* Application Flow - Preserving exact original node dimensions: w-14 h-14 sm:w-16 sm:h-16 */}
           <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0]">
+            <style>{`
+              .jap-flow-dots-active {
+                background-image: radial-gradient(circle, #159447 2.2px, transparent 2.6px);
+                background-size: 14px 4px;
+                background-repeat: repeat-x;
+                background-position: 0 50%;
+                animation: japFlowDotsLtr 0.9s linear infinite;
+                will-change: background-position;
+              }
+              .jap-flow-gradient-active {
+                background: linear-gradient(
+                  90deg,
+                  rgba(21, 148, 71, 0.22) 0%,
+                  #159447 42%,
+                  #4ade80 54%,
+                  rgba(21, 148, 71, 0.22) 100%
+                );
+                background-size: 200% 100%;
+                animation: japFlowGradientLtr 1.8s linear infinite;
+                will-change: background-position;
+              }
+              @keyframes japFlowDotsLtr {
+                0% { background-position: 0 50%; }
+                100% { background-position: 14px 50%; }
+              }
+              @keyframes japFlowGradientLtr {
+                0% { background-position: 100% 0; }
+                100% { background-position: -100% 0; }
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .jap-flow-dots-active,
+                .jap-flow-gradient-active {
+                  animation: none !important;
+                }
+              }
+            `}</style>
             <h2 className="text-xl font-bold text-[#172033] mb-6 flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-[#159447]" />
               Application Process Flow
             </h2>
             <div className="relative flex flex-wrap items-center justify-between gap-4">
-              {/* Process Line Background */}
-              <div className="absolute top-8 left-0 w-full h-1 bg-gray-100 -z-0 hidden md:block" />
-
               {applicationFlow.map((step, index) => {
                 const Icon = step.icon;
 
@@ -310,6 +346,7 @@ export default function ApplicantDashboard() {
                   const passing = t.passingMarks || 40;
                   return t.userAttempt && score >= passing;
                 });
+                const isExamCompleted = isExamPassed || assignedTests.some(t => Boolean(t.userAttempt));
 
                 const isMOUDone = assignedTests.some(t => t.userAttempt?.mouStatus === 'verified' || t.userAttempt?.mouStatus === 'submitted');
                 const isEmployed = assignedTests.some(t => t.userAttempt?.employmentStatus === 'Active');
@@ -320,15 +357,22 @@ export default function ApplicantDashboard() {
                   if (isAppPaid) status = 'completed';
                   else status = 'current';
                 } else if (index === 1) {
-                  if (isExamPassed) status = 'completed';
+                  if (isExamCompleted) status = 'completed';
                   else if (isAppPaid || isExamAssigned) status = 'current';
                 } else if (index === 2) {
                   if (isMOUDone) status = 'completed';
-                  else if (isExamPassed) status = 'current';
                 } else if (index === 3) {
                   if (isEmployed) status = 'completed';
                   else if (isMOUDone) status = 'current';
                 }
+
+                const isConnectorActive = status === 'completed';
+                const connectorClass =
+                  index === 1 && isConnectorActive
+                    ? 'jap-flow-gradient-active'
+                    : isConnectorActive
+                      ? 'bg-[#159447]'
+                      : 'bg-gray-200';
 
                 const getBgColor = () => {
                   if (status === 'completed') return 'bg-[#159447]';
@@ -344,17 +388,17 @@ export default function ApplicantDashboard() {
 
                 return (
                   <div key={step.stage} className="relative flex flex-col items-center flex-1 min-w-[120px] z-10">
-                    {/* The Connecting Line (for MD+ screens) */}
+                    {/* Connecting Line between stage centers (MD+ screens) */}
                     {index < applicationFlow.length - 1 && (
                       <div
-                        className={`absolute top-8 left-1/2 w-full h-1 hidden md:block transition-colors duration-500 ${status === 'completed' ? 'bg-[#159447]' : 'bg-gray-150'}`}
-                        style={{ width: '100%' }}
+                        aria-hidden="true"
+                        className={`absolute top-7 sm:top-8 -translate-y-1/2 left-1/2 w-full h-1 hidden md:block z-0 rounded-full ${connectorClass}`}
                       />
                     )}
 
                     <div
                       onClick={handleStageClick}
-                      className={`${getBgColor()} w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white shadow-lg mb-3 relative transition-all duration-500 border-4 border-white cursor-pointer hover:scale-110 active:scale-95`}
+                      className={`${getBgColor()} relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white shadow-lg mb-3 transition-all duration-500 border-4 border-white cursor-pointer hover:scale-110 active:scale-95`}
                     >
                       <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
                       {status === 'completed' && (
@@ -412,353 +456,292 @@ export default function ApplicantDashboard() {
             </div>
           )} */}
 
-          {/* Main Grid - Preserving exact original grid & card dimensions */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Left Column - Notifications & Applications */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Notifications - Preserving exact p-6, max-h-96, p-4 items */}
-              <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0]">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold text-[#172033] flex items-center gap-2">
-                    <Bell className="w-5 h-5 text-[#159447]" />
-                    All Notifications
-                  </h2>
+          {/* Quick Links (4 Equal Cards in One Row on Desktop) */}
+          <div className="bg-white rounded-2xl shadow-sm p-5 sm:p-6 border border-[#E6EAF0]">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base sm:text-lg font-extrabold text-[#172033] flex items-center gap-2">
+                <Zap className="w-5 h-5 text-[#159447]" />
+                Quick Links
+              </h2>
+              <button
+                type="button"
+                onClick={() => navigate("/applicant/jobs")}
+                className="text-[#159447] text-xs sm:text-sm font-bold hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>View All</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: "My Applications", icon: FileText, onClick: () => navigate("/application-form") },
+                { label: "Browse Jobs", icon: Briefcase, onClick: () => navigate("/applicant/jobs") },
+                { label: "Upload Documents", icon: UploadCloud, onClick: () => navigate("/application-form") },
+                { label: "My Donations", icon: HeartHandshake, onClick: () => navigate("/applicant/donations") },
+              ].map((item) => {
+                const QuickIcon = item.icon;
+                return (
                   <button
-                    onClick={() => navigate("/notifications")}
-                    className="text-[#159447] text-sm font-semibold hover:underline"
+                    key={item.label}
+                    type="button"
+                    onClick={item.onClick}
+                    className="group flex flex-col items-center justify-center text-center p-4 rounded-xl bg-[#F2F9F4] hover:bg-[#E4F4E9] border border-emerald-200/70 hover:border-emerald-400/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer min-h-[104px]"
                   >
-                    View All →
+                    <QuickIcon
+                      className="w-6 h-6 text-[#159447] mb-2.5 group-hover:scale-105 transition-transform"
+                      strokeWidth={1.9}
+                    />
+                    <span className="text-xs sm:text-sm font-bold text-[#172033] leading-snug">
+                      {item.label}
+                    </span>
                   </button>
-                </div>
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {notifications.length > 0 ? (
-                    notifications.map((notif) => (
-                      <div
-                        key={notif._id}
-                        className="p-4 bg-[#F7F9FC] rounded-xl border border-[#E6EAF0] hover:bg-emerald-50/50 transition-colors cursor-pointer"
-                        onClick={() => {
-                          if (notif.displayLink) {
-                            if (notif.displayLink.startsWith('http')) {
-                              window.open(notif.displayLink, '_blank');
-                            } else {
-                              navigate(notif.displayLink);
-                            }
-                          }
-                        }}
-                      >
-                        <div className="flex items-start gap-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${notif.type === 'notice' ? 'bg-emerald-50 text-[#159447] border border-emerald-200' : 'bg-blue-50 text-[#1762B5] border border-blue-200'
-                            }`}>
-                            <Bell className="w-5 h-5" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-bold text-[#172033] text-sm mb-1">
-                              {notif.displayTitle || "Notification"}
-                            </h3>
-                            {notif.message || notif.description ? (
-                              <p className="text-xs text-gray-600 line-clamp-2">
-                                {notif.message || notif.description}
-                              </p>
-                            ) : null}
-                            {notif.createdAt && (
-                              <p className="text-[10px] text-gray-400 mt-2 font-medium">
-                                {new Date(notif.createdAt).toLocaleDateString('en-GB', {
-                                  day: '2-digit',
-                                  month: '2-digit',
-                                  year: 'numeric'
-                                })}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center py-8">
-                      <Bell className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-500 text-sm">No notifications available</p>
-                    </div>
-                  )}
-                </div>
-              </div>
+                );
+              })}
+            </div>
+          </div>
 
-              {/* Recent Applications - Preserving exact p-6, p-4 items */}
-              <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0]">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold text-[#172033] flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-[#159447]" />
-                    My Applications
-                  </h2>
-                  <button
-                    onClick={() => navigate("/application-form")}
-                    className="text-[#159447] text-sm font-semibold hover:underline"
-                  >
-                    View All →
-                  </button>
+          {/* Quick Stats (4 Equal Cards in One Row on Desktop) */}
+          {dashboardData && (
+            <div className="bg-white rounded-2xl shadow-sm p-5 sm:p-6 border border-[#E6EAF0]">
+              <h2 className="text-base sm:text-lg font-extrabold text-[#172033] mb-4 flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-[#159447]" />
+                Quick Stats
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="flex items-center justify-between px-4 py-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                  <span className="text-xs sm:text-sm font-semibold text-gray-700">
+                    Total Applications
+                  </span>
+                  <span className="text-lg font-extrabold text-[#159447]">
+                    {(dashboardData.stats?.totalApplications || 0).toLocaleString()}
+                  </span>
                 </div>
-                <div className="space-y-3">
-                  {appsLoading ? (
-                    <div className="flex items-center justify-center py-8 text-gray-500 text-sm gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin text-[#159447]" />
-                      Loading applications...
-                    </div>
-                  ) : recentApplications.length > 0 ? (
-                    <>
-                      {recentApplications.map((app) => {
-                        const payStatus = String(app.paymentStatus || "pending").toLowerCase();
-                        const formattedDate = app.createdAt
-                          ? new Date(app.createdAt).toLocaleDateString("en-IN", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })
-                          : "N/A";
-                        return (
-                          <div
-                            key={app.id}
-                            className="p-4 bg-[#F7F9FC] rounded-xl border border-[#E6EAF0] hover:bg-emerald-50/50 transition-colors cursor-pointer"
-                            onClick={() => navigate(`/applications/view/${app.id}`)}
-                          >
-                            <div className="flex items-center justify-between gap-3">
-                              <div className="flex-1 min-w-0">
-                                <div className="flex flex-wrap items-center gap-2 mb-1">
-                                  <h3 className="font-bold text-[#172033] text-sm">
-                                    {app.candidateName}
-                                  </h3>
-                                  <span className="text-[11px] font-semibold text-gray-600 bg-white px-2 py-0.5 rounded border border-gray-200">
-                                    {app.applicationNumber ? `App No: ${app.applicationNumber}` : "App No: N/A"}
-                                  </span>
-                                </div>
-                                <p className="text-xs font-medium text-gray-700 mb-1 truncate">
-                                  {app.jobPosting}
-                                </p>
-                                <p className="text-[11px] text-gray-500 mb-2">
-                                  ID: {app.id} • Applied: {formattedDate}
-                                </p>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  {payStatus === "paid" && (
-                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-[#159447] border border-emerald-200">
-                                      Payment Done
-                                    </span>
-                                  )}
-                                  {payStatus === "pending" && (
-                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-50 text-[#F28C16] border border-amber-200">
-                                      Payment Pending
-                                    </span>
-                                  )}
-                                  {payStatus === "failed" && (
-                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-red-50 text-[#D92D32] border border-red-200">
-                                      Payment Failed
-                                    </span>
-                                  )}
-                                  {payStatus === "refunded" && (
-                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">
-                                      Refunded
-                                    </span>
-                                  )}
-                                  {payStatus === "refund processing" && (
-                                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-                                      Refund Processing
-                                    </span>
-                                  )}
-                                  <span className="px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-[#1762B5] border border-blue-200">
-                                    Status: {app.status || "Pending"}
-                                  </span>
-                                </div>
-                              </div>
-                              <Eye className="w-5 h-5 text-gray-400 flex-shrink-0" />
-                            </div>
-                          </div>
-                        );
-                      })}
-                      {(appsPagination.pages || 1) > 1 && (
-                        <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-600">
-                          <span>
-                            Page {appsPage} of {appsPagination.pages} ({appsPagination.total} total)
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleAppsPageChange(appsPage - 1)}
-                              disabled={appsPage <= 1 || appsLoading}
-                              className="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50"
-                            >
-                              Prev
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleAppsPageChange(appsPage + 1)}
-                              disabled={appsPage >= (appsPagination.pages || 1) || appsLoading}
-                              className="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50"
-                            >
-                              Next
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <div className="text-center py-8">
-                      <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-500 text-sm mb-4">
-                        No applications yet. Start by applying for a job!
-                      </p>
-                      <button
-                        onClick={() => navigate("/job-postings")}
-                        className="bg-[#159447] text-white px-6 py-2.5 rounded-lg hover:bg-[#117a3a] transition-colors text-sm font-semibold shadow-sm"
-                      >
-                        Create Application
-                      </button>
-                    </div>
-                  )}
+                <div className="flex items-center justify-between px-4 py-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                  <span className="text-xs sm:text-sm font-semibold text-gray-700">
+                    Paid Applications
+                  </span>
+                  <span className="text-lg font-extrabold text-[#1762B5]">
+                    {(dashboardData.stats?.totalPaidApplications ?? (dashboardData.statusDistribution?.paid || 0)).toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                  <span className="text-xs sm:text-sm font-semibold text-gray-700">
+                    Pending Applications
+                  </span>
+                  <span className="text-lg font-extrabold text-[#D97706]">
+                    {(dashboardData.statusDistribution?.pending || 0).toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3.5 rounded-xl bg-red-50/70 border border-red-200">
+                  <span className="text-xs sm:text-sm font-semibold text-gray-700">
+                    Failed Applications
+                  </span>
+                  <span className="text-lg font-extrabold text-[#D92D32]">
+                    {(dashboardData.statusDistribution?.failed || 0).toLocaleString()}
+                  </span>
                 </div>
               </div>
             </div>
+          )}
 
-            {/* Right Column - Quick Actions & Quick Stats */}
-            <div className="space-y-6">
-              {/* Quick Actions - Preserving exact p-6, p-4 items, w-10 h-10 icon containers */}
-              <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0]">
-                <h2 className="text-lg font-bold text-[#172033] mb-4 flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-[#159447]" />
-                  Quick Actions
+          {/* Bottom Two-Column Layout: All Notifications & My Applications */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            {/* Left: All Notifications */}
+            <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0] flex flex-col">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
+                  <Bell className="w-5 h-5 text-[#159447]" />
+                  All Notifications
                 </h2>
-                <div className="space-y-3">
-                  <button
-                    onClick={() => navigate("/application-form")}
-                    className="w-full text-left p-4 rounded-xl border border-[#E6EAF0] bg-[#F7F9FC] hover:bg-white hover:border-emerald-300 transition shadow-sm hover:shadow-md"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#159447]">
-                          <FileText className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#172033] text-sm">My Applications</h3>
-                          <p className="text-xs text-gray-600">View all applications</p>
-                        </div>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-gray-400" />
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => navigate("/job-postings")}
-                    className="w-full text-left p-4 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 transition shadow-sm hover:shadow-md"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#159447] flex items-center justify-center text-white">
-                          <PlusCircle className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#172033] text-sm">New Application</h3>
-                          <p className="text-xs text-gray-600">Create a new application</p>
-                        </div>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-[#159447]" />
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => navigate("/applicant/jobs")}
-                    className="w-full text-left p-4 rounded-xl border border-[#E6EAF0] bg-[#F7F9FC] hover:bg-white hover:border-blue-300 transition shadow-sm hover:shadow-md"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1762B5]">
-                          <Briefcase className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#172033] text-sm">Browse Jobs</h3>
-                          <p className="text-xs text-gray-600">Explore opportunities</p>
-                        </div>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-gray-400" />
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => navigate("/applicant/donate")}
-                    className="w-full text-left p-4 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 transition shadow-sm hover:shadow-md cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#159447] flex items-center justify-center text-white">
-                          <HeartHandshake className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#172033] text-sm">Donate Now</h3>
-                          <p className="text-xs text-gray-600">Support community health camps</p>
-                        </div>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-[#159447]" />
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => navigate("/applicant/donations")}
-                    className="w-full text-left p-4 rounded-xl border border-[#E6EAF0] bg-[#F7F9FC] hover:bg-white hover:border-emerald-300 transition shadow-sm hover:shadow-md cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#159447]">
-                          <Award className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#172033] text-sm">My Donations</h3>
-                          <p className="text-xs text-gray-600">View donation &amp; payment certificates</p>
-                        </div>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-gray-400" />
-                    </div>
-                  </button>
-                </div>
+                <button
+                  onClick={() => navigate("/notifications")}
+                  className="text-[#159447] text-sm font-semibold hover:underline cursor-pointer"
+                >
+                  View All →
+                </button>
               </div>
-
-              {/* Stats Summary - Preserving exact p-6, p-3 items */}
-              {dashboardData && (
-                <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0]">
-                  <h2 className="text-lg font-bold text-[#172033] mb-4 flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-[#159447]" />
-                    Quick Stats
-                  </h2>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200">
-                      <span className="text-sm font-semibold text-gray-700">
-                        Total Applications
-                      </span>
-                      <span className="text-lg font-bold text-[#159447]">
-                        {(dashboardData.stats?.totalApplications || 0).toLocaleString()}
-                      </span>
+              <div className="space-y-3 max-h-96 overflow-y-auto flex-1">
+                {notifications.length > 0 ? (
+                  notifications.map((notif) => (
+                    <div
+                      key={notif._id}
+                      className="p-4 bg-[#F7F9FC] rounded-xl border border-[#E6EAF0] hover:bg-emerald-50/50 transition-colors cursor-pointer"
+                      onClick={() => {
+                        if (notif.displayLink) {
+                          if (notif.displayLink.startsWith('http')) {
+                            window.open(notif.displayLink, '_blank');
+                          } else {
+                            navigate(notif.displayLink);
+                          }
+                        }
+                      }}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${notif.type === 'notice' ? 'bg-emerald-50 text-[#159447] border border-emerald-200' : 'bg-blue-50 text-[#1762B5] border border-blue-200'
+                          }`}>
+                          <Bell className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-[#172033] text-sm mb-1">
+                            {notif.displayTitle || "Notification"}
+                          </h3>
+                          {notif.message || notif.description ? (
+                            <p className="text-xs text-gray-600 line-clamp-2">
+                              {notif.message || notif.description}
+                            </p>
+                          ) : null}
+                          {notif.createdAt && (
+                            <p className="text-[10px] text-gray-400 mt-2 font-medium">
+                              {new Date(notif.createdAt).toLocaleDateString('en-GB', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric'
+                              })}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-blue-50/60 border border-blue-200">
-                      <span className="text-sm font-semibold text-gray-700">
-                        Paid Applications
-                      </span>
-                      <span className="text-lg font-bold text-[#1762B5]">
-                        {(dashboardData.stats?.totalPaidApplications ?? (dashboardData.statusDistribution?.paid || 0)).toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50/60 border border-amber-200">
-                      <span className="text-sm font-semibold text-gray-700">
-                        Pending Applications
-                      </span>
-                      <span className="text-lg font-bold text-[#F28C16]">
-                        {(dashboardData.statusDistribution?.pending || 0).toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-red-50/60 border border-red-200">
-                      <span className="text-sm font-semibold text-gray-700">
-                        Failed Applications
-                      </span>
-                      <span className="text-lg font-bold text-[#D92D32]">
-                        {(dashboardData.statusDistribution?.failed || 0).toLocaleString()}
-                      </span>
-                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8">
+                    <Bell className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500 text-sm">No notifications available</p>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
+            </div>
+
+            {/* Right: My Applications */}
+            <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0] flex flex-col">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-[#159447]" />
+                  My Applications
+                </h2>
+                <button
+                  onClick={() => navigate("/application-form")}
+                  className="text-[#159447] text-sm font-semibold hover:underline cursor-pointer"
+                >
+                  View All →
+                </button>
+              </div>
+              <div className="space-y-3 flex-1">
+                {appsLoading ? (
+                  <div className="flex items-center justify-center py-8 text-gray-500 text-sm gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#159447]" />
+                    Loading applications...
+                  </div>
+                ) : recentApplications.length > 0 ? (
+                  <>
+                    {recentApplications.map((app) => {
+                      const payStatus = String(app.paymentStatus || "pending").toLowerCase();
+                      const formattedDate = app.createdAt
+                        ? new Date(app.createdAt).toLocaleDateString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                        : "N/A";
+                      return (
+                        <div
+                          key={app.id}
+                          className="p-4 bg-[#F7F9FC] rounded-xl border border-[#E6EAF0] hover:bg-emerald-50/50 transition-colors cursor-pointer"
+                          onClick={() => navigate(`/applications/view/${app.id}`)}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <h3 className="font-bold text-[#172033] text-sm">
+                                  {app.candidateName}
+                                </h3>
+                                <span className="text-[11px] font-semibold text-gray-600 bg-white px-2 py-0.5 rounded border border-gray-200">
+                                  {app.applicationNumber ? `App No: ${app.applicationNumber}` : "App No: N/A"}
+                                </span>
+                              </div>
+                              <p className="text-xs font-medium text-gray-700 mb-1 truncate">
+                                {app.jobPosting}
+                              </p>
+                              <p className="text-[11px] text-gray-500 mb-2">
+                                ID: {app.id} • Applied: {formattedDate}
+                              </p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                {payStatus === "paid" && (
+                                  <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-[#159447] border border-emerald-200">
+                                    Payment Done
+                                  </span>
+                                )}
+                                {payStatus === "pending" && (
+                                  <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-50 text-[#F28C16] border border-amber-200">
+                                    Payment Pending
+                                  </span>
+                                )}
+                                {payStatus === "failed" && (
+                                  <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-red-50 text-[#D92D32] border border-red-200">
+                                    Payment Failed
+                                  </span>
+                                )}
+                                {payStatus === "refunded" && (
+                                  <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">
+                                    Refunded
+                                  </span>
+                                )}
+                                {payStatus === "refund processing" && (
+                                  <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                                    Refund Processing
+                                  </span>
+                                )}
+                                <span className="px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-[#1762B5] border border-blue-200">
+                                  Status: {app.status || "Pending"}
+                                </span>
+                              </div>
+                            </div>
+                            <Eye className="w-5 h-5 text-gray-400 flex-shrink-0" />
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {(appsPagination.pages || 1) > 1 && (
+                      <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-600">
+                        <span>
+                          Page {appsPage} of {appsPagination.pages} ({appsPagination.total} total)
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleAppsPageChange(appsPage - 1)}
+                            disabled={appsPage <= 1 || appsLoading}
+                            className="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50"
+                          >
+                            Prev
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAppsPageChange(appsPage + 1)}
+                            disabled={appsPage >= (appsPagination.pages || 1) || appsLoading}
+                            className="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50"
+                          >
+                            Next
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-center py-8">
+                    <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500 text-sm mb-4">
+                      No applications yet. Start by applying for a job!
+                    </p>
+                    <button
+                      onClick={() => navigate("/job-postings")}
+                      className="bg-[#159447] text-white px-6 py-2.5 rounded-lg hover:bg-[#117a3a] transition-colors text-sm font-semibold shadow-sm cursor-pointer"
+                    >
+                      Create Application
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

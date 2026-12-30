@@ -925,7 +925,7 @@ function JobDetailPage({ job, onBack, onApply }) {
 }
 
 /* ── Vacancy item — lighter weight, no duplicate bold advt ── */
-function getVacancyIcon(job, isOld = false) {
+export function getVacancyIcon(job, isOld = false) {
   if (isOld) {
     return (
       <Archive
@@ -1007,7 +1007,7 @@ function VacancyItem({ job, onClick, isOld = false }) {
   );
 }
 
-function convertJobToComponentFormat(posting) {
+export function convertJobToComponentFormat(posting) {
   const isActive = posting.status === "Active";
 
   // Robust date parsing for lastDate
@@ -2535,7 +2535,7 @@ export default function JobsPage() {
 //   );
 // }
 
-// function convertJobToComponentFormat(posting) {
+// export function convertJobToComponentFormat(posting) {
 //   const isActive = posting.status === "Active";
 //   const lastDate = new Date(posting.lastDate);
 //   const today = new Date();

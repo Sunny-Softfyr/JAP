@@ -37,7 +37,7 @@ function StaticAvatar({ size = 32 }) {
   );
 }
 
-const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
+const Header = ({ sidebarOpen = false, onSidebarToggle = () => { } }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();

@@ -1429,7 +1429,7 @@ export default function JobsPage() {
                       whiteSpace: "normal",
                     }}
                   >
-                    आवेदन पत्र कैसे भरें? / How to fill out the application form?
+                    आवेदन पत्र भरने की पूरी प्रक्रिया देखें | Watch the Complete Form Filling Process
                   </a>
                   <a
                     href={careersYoutubeUrl}
@@ -1479,7 +1479,7 @@ export default function JobsPage() {
                       whiteSpace: "normal",
                     }}
                   >
-                    आवेदन पत्र कैसे भरें? / How to fill out the application form?
+                    आवेदन पत्र भरने की पूरी प्रक्रिया देखें | Watch the Complete Form Filling Process
                   </button>
                   <button
                     type="button"

@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import japLoaderMask from "../assets/jap-loader-mask.png";
 
 const EXIT_DURATION_MS = 320;
+const MIN_VISIBLE_MS = 1500;
 
 const GlobalLoader = React.memo(function GlobalLoader({
   visible = true,
@@ -10,9 +11,13 @@ const GlobalLoader = React.memo(function GlobalLoader({
 }) {
   const [shouldRender, setShouldRender] = useState(Boolean(visible));
   const [isFadingOut, setIsFadingOut] = useState(false);
+  const shownAtRef = useRef(visible ? Date.now() : 0);
 
   useEffect(() => {
     if (visible) {
+      if (!shouldRender || !shownAtRef.current) {
+        shownAtRef.current = Date.now();
+      }
       setShouldRender(true);
       setIsFadingOut(false);
       return undefined;
@@ -20,13 +25,23 @@ const GlobalLoader = React.memo(function GlobalLoader({
 
     if (!shouldRender) return undefined;
 
-    setIsFadingOut(true);
-    const unmountTimer = setTimeout(() => {
-      setShouldRender(false);
-      setIsFadingOut(false);
-    }, EXIT_DURATION_MS);
+    const elapsed = shownAtRef.current ? Date.now() - shownAtRef.current : 0;
+    const remainingMinMs = Math.max(0, MIN_VISIBLE_MS - elapsed);
 
-    return () => clearTimeout(unmountTimer);
+    let unmountTimer = null;
+    const holdTimer = setTimeout(() => {
+      setIsFadingOut(true);
+      unmountTimer = setTimeout(() => {
+        setShouldRender(false);
+        setIsFadingOut(false);
+        shownAtRef.current = 0;
+      }, EXIT_DURATION_MS);
+    }, remainingMinMs);
+
+    return () => {
+      clearTimeout(holdTimer);
+      if (unmountTimer) clearTimeout(unmountTimer);
+    };
   }, [visible, shouldRender]);
 
   if (!shouldRender) return null;
@@ -48,9 +63,9 @@ const GlobalLoader = React.memo(function GlobalLoader({
         justifyContent: "center",
         padding: "20px",
         boxSizing: "border-box",
-        background:
-          "radial-gradient(circle at 50% 42%, rgba(240, 253, 244, 0.98) 0%, rgba(255, 255, 255, 0.97) 68%)",
-        backdropFilter: "blur(6px)",
+        backgroundColor: "rgba(255, 255, 255, 0.4)",
+        backdropFilter: "blur(4px)",
+        WebkitBackdropFilter: "blur(4px)",
         opacity: isFadingOut ? 0 : 1,
         pointerEvents: isFadingOut ? "none" : "auto",
         transition: `opacity ${EXIT_DURATION_MS}ms ease, visibility ${EXIT_DURATION_MS}ms ease`,

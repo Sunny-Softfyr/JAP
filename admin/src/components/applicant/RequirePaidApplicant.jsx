@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
+import GlobalLoader from "../GlobalLoader";
 
 /**
  * Protects applicant-only paid routes using the shared in-memory paid status
@@ -14,13 +15,7 @@ export default function RequirePaidApplicant({ children }) {
   }
 
   if (applicantPaidStatus === "idle" || applicantPaidStatus === "loading") {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-        <div className="text-sm font-medium text-gray-600">
-          Verifying access...
-        </div>
-      </div>
-    );
+    return <GlobalLoader visible message="Verifying access" />;
   }
 
   if (applicantPaidStatus !== "paid") {

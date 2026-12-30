@@ -1,7 +1,7 @@
 // TEMP-DISABLED: membership (added Navigate for /membership redirect)
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
-import { useEffect } from "react";
-import { LandingConfigProvider } from "./context/LandingConfigContext";
+import { useEffect, useState } from "react";
+import { LandingConfigProvider, useLandingConfig } from "./context/LandingConfigContext";
 import TopBarNotification from "./pages/TopBarComponents/TopBarNotification";
 import TopBarMail from "./pages/TopBarComponents/TopBarMail";
 import Dashboard from "./pages/Dashboard";
@@ -12,6 +12,7 @@ import CertificateVerify from "./pages/CertificateVerify";
 import WhatsAppChannelFloatingIcon from "./components/WhatsAppChannelFloatingIcon";
 import FloatingLikeButton from "./components/FloatingLikeButton";
 import GlobalDonationNotification from "./components/GlobalDonationNotification";
+import GlobalLoader from "./components/GlobalLoader";
 
 // NOTE: BrowserRouter is in main.jsx — DO NOT add it here
 
@@ -101,12 +102,26 @@ function PaymentRedirectHandler() {
   return null;
 }
 
+function LandingBootLoader() {
+  const { loadingConfig } = useLandingConfig();
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!loadingConfig) return undefined;
+    const timer = setTimeout(() => setTimedOut(true), 900);
+    return () => clearTimeout(timer);
+  }, [loadingConfig]);
+
+  return <GlobalLoader visible={loadingConfig && !timedOut} />;
+}
+
 function App() {
   // Log to identify landing app
   console.log("🌐 Landing App Running on Port 5174");
 
   return (
     <LandingConfigProvider>
+      <LandingBootLoader />
 
       <PaymentRedirectHandler />
       

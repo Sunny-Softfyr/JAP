@@ -83,7 +83,7 @@
 //   { label: "CONTACTS", page: "contacts" },
 // ];
 
-// /* ─── Animated Counter ─── */
+// /* ─── Animated Counter (unused after HeroMaskBanner replacement) ─── */
 // function CounterNumber({ target, duration = 2000 }) {
 //   const [count, setCount] = useState(0);
 //   const ref = useRef(null);
@@ -2716,11 +2716,12 @@
 // }
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { UsersRound, HandHeart, Stethoscope, Flower2, Award, BookOpen, Target } from "lucide-react";
+import { Award, BookOpen, Target } from "lucide-react";
 import FloatingContactIcons from "../components/FloatingContactIcons";
 import HomeMediaGalleryPreview from "../components/HomeMediaGalleryPreview";
 import HomeBlogsSection from "../components/HomeBlogsSection";
 import ApplicantDashboardNotice from "../components/ApplicantDashboardNotice";
+import HeroMaskBanner from "../components/HeroMaskBanner";
 import myGovLogo from "../assets/jss1.png";
 import unicefLogo from "../assets/jss2.png";
 import nitiAayogLogo from "../assets/jss3.jpeg";
@@ -2835,7 +2836,7 @@ const navLinks = [
   { label: "CONTACT US", page: "contacts" },
 ];
 
-/* ─── Animated Counter ─── */
+/* ─── Animated Counter (unused after HeroMaskBanner replacement) ─── */
 function CounterNumber({ target, duration = 2000 }) {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
@@ -6143,58 +6144,6 @@ function HomePage({ onNavigate }) {
     return () => clearInterval(iv);
   }, []);
 
-  // --- Dynamic Stats Logic ---
-  const baseDate = new Date("2026-08-06T00:00:00Z");
-  const currentDate = new Date();
-
-  // Calculate days and weeks passed (minimum 0 to prevent negative values)
-  const diffTime = Math.max(currentDate.getTime() - baseDate.getTime(), 0);
-  const daysPassed = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-  const weeksPassed = Math.floor(daysPassed / 7);
-
-  // Original base values
-  const baseJoined = 0;
-  const baseBenefits = 0;
-  const baseMedical = 0;
-  const baseYoga = 0;
-
-  // Calculate dynamic current values
-  const currentJoined = baseJoined + (daysPassed * 10);
-  const currentBenefits = baseBenefits + (daysPassed * 2);
-  const currentMedical = baseMedical + (weeksPassed * 2);
-  const currentYoga = baseYoga + (weeksPassed * 2);
-
-  const statsData = [
-    {
-      icon: <UsersRound size={26} color="#16a34a" strokeWidth={2} />,
-      mobileIcon: <UsersRound size={20} color="#16a34a" strokeWidth={2} />,
-      iconBg: "rgba(22, 163, 74, 0.1)",
-      num: currentJoined.toLocaleString("en-IN"),
-      label: "REGISTERED MEMBERS",
-    },
-    {
-      icon: <HandHeart size={26} color="#1565c0" strokeWidth={2} />,
-      mobileIcon: <HandHeart size={20} color="#1565c0" strokeWidth={2} />,
-      iconBg: "rgba(21, 101, 192, 0.1)",
-      num: currentBenefits.toLocaleString("en-IN"),
-      label: "BENEFICIARIES SERVED",
-    },
-    {
-      icon: <Stethoscope size={26} color="#dc2626" strokeWidth={2} />,
-      mobileIcon: <Stethoscope size={20} color="#dc2626" strokeWidth={2} />,
-      iconBg: "rgba(220, 38, 38, 0.1)",
-      num: currentMedical.toLocaleString("en-IN"),
-      label: "HEALTH CHECK-UP CAMPS",
-    },
-    {
-      icon: <Flower2 size={26} color="#f97316" strokeWidth={2} />,
-      mobileIcon: <Flower2 size={20} color="#f97316" strokeWidth={2} />,
-      iconBg: "rgba(249, 115, 22, 0.1)",
-      num: currentYoga.toLocaleString("en-IN"),
-      label: "YOGA & WELLNESS CAMPS",
-    },
-  ];
-
   return (
     <>
       {/* Hero Video Section with Rich Red Gradient Background */}
@@ -6230,29 +6179,8 @@ function HomePage({ onNavigate }) {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="slider-stats-wrap">
-        <div className="stats-area">
-          {statsData.map((s, i) => (
-            <div key={i} className="stat-cell">
-              <div className="stat-content-wrapper">
-                <div className="stat-icon-bg" style={{ background: s.iconBg }}>
-                  <span className="stat-icon-desktop">{s.icon}</span>
-                  <span className="stat-icon-mobile">{s.mobileIcon}</span>
-                </div>
-                <div className="stat-text-wrap">
-                  <span className="stat-num">
-                    <CounterNumber target={s.num} />
-                  </span>
-                  <span className="stat-label">
-                    {s.label}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Branded JAP Hero Mask Banner */}
+      <HeroMaskBanner />
 
       {/* Application Tutorial Link */}
       <ApplicationTutorialStrip />

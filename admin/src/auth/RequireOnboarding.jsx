@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 import { employeesAPI, administrativeStaffAPI, pharmaciesAPI, doctorsAPI } from "../utils/api";
+import GlobalLoader from "../components/GlobalLoader";
 
 /**
  * RequireOnboarding
@@ -57,11 +58,7 @@ export const RequireOnboarding = () => {
   }, [role, location.pathname]);
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#3AB000]"></div>
-      </div>
-    );
+    return <GlobalLoader visible message="Checking onboarding status" />;
   }
 
   // 1. If not complete -> Redirect to Onboarding (Except if already on onboarding page)

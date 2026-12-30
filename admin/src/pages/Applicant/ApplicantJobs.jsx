@@ -10,6 +10,7 @@ import {
   Play,
 } from "lucide-react";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import { jobPostingsAPI, landingConfigAPI } from "../../utils/api.js";
 import { convertJobToComponentFormat, getVacancyIcon } from "../Landing/Jobspage";
 
@@ -159,11 +160,8 @@ export default function ApplicantJobs() {
           </div>
 
           {/* Two-Column Vacancy Sections */}
-          {loading ? (
-            <div className="bg-white rounded-2xl border border-[#E2ECE5] p-10 text-center text-gray-600 text-sm font-medium">
-              Loading vacancies...
-            </div>
-          ) : (
+          <GlobalLoader visible={loading} message="Loading vacancies..." />
+          {!loading && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
               {/* Left Section – Latest Vacancies */}
               <section className="bg-white rounded-2xl border border-emerald-200/80 shadow-xs overflow-hidden">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -463,20 +464,7 @@ const JobPostingView = () => {
   if (loading) {
     return (
       <DashboardLayout activePath="/job-postings">
-        <div className="ml-6 animate-pulse space-y-4">
-          <div className="h-7 bg-gray-200 rounded w-1/4 mb-2" />
-          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-            <div className="bg-gray-200 h-28 w-full" />
-            <div className="p-6 space-y-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className={`h-4 bg-gray-200 rounded ${i % 2 === 0 ? "w-3/4" : "w-1/2"}`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
+        <GlobalLoader visible message="Loading job details..." />
       </DashboardLayout>
     );
   }

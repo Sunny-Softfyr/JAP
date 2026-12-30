@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import { questionBankPdfAPI } from "../../utils/api";
 
 function formatBytes(bytes) {
@@ -123,20 +124,9 @@ export default function QuestionBankPage() {
           </div>
         )}
 
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="bg-white border border-gray-200 rounded-xl p-4 animate-pulse space-y-3"
-              >
-                <div className="h-5 bg-gray-200 rounded w-3/4" />
-                <div className="h-3.5 bg-gray-200 rounded w-1/2" />
-                <div className="h-9 bg-gray-100 rounded w-full mt-4" />
-              </div>
-            ))}
-          </div>
-        ) : error ? (
+        <GlobalLoader visible={loading} message="Loading question bank..." />
+
+        {loading ? null : error ? (
           <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
             <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
             <p className="text-sm font-semibold text-red-800">{error}</p>

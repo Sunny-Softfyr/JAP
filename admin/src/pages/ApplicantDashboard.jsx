@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
+import GlobalLoader from "../components/GlobalLoader";
 import {
   FileText,
   ArrowRight,
@@ -23,6 +24,7 @@ import {
   Loader2,
   HeartHandshake,
   Zap,
+  LayoutGrid,
   UploadCloud,
   BarChart3,
 } from "lucide-react";
@@ -179,14 +181,7 @@ export default function ApplicantDashboard() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="min-h-screen bg-[#F7F9FC] p-4">
-          <div className="max-w-[99rem] mx-auto">
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#159447]"></div>
-              <p className="mt-4 text-gray-600 font-medium">Loading dashboard...</p>
-            </div>
-          </div>
-        </div>
+        <GlobalLoader visible message="Loading dashboard..." />
       </DashboardLayout>
     );
   }
@@ -255,15 +250,86 @@ export default function ApplicantDashboard() {
           {/* Scroller Carousel */}
           <ScrollerCarousel />
 
-          {/* Welcome Header - Preserving exact original scale */}
-          <div className="bg-white border border-[#E6EAF0] rounded-2xl p-6 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#159447] via-[#F28C16] to-[#1762B5]" />
-            <h1 className="text-2xl font-extrabold text-[#172033]">
-              Applicant Dashboard
-            </h1>
-            <p className="text-sm text-gray-600 mt-1">
-              Welcome{identifier ? `, ${identifier}` : ""}! Track your applications, scheduled exams, and career opportunities.
-            </p>
+          {/* Welcome Header */}
+          <div className="bg-gradient-to-r from-white via-[#F6FDF7] to-[#E6F7E9] border border-[#CFEBD3] rounded-2xl px-5 py-4 sm:px-6 sm:py-5 shadow-sm relative overflow-hidden flex items-center justify-between gap-4">
+            {/* Subtle soft-green curved backdrop */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 400 120"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute right-0 top-0 h-full w-2/3 opacity-60"
+            >
+              <path
+                d="M120 120 C190 40, 290 10, 400 0 L400 120 Z"
+                fill="#DCFCE7"
+              />
+            </svg>
+
+            <div className="flex items-center gap-4 relative z-10 min-w-0">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#ECFDF3] border border-[#BBF7D0] flex items-center justify-center shrink-0 shadow-xs">
+                <LayoutGrid className="w-6 h-6 sm:w-7 sm:h-7 text-[#16A34A]" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B4619] tracking-tight">
+                  Applicant Dashboard
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug">
+                  Welcome{identifier ? `, ${identifier}` : ""}! Track your applications, scheduled exams, and career opportunities.
+                </p>
+                <div className="mt-2.5 flex items-center gap-1" aria-hidden="true">
+                  <span className="h-1 w-10 rounded-full bg-[#16A34A]" />
+                  <span className="h-1 w-10 rounded-full bg-[#F59E0B]" />
+                </div>
+              </div>
+            </div>
+
+            {/* Right Healthcare Illustration: Clipboard, Medical Shield & Green Leaves */}
+            <div className="hidden sm:flex items-center justify-end relative z-10 shrink-0 pr-1" aria-hidden="true">
+              <svg width="142" height="94" viewBox="0 0 142 94" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {/* Left leaves */}
+                <path d="M24 84 C12 72, 10 54, 22 44 C30 56, 32 72, 24 84 Z" fill="#22C55E" opacity="0.85" />
+                <path d="M32 86 C16 80, 8 68, 10 56 C22 60, 30 72, 32 86 Z" fill="#16A34A" opacity="0.75" />
+                {/* Right leaves */}
+                <path d="M114 82 C126 70, 128 50, 118 38 C108 50, 106 68, 114 82 Z" fill="#22C55E" opacity="0.85" />
+                <path d="M118 84 C132 78, 138 66, 134 54 C122 58, 116 70, 118 84 Z" fill="#16A34A" opacity="0.75" />
+
+                {/* Tilted Clipboard */}
+                <g transform="rotate(8 72 48)">
+                  <rect x="42" y="12" width="54" height="72" rx="7" fill="#1E4E68" />
+                  <rect x="46" y="16" width="46" height="64" rx="4" fill="#FFFFFF" />
+                  {/* Clip */}
+                  <rect x="59" y="8" width="20" height="9" rx="3.5" fill="#153B50" />
+                  <circle cx="69" cy="11.5" r="1.8" fill="#BAE6FD" />
+                  {/* Checklist Rows */}
+                  <rect x="52" y="25" width="9" height="9" rx="2" fill="#DCFCE7" stroke="#22C55E" strokeWidth="1.4" />
+                  <path d="M54.5 29.5 L56.5 31.5 L59.5 27.5" stroke="#15803D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <rect x="65" y="27.5" width="21" height="3" rx="1.5" fill="#CBD5E1" />
+
+                  <rect x="52" y="40" width="9" height="9" rx="2" fill="#DCFCE7" stroke="#22C55E" strokeWidth="1.4" />
+                  <path d="M54.5 44.5 L56.5 46.5 L59.5 42.5" stroke="#15803D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <rect x="65" y="42.5" width="18" height="3" rx="1.5" fill="#CBD5E1" />
+
+                  <rect x="52" y="55" width="9" height="9" rx="2" fill="#DCFCE7" stroke="#22C55E" strokeWidth="1.4" />
+                  <path d="M54.5 59.5 L56.5 61.5 L59.5 57.5" stroke="#15803D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <rect x="65" y="57.5" width="16" height="3" rx="1.5" fill="#CBD5E1" />
+                </g>
+
+                {/* Medical Shield */}
+                <path
+                  d="M104 38 L124 44.5 V60.5 C124 72.5 115.5 82 104 86.5 C92.5 82 84 72.5 84 60.5 V44.5 L104 38 Z"
+                  fill="#16A34A"
+                  stroke="#FFFFFF"
+                  strokeWidth="2.5"
+                />
+                <path
+                  d="M104 42 L120 47.2 V60.2 C120 70 113.2 77.8 104 81.8 C94.8 77.8 88 70 88 60.2 V47.2 L104 42 Z"
+                  fill="#22C55E"
+                />
+                {/* White Medical Cross */}
+                <rect x="101" y="52.5" width="6" height="17" rx="1.5" fill="#FFFFFF" />
+                <rect x="95.5" y="58" width="17" height="6" rx="1.5" fill="#FFFFFF" />
+              </svg>
+            </div>
           </div>
 
           {/* Exam Alert Strip - Preserving exact original scale */}
@@ -294,37 +360,84 @@ export default function ApplicantDashboard() {
           {/* Application Flow - Preserving exact original node dimensions: w-14 h-14 sm:w-16 sm:h-16 */}
           <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0]">
             <style>{`
-              .jap-flow-dots-active {
-                background-image: radial-gradient(circle, #159447 2.2px, transparent 2.6px);
-                background-size: 14px 4px;
-                background-repeat: repeat-x;
-                background-position: 0 50%;
-                animation: japFlowDotsLtr 0.9s linear infinite;
-                will-change: background-position;
-              }
-              .jap-flow-gradient-active {
+              .jap-flow-line-active {
                 background: linear-gradient(
                   90deg,
-                  rgba(21, 148, 71, 0.22) 0%,
-                  #159447 42%,
-                  #4ade80 54%,
-                  rgba(21, 148, 71, 0.22) 100%
+                  #15803d 0%,
+                  #16a34a 35%,
+                  #4ade80 50%,
+                  #16a34a 65%,
+                  #15803d 100%
                 );
                 background-size: 200% 100%;
-                animation: japFlowGradientLtr 1.8s linear infinite;
+                animation: japFlowGradientLtr 2.2s linear infinite;
+                box-shadow: 0 0 10px rgba(22, 163, 74, 0.28);
                 will-change: background-position;
               }
-              @keyframes japFlowDotsLtr {
-                0% { background-position: 0 50%; }
-                100% { background-position: 14px 50%; }
+              .jap-flow-particle {
+                position: absolute;
+                top: 50%;
+                width: 6px;
+                height: 6px;
+                border-radius: 9999px;
+                background: #ffffff;
+                box-shadow: 0 0 6px #ffffff, 0 0 10px #4ade80;
+                transform: translateY(-50%);
+                animation: japFlowParticleMove 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+                will-change: left, opacity;
+              }
+              .jap-flow-particle--delay-1 {
+                animation-delay: 0.72s;
+              }
+              .jap-flow-particle--delay-2 {
+                animation-delay: 1.44s;
+              }
+              .jap-flow-chevrons {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                color: rgba(255, 255, 255, 0.9);
+                font-size: 10px;
+                font-weight: 900;
+                letter-spacing: 1px;
+                line-height: 1;
+                animation: japFlowChevronSlide 1.5s linear infinite;
+                pointer-events: none;
+              }
+              .jap-flow-circle-pulse {
+                animation: japFlowCircleGlow 2.4s ease-in-out infinite;
               }
               @keyframes japFlowGradientLtr {
                 0% { background-position: 100% 0; }
                 100% { background-position: -100% 0; }
               }
+              @keyframes japFlowParticleMove {
+                0% { left: 10%; opacity: 0; }
+                18% { opacity: 1; }
+                82% { opacity: 1; }
+                100% { left: 88%; opacity: 0; }
+              }
+              @keyframes japFlowChevronSlide {
+                0% { transform: translateX(-8px); opacity: 0.55; }
+                50% { opacity: 1; }
+                100% { transform: translateX(8px); opacity: 0.55; }
+              }
+              @keyframes japFlowCircleGlow {
+                0%, 100% {
+                  box-shadow: 0 4px 12px rgba(21, 148, 71, 0.25), 0 0 0 0 rgba(34, 197, 94, 0.36);
+                }
+                50% {
+                  box-shadow: 0 4px 16px rgba(21, 148, 71, 0.34), 0 0 0 10px rgba(34, 197, 94, 0);
+                }
+              }
               @media (prefers-reduced-motion: reduce) {
-                .jap-flow-dots-active,
-                .jap-flow-gradient-active {
+                .jap-flow-line-active,
+                .jap-flow-particle,
+                .jap-flow-chevrons,
+                .jap-flow-circle-pulse {
                   animation: none !important;
                 }
               }
@@ -366,13 +479,9 @@ export default function ApplicantDashboard() {
                   else if (isMOUDone) status = 'current';
                 }
 
-                const isConnectorActive = status === 'completed';
-                const connectorClass =
-                  index === 1 && isConnectorActive
-                    ? 'jap-flow-gradient-active'
-                    : isConnectorActive
-                      ? 'bg-[#159447]'
-                      : 'bg-gray-200';
+                const isFirstConnector = index === 0;
+                const isFirstConnectorActive = isFirstConnector && status !== 'upcoming';
+                const isNodePulsing = index <= 1 && status !== 'upcoming';
 
                 const getBgColor = () => {
                   if (status === 'completed') return 'bg-[#159447]';
@@ -392,13 +501,32 @@ export default function ApplicantDashboard() {
                     {index < applicationFlow.length - 1 && (
                       <div
                         aria-hidden="true"
-                        className={`absolute top-7 sm:top-8 -translate-y-1/2 left-1/2 w-full h-1 hidden md:block z-0 rounded-full ${connectorClass}`}
-                      />
+                        className={`absolute top-7 sm:top-8 -translate-y-1/2 left-1/2 w-full hidden md:block z-0 rounded-full overflow-hidden ${
+                          isFirstConnectorActive
+                            ? 'h-2 jap-flow-line-active'
+                            : 'h-1 bg-gray-200'
+                        }`}
+                      >
+                        {isFirstConnectorActive && (
+                          <>
+                            <span className="jap-flow-chevrons">
+                              <span>&raquo;</span>
+                              <span>&raquo;</span>
+                              <span>&raquo;</span>
+                            </span>
+                            <span className="jap-flow-particle" />
+                            <span className="jap-flow-particle jap-flow-particle--delay-1" />
+                            <span className="jap-flow-particle jap-flow-particle--delay-2" />
+                          </>
+                        )}
+                      </div>
                     )}
 
                     <div
                       onClick={handleStageClick}
-                      className={`${getBgColor()} relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white shadow-lg mb-3 transition-all duration-500 border-4 border-white cursor-pointer hover:scale-110 active:scale-95`}
+                      className={`${getBgColor()} ${
+                        isNodePulsing ? 'jap-flow-circle-pulse' : ''
+                      } relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white shadow-lg mb-3 transition-all duration-500 border-4 border-white cursor-pointer hover:scale-110 active:scale-95`}
                     >
                       <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
                       {status === 'completed' && (

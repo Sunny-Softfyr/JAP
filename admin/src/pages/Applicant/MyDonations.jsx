@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import {
   HeartHandshake,
   Loader2,
@@ -198,12 +199,7 @@ export default function MyDonations() {
           </div>
 
           {/* Loading State */}
-          {loading && (
-            <div className="bg-white rounded-2xl shadow-sm border border-[#E6EAF0] p-12 flex flex-col items-center justify-center text-center">
-              <Loader2 className="w-10 h-10 text-[#159447] animate-spin mb-3" />
-              <p className="text-sm font-semibold text-gray-600">Loading your donations...</p>
-            </div>
-          )}
+          <GlobalLoader visible={loading} message="Loading your donations..." />
 
           {/* Error State (Distinct from Empty State) */}
           {!loading && error && (

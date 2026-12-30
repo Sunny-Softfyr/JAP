@@ -12,7 +12,6 @@ import {
   ClipboardList,
   TrendingUp,
   Calendar,
-  MapPin,
   Eye,
   Bell,
   Briefcase,
@@ -25,7 +24,7 @@ import {
   HeartHandshake,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
-import { dashboardAPI, applicationsAPI, jobPostingsAPI, notificationsAPI, createPaperAPI, noticesAPI } from "../utils/api";
+import { dashboardAPI, applicationsAPI, notificationsAPI, createPaperAPI, noticesAPI } from "../utils/api";
 import ScrollerCarousel from "../components/Scroller/ScrollerCarousel";
 
 const BRAND_GREEN = "#159447";
@@ -45,7 +44,6 @@ export default function ApplicantDashboard() {
   const [appsPagination, setAppsPagination] = useState({ total: 0, page: 1, limit: 6, pages: 1 });
   const [appsLoading, setAppsLoading] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  const [jobPostings, setJobPostings] = useState([]);
   const [assignedTests, setAssignedTests] = useState([]);
 
   useEffect(() => {
@@ -126,16 +124,6 @@ export default function ApplicantDashboard() {
           setNotifications(combined);
         } catch (err) {
           console.error("Error fetching notifications/notices:", err);
-        }
-
-        // Fetch active job postings
-        try {
-          const jobsResponse = await jobPostingsAPI.getAll({ status: "Active", limit: 6 });
-          if (jobsResponse.success && jobsResponse.data) {
-            setJobPostings(jobsResponse.data.postings || jobsResponse.data || []);
-          }
-        } catch (err) {
-          console.error("Error fetching job postings:", err);
         }
       } catch (err) {
         setError(err.message || "Failed to load dashboard data");
@@ -520,10 +508,10 @@ export default function ApplicantDashboard() {
                         const payStatus = String(app.paymentStatus || "pending").toLowerCase();
                         const formattedDate = app.createdAt
                           ? new Date(app.createdAt).toLocaleDateString("en-IN", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            })
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })
                           : "N/A";
                         return (
                           <div
@@ -627,67 +615,8 @@ export default function ApplicantDashboard() {
               </div>
             </div>
 
-            {/* Right Column - Vacancies & Quick Actions */}
+            {/* Right Column - Quick Actions & Quick Stats */}
             <div className="space-y-6">
-              {/* All Related Vacancies - Preserving exact p-6, max-h-96, p-4 items */}
-              <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0]">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold text-[#172033] flex items-center gap-2">
-                    <Briefcase className="w-5 h-5 text-[#159447]" />
-                    All Related Vacancies
-                  </h2>
-                  <button
-                    onClick={() => navigate("/applicant/jobs")}
-                    className="text-[#159447] text-sm font-semibold hover:underline"
-                  >
-                    View All →
-                  </button>
-                </div>
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {jobPostings.length > 0 ? (
-                    jobPostings.map((job) => (
-                      <div
-                        key={job._id}
-                        className="p-4 bg-[#F7F9FC] rounded-xl border border-[#E6EAF0] hover:bg-emerald-50/50 transition-colors cursor-pointer"
-                        onClick={() => navigate(`/job-postings/view/${job._id}`)}
-                      >
-                        <h3 className="font-bold text-[#172033] text-sm mb-1.5">
-                          {job.post?.en || job.postTitle?.en || job.post || "Job Posting"}
-                        </h3>
-                        {job.post?.hi && (
-                          <p className="text-xs text-gray-600 mb-2">{job.post.hi}</p>
-                        )}
-                        <div className="flex items-center gap-2 text-xs text-gray-500">
-                          {job.advtNo && (
-                            <span className="flex items-center gap-1">
-                              <FileText className="w-3 h-3 text-[#1762B5]" />
-                              {job.advtNo}
-                            </span>
-                          )}
-                          {job.location?.en && (
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3 h-3 text-[#159447]" />
-                              {job.location.en}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-2.5 flex items-center justify-between">
-                          <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-[#159447] border border-emerald-200">
-                            {job.status || "Active"}
-                          </span>
-                          <Eye className="w-4 h-4 text-gray-400" />
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center py-8">
-                      <Briefcase className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-500 text-sm">No vacancies available</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
               {/* Quick Actions - Preserving exact p-6, p-4 items, w-10 h-10 icon containers */}
               <div className="bg-white rounded-2xl shadow-sm p-6 border border-[#E6EAF0]">
                 <h2 className="text-lg font-bold text-[#172033] mb-4 flex items-center gap-2">

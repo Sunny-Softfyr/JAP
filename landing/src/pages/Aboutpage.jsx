@@ -7,6 +7,7 @@ import {
   SupportCenterIcon,
   RuralOutreachIcon,
 } from "../assets/activityIcons";
+import japAboutMask from "../assets/jap-about-mask.jpg";
 
 const GREEN = "#16803D";
 const DARK_GREEN = "#14532D";
@@ -95,7 +96,7 @@ export default function AboutPage() {
         {/* ══════════════════════════════════════════════════════
             TOP ORGANIZATION IDENTITY SECTION
             ══════════════════════════════════════════════════════ */}
-        <div style={{ textAlign: "center", marginBottom: 32 }}>
+        <div style={{ textAlign: "center", marginBottom: 26 }}>
           {/* 1. जन आरोग्य परियोजना & 2. JAN AROGYA PARIYOJANA */}
           <h1
             style={{
@@ -113,56 +114,20 @@ export default function AboutPage() {
               JAN AROGYA PARIYOJANA
             </span>
           </h1>
-
-          {/* 3. Jan Kalyan Health Board & 4. जन कल्याण स्वास्थ्य बोर्ड */}
-          <div style={{ margin: "16px 0 10px" }}>
-            <p style={{ fontSize: 18, color: NAVY, margin: "0 0 4px 0", fontWeight: 800, lineHeight: 1.5 }}>
-              Jan Kalyan Health Board
-            </p>
-            <p style={{ fontSize: 17, color: DARK_GREEN, margin: 0, fontWeight: 700, lineHeight: 1.5 }}>
-              जन कल्याण स्वास्थ्य बोर्ड
-            </p>
-          </div>
-
-          {/* 5. Registration No.: 088619 & 6. पंजीकरण संख्या: 088619 */}
-          <div style={{ margin: "14px 0 6px" }}>
-            <p style={{ fontSize: 16, color: NAVY, margin: "0 0 3px 0", fontWeight: 700, lineHeight: 1.5, letterSpacing: "0.02em" }}>
-              Registration No.: 088619
-            </p>
-            <p style={{ fontSize: 15.5, color: "#475569", margin: 0, fontWeight: 700, lineHeight: 1.5 }}>
-              पंजीकरण संख्या: 088619
-            </p>
-          </div>
         </div>
 
-        {/* 7. LEGAL NOTICE BOX — SECTION 8 COMPANY (BILINGUAL) */}
-        <div
-          style={{
-            background: "#f0fde8",
-            border: "1px solid #c6edb0",
-            borderRadius: 6,
-            padding: "18px 24px",
-            marginBottom: 44,
-            textAlign: "center",
-          }}
-        >
-          <div style={{ marginBottom: 10 }}>
-            <strong style={{ fontSize: 16, color: DARK_GREEN, display: "block", marginBottom: 3 }}>
-              Section 8 Company
-            </strong>
-            <span style={{ fontSize: 14.5, color: "#1e293b", lineHeight: 1.6 }}>
-              A non-profit company incorporated under Section 8 of the Companies Act, 2013.
-            </span>
-          </div>
-
-          <div style={{ borderTop: "1px dashed #bbf7d0", paddingTop: 10, marginTop: 10 }}>
-            <strong style={{ fontSize: 15.5, color: DARK_GREEN, display: "block", marginBottom: 3 }}>
-              धारा 8 कंपनी
-            </strong>
-            <span style={{ fontSize: 14, color: "#334155", lineHeight: 1.6 }}>
-              कंपनी अधिनियम, 2013 की धारा 8 के अंतर्गत पंजीकृत एक गैर-लाभकारी कंपनी।
-            </span>
-          </div>
+        {/* Green Mask Visual */}
+        <div className="about-mask-wrap" data-testid="about-mask-banner">
+          <img
+            src={japAboutMask}
+            alt="Jan Kalyan Health Board — Registration No. 088619 — Section 8 Company"
+            width={1000}
+            height={500}
+            loading="eager"
+            decoding="async"
+            draggable={false}
+            className="about-mask-img"
+          />
         </div>
 
         {/* ══════════════════════════════════════════════════════
@@ -1051,14 +1016,40 @@ export default function AboutPage() {
       </div>
 
       <style>{`
+        .about-mask-wrap {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          margin: 0 auto 40px;
+          width: 100%;
+          box-sizing: border-box;
+        }
+        .about-mask-img {
+          width: 100%;
+          max-width: 560px;
+          height: auto;
+          object-fit: contain;
+          display: block;
+          user-select: none;
+          -webkit-user-drag: none;
+        }
         @media (max-width: 992px) {
           .about-inner { padding: 30px 24px !important; }
+          .about-mask-img {
+            max-width: 480px;
+          }
           .about-four-col { grid-template-columns: repeat(2, 1fr) !important; }
           .about-three-col { grid-template-columns: 1fr !important; }
           .pkg-grid { grid-template-columns: repeat(2, 1fr) !important; }
         }
         @media (max-width: 768px) {
           .about-inner { padding: 20px 14px !important; }
+          .about-mask-wrap {
+            margin-bottom: 28px;
+          }
+          .about-mask-img {
+            max-width: 100%;
+          }
           .about-inner h1 { font-size: 20px !important; }
           .about-inner h2 { font-size: 18px !important; }
           .about-two-col { grid-template-columns: 1fr !important; gap: 14px !important; }

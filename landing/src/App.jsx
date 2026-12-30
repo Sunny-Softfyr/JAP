@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import CertificateVerify from "./pages/CertificateVerify";
 import WhatsAppChannelFloatingIcon from "./components/WhatsAppChannelFloatingIcon";
+import FloatingMobileAppButton from "./components/FloatingMobileAppButton";
 import FloatingLikeButton from "./components/FloatingLikeButton";
 import GlobalDonationNotification from "./components/GlobalDonationNotification";
 import GlobalLoader from "./components/GlobalLoader";
@@ -127,6 +128,9 @@ function App() {
       
       {/* WhatsApp Channel Icon */}
       <WhatsAppChannelFloatingIcon />
+
+      {/* Mobile App Download Floating Button */}
+      <FloatingMobileAppButton />
 
       {/* Left-Side Floating Like Button */}
       <FloatingLikeButton />

@@ -2,6 +2,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import logo from "../assets/img0.png";
+import applicantSidebarBg from "../assets/applicant-sidebar-bg.jpg";
 import { SYSTEM_MODULES, SIDEBAR_GROUPS } from "../config/modulesConfig";
 import {
   LayoutDashboard,
@@ -126,7 +127,7 @@ function SidebarLogo() {
   );
 }
 
-const SidebarDigitalClock = () => {
+const SidebarDigitalClock = ({ isApplicant = false }) => {
   const [time, setTime] = useState(() => new Date());
 
   useEffect(() => {
@@ -151,7 +152,13 @@ const SidebarDigitalClock = () => {
   const year = time.getFullYear();
 
   return (
-    <div className="shrink-0 px-3 py-2.5 border-t border-[#c5d3e5] bg-white/60 backdrop-blur-xs">
+    <div
+      className={`shrink-0 px-3 py-2.5 border-t ${
+        isApplicant
+          ? "border-white/15 bg-black/15"
+          : "border-[#c5d3e5] bg-white/60 backdrop-blur-xs"
+      }`}
+    >
       <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl select-none bg-gradient-to-r from-[#0e7a39] to-[#159447] border border-emerald-400/30 shadow-xs">
         <div className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-[#7CFFB0] shadow-[0_0_6px_#7CFFB0] animate-pulse shrink-0" />
@@ -575,20 +582,44 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
     }
   };
 
+  const isApplicantPortal = role === "applicant";
+
   return (
     <>
       {/* Sidebar - Preserving Exact Width w-64 */}
       <aside
-        className={`sidebar-panel fixed top-[56px] md:top-0 left-0 h-[calc(100dvh-56px)] md:h-screen w-64 text-[#172033] shadow-lg flex flex-col overflow-x-hidden transition-transform duration-300 z-40 border-r border-[#DCE9F8]
+        className={`sidebar-panel ${isApplicantPortal ? "sidebar-applicant" : ""} fixed top-[56px] md:top-0 left-0 h-[calc(100dvh-56px)] md:h-screen w-64 text-[#172033] shadow-lg flex flex-col overflow-x-hidden transition-transform duration-300 z-40 border-r border-[#DCE9F8]
           ${isOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+        style={
+          isApplicantPortal
+            ? {
+                backgroundImage: `linear-gradient(180deg, rgba(6, 56, 26, 0.42) 0%, rgba(4, 46, 21, 0.58) 100%), url(${applicantSidebarBg})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+              }
+            : undefined
+        }
       >
         {/* ── Header ── */}
-        <div className="px-4 pt-4 pb-6 mb-3 shrink-0 relative overflow-hidden bg-[#F8FBFF] border-b border-[#DCE9F8]">
+        <div
+          className={`px-4 pt-4 pb-6 mb-3 shrink-0 relative overflow-hidden ${
+            isApplicantPortal
+              ? "border-b border-white/15"
+              : "bg-[#F8FBFF] border-b border-[#DCE9F8]"
+          }`}
+        >
           {/* Decorative 3-color brand top stripe */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#159447] via-[#F28C16] to-[#1762B5]" />
+          {!isApplicantPortal && (
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#159447] via-[#F28C16] to-[#1762B5]" />
+          )}
 
           <div className="relative z-10 flex flex-col items-center">
-            <div className="p-2 rounded-xl w-full mb-3 flex items-center justify-center transition-transform duration-300 hover:scale-[1.01]">
+            <div
+              className={`p-2 rounded-xl w-full mb-3 flex items-center justify-center transition-transform duration-300 hover:scale-[1.01] ${
+                isApplicantPortal ? "bg-white/95 shadow-sm" : ""
+              }`}
+            >
               <img
                 src={logo}
                 alt="Jan Arogya Logo"
@@ -599,14 +630,20 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
             {/* Role badge */}
             <div className="flex flex-col items-center gap-1.5 w-full">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-[#159447] animate-pulse" />
+                <div
+                  className={`w-2 h-2 rounded-full animate-pulse ${
+                    isApplicantPortal ? "bg-[#bef264]" : "bg-[#159447]"
+                  }`}
+                />
                 <span className={`text-[12px] font-black tracking-widest uppercase px-3.5 py-1 rounded-lg border shadow-xs ${role === "admin" || role === "superadmin"
                   ? "bg-blue-50 text-[#1762B5] border-blue-200"
                   : role === "employee"
                     ? "bg-emerald-50 text-[#159447] border-emerald-200"
                     : role === "staff"
                       ? "bg-slate-100 text-[#172033] border-slate-200"
-                      : "bg-amber-50 text-[#F28C16] border-amber-200"
+                      : isApplicantPortal
+                        ? "bg-[#FEF9C3] text-[#14532D] border-[#FDE68A]"
+                        : "bg-amber-50 text-[#F28C16] border-amber-200"
                   }`}>
                   {role === "admin" || role === "superadmin"
                     ? "Admin Portal"
@@ -636,7 +673,11 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
 
         {/* Section Label */}
         <div className="px-5 mb-2 mt-2 shrink-0">
-          <p className="text-[10px] text-[#687386] font-bold tracking-wider uppercase">
+          <p
+            className={`text-[10px] font-bold tracking-wider uppercase ${
+              isApplicantPortal ? "text-emerald-100/80" : "text-[#687386]"
+            }`}
+          >
             Main Menu
           </p>
         </div>
@@ -678,13 +719,19 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
                       <Icon
                         size={17}
                         className={
-                          isOpenThis || parentActive
+                          isApplicantPortal
                             ? isLogout
-                              ? "text-[#D92D32]"
-                              : "text-[#159447]"
-                            : isLogout
-                              ? "text-[#D92D32]"
-                              : "text-[#687386]"
+                              ? "text-[#DC2626]"
+                              : isOpenThis || parentActive
+                                ? "text-[#064E3B]"
+                                : "text-white"
+                            : isOpenThis || parentActive
+                              ? isLogout
+                                ? "text-[#D92D32]"
+                                : "text-[#159447]"
+                              : isLogout
+                                ? "text-[#D92D32]"
+                                : "text-[#687386]"
                         }
                       />
                       <span className="text-[13px]">{item.name}</span>
@@ -744,7 +791,7 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
         </div>
 
         {/* Bottom Live Time & Date */}
-        <SidebarDigitalClock />
+        <SidebarDigitalClock isApplicant={isApplicantPortal} />
       </aside>
 
       {/* Mobile Overlay */}
@@ -884,6 +931,52 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
           .sidebar-submenu-button-idle:hover {
             animation: none;
           }
+        }
+
+        /* ── Applicant Portal Sidebar Override ── */
+        .sidebar-applicant {
+          border-right-color: rgba(34, 197, 94, 0.25) !important;
+        }
+        .sidebar-applicant > div:first-child {
+          background: transparent !important;
+          border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+        }
+        .sidebar-applicant .sidebar-menu-button {
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+          transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 180ms ease;
+        }
+        .sidebar-applicant .sidebar-menu-button-idle {
+          color: #ffffff;
+          background-color: rgba(8, 66, 32, 0.72);
+          border-color: rgba(74, 222, 128, 0.24);
+        }
+        .sidebar-applicant .sidebar-menu-button-idle:hover {
+          animation: none !important;
+          color: #ffffff !important;
+          background-color: rgba(21, 128, 61, 0.8) !important;
+          border-color: rgba(134, 239, 172, 0.55) !important;
+        }
+        .sidebar-applicant .sidebar-menu-button-active {
+          color: #064e3b !important;
+          background: linear-gradient(90deg, #bef264 0%, #a3e635 100%) !important;
+          border-color: #d9f99d !important;
+          box-shadow: 0 4px 12px rgba(163, 230, 53, 0.28) !important;
+        }
+        .sidebar-applicant .sidebar-menu-button-logout {
+          color: #dc2626 !important;
+          background-color: rgba(254, 242, 242, 0.96) !important;
+          border-color: rgba(254, 202, 202, 0.95) !important;
+        }
+        .sidebar-applicant .sidebar-menu-button-logout:hover {
+          animation: none !important;
+          color: #b91c1c !important;
+          background-color: #fee2e2 !important;
+          border-color: #fca5a5 !important;
+        }
+        .sidebar-applicant .sidebar-menu-button-logout-active {
+          color: #b91c1c !important;
+          background-color: #fee2e2 !important;
+          border-color: #fca5a5 !important;
         }
       `}</style>
     </>

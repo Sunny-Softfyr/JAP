@@ -40,7 +40,7 @@ const FloatingMobileAppButton = React.memo(function FloatingMobileAppButton() {
         .jap-play-float-wrap {
           position: fixed;
           right: max(8px, env(safe-area-inset-right, 0px));
-          top: calc(50% + 26px);
+          top: calc(50% + 34px);
           transform: translateY(-50%);
           z-index: 998;
           display: flex;
@@ -48,8 +48,8 @@ const FloatingMobileAppButton = React.memo(function FloatingMobileAppButton() {
           align-items: flex-end;
         }
         .jap-play-float-btn {
-          width: 31px;
-          padding: 9px 3px;
+          width: 35px;
+          padding: 11px 4px;
           border-radius: 999px;
           background: linear-gradient(180deg, #064e1d 0%, #0b6e28 52%, #053e16 100%);
           border: 1.5px solid #4ade80;
@@ -60,7 +60,7 @@ const FloatingMobileAppButton = React.memo(function FloatingMobileAppButton() {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 5px;
+          gap: 6px;
           cursor: pointer;
           box-sizing: border-box;
           animation: japPlayGlowPulse 2.8s ease-in-out infinite;
@@ -81,15 +81,15 @@ const FloatingMobileAppButton = React.memo(function FloatingMobileAppButton() {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 13px;
-          height: 13px;
+          width: 15px;
+          height: 15px;
           flex-shrink: 0;
         }
         .jap-play-vertical-text {
           writing-mode: vertical-rl;
           transform: rotate(180deg);
           font-family: 'Inter', system-ui, -apple-system, sans-serif;
-          font-size: 9.5px;
+          font-size: 11px;
           font-weight: 700;
           color: #ffffff;
           letter-spacing: 0.02em;
@@ -102,14 +102,14 @@ const FloatingMobileAppButton = React.memo(function FloatingMobileAppButton() {
         }
         .jap-play-android-icon {
           color: #a3e635;
-          font-size: 14px;
+          font-size: 16px;
           line-height: 1;
           flex-shrink: 0;
         }
         .jap-play-toast {
           position: fixed;
-          right: max(48px, calc(env(safe-area-inset-right, 0px) + 46px));
-          top: calc(50% + 26px);
+          right: max(52px, calc(env(safe-area-inset-right, 0px) + 50px));
+          top: calc(50% + 34px);
           transform: translateY(-50%);
           z-index: 1000;
           width: min(320px, calc(100vw - 64px));
@@ -185,26 +185,26 @@ const FloatingMobileAppButton = React.memo(function FloatingMobileAppButton() {
         @media (max-width: 767px) {
           .jap-play-float-wrap {
             right: max(5px, env(safe-area-inset-right, 0px));
-            top: calc(50% + 28px);
+            top: calc(50% + 34px);
           }
           .jap-play-float-btn {
-            width: 27px;
-            padding: 8px 2px;
-            gap: 4px;
+            width: 31px;
+            padding: 9px 3px;
+            gap: 5px;
           }
           .jap-play-top-icon {
-            width: 11px;
-            height: 11px;
+            width: 13px;
+            height: 13px;
           }
           .jap-play-vertical-text {
-            font-size: 8.5px;
+            font-size: 9.5px;
           }
           .jap-play-android-icon {
-            font-size: 12px;
+            font-size: 14px;
           }
           .jap-play-toast {
-            right: max(38px, calc(env(safe-area-inset-right, 0px) + 36px));
-            top: calc(50% + 28px);
+            right: max(42px, calc(env(safe-area-inset-right, 0px) + 40px));
+            top: calc(50% + 34px);
             width: min(270px, calc(100vw - 52px));
             padding: 10px 30px 10px 12px;
           }

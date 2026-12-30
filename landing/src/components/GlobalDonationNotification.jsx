@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import { HeartHandshake } from "lucide-react";
 import { donationsAPI } from "../utils/api";
 import { getSampleRelativeTime } from "../utils/sampleRelativeTime";
+import japServiceMask from "../assets/jap-service-mask.png";
+import japInjectionIcon from "../assets/jap-injection-icon.png";
 
 const ROTATION_INTERVAL_MS = 3000;
 const SLIDE_DURATION_MS = 350;
@@ -296,13 +298,12 @@ export default function GlobalDonationNotification() {
 
     return (
       <div
-        className={`gdn-content-lines ${
-          isOutgoing
-            ? "gdn-ticker-layer gdn-ticker-layer--outgoing"
-            : transitionTick > 0
-              ? "gdn-ticker-layer gdn-ticker-layer--incoming"
-              : "gdn-ticker-layer"
-        }`}
+        className={`gdn-content-lines ${isOutgoing
+          ? "gdn-ticker-layer gdn-ticker-layer--outgoing"
+          : transitionTick > 0
+            ? "gdn-ticker-layer gdn-ticker-layer--incoming"
+            : "gdn-ticker-layer"
+          }`}
         aria-hidden={isOutgoing ? "true" : undefined}
         aria-live={isOutgoing ? undefined : "polite"}
         aria-atomic={isOutgoing ? undefined : "true"}
@@ -367,8 +368,45 @@ export default function GlobalDonationNotification() {
           transform: translateX(-50%);
           z-index: 1050;
           width: fit-content;
-          max-width: min(720px, calc(100vw - 160px));
+          max-width: min(820px, calc(100vw - 130px));
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
           pointer-events: auto;
+        }
+        .gdn-deco-circle {
+          width: 38px;
+          height: 38px;
+          border-radius: 50%;
+          background: #0f7622;
+          border: 2px solid #86efac;
+          box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          padding: 4px;
+          box-sizing: border-box;
+          overflow: hidden;
+          margin-bottom: 3px;
+        }
+        .gdn-deco-mask {
+          width: 100%;
+          height: auto;
+          object-fit: contain;
+          display: block;
+          user-select: none;
+          -webkit-user-drag: none;
+        }
+        .gdn-deco-injection {
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          object-fit: cover;
+          display: block;
+          user-select: none;
+          -webkit-user-drag: none;
         }
         .gdn-toast-card {
           position: relative;
@@ -622,6 +660,15 @@ export default function GlobalDonationNotification() {
             flex: 0 0 auto;
             white-space: nowrap;
           }
+          .gdn-toast-wrap {
+            gap: 6px;
+            max-width: calc(100vw - 24px);
+          }
+          .gdn-deco-circle {
+            width: 28px;
+            height: 28px;
+            padding: 3px;
+          }
           .gdn-line-2 {
             display: flex;
             align-items: center;
@@ -677,6 +724,15 @@ export default function GlobalDonationNotification() {
           .gdn-line-1 {
             font-size: 11.5px;
           }
+          .gdn-toast-wrap {
+            gap: 6px;
+            max-width: calc(100vw - 24px);
+          }
+          .gdn-deco-circle {
+            width: 28px;
+            height: 28px;
+            padding: 3px;
+          }
           .gdn-line-2 {
             font-size: 10.5px;
           }
@@ -700,6 +756,18 @@ export default function GlobalDonationNotification() {
         aria-label={isHi ? "हालिया सहयोग सूचना" : "Recent donation notification"}
         className="gdn-toast-wrap"
       >
+        <div className="gdn-deco-circle" aria-hidden="true">
+          <img
+            src={japServiceMask}
+            alt=""
+            width={30}
+            height={16}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="gdn-deco-mask"
+          />
+        </div>
         <div className="gdn-toast-card">
           <div className="gdn-ticker-viewport">
             {outgoingItem && (
@@ -711,6 +779,18 @@ export default function GlobalDonationNotification() {
               {renderContentLines(activeItem, false)}
             </div>
           </div>
+        </div>
+        <div className="gdn-deco-circle" aria-hidden="true">
+          <img
+            src={japInjectionIcon}
+            alt=""
+            width={30}
+            height={30}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="gdn-deco-injection"
+          />
         </div>
       </aside>
     </>

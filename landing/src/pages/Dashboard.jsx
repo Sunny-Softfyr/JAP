@@ -1690,7 +1690,7 @@
 //               width: "100%",
 //             }}
 //           >
-//             {[myGovLogo, unicefLogo, nitiAayogLogo, msmeLogo].map((src, i) => (
+//             {[unicefLogo, nitiAayogLogo, myGovLogo, msmeLogo].map((src, i) => (
 //               <img
 //                 key={i}
 //                 src={src}
@@ -2777,6 +2777,8 @@ import RecentContributionsStrip from "../components/RecentContributionsStrip.jsx
 import DonationPage from "./DonationPage.jsx";
 import { CampSlider } from "./Verificationpage";
 import apiRequest from "../utils/api";
+import CertificateFrameAnimation from "../components/CertificateFrameAnimation";
+import AnimatedNavBar from "../components/AnimatedNavBar";
 
 const GREEN = "#0aca00";
 const BLUE_TEXT = "#1a56c4";
@@ -4328,7 +4330,7 @@ function CertSlider() {
             lineHeight: 1.25,
           }}
         >
-          OUR CERTIFICATES &amp; ACHIEVEMENTS
+          OUR HEALTHCARE JOURNEY IN ACTION
         </h2>
 
         <div
@@ -4340,7 +4342,7 @@ function CertSlider() {
             fontFamily: "'Inter', system-ui, sans-serif",
           }}
         >
-          हमारे प्रमाण पत्र एवं उपलब्धियाँ
+          स्वास्थ्य सेवा के सफर की झलकियाँ
         </div>
 
         <p
@@ -4353,7 +4355,7 @@ function CertSlider() {
             fontWeight: 500,
           }}
         >
-          Recognitions, certifications and achievements that reflect our journey.
+          Moments of care, compassion and community health initiatives.
         </p>
 
         {/* Subtle Green Accent Line */}
@@ -5327,6 +5329,7 @@ function AboutAndServicesSection() {
               >
                 English
               </button>
+              
             </div>
           </div>
         </div>
@@ -5436,21 +5439,30 @@ function PublicNoticeSection() {
   const noticeCards = [
     {
       num: "01",
-      title: "Official Announcements",
-      desc: "Official notices, examination schedules and recruitment-related announcements.",
-      tag: "Recruitment & Exams",
+      title: "Application Form & Donation Certificate",
+      descEn:
+        "Applicants completing the application process receive an official Donation Certificate.",
+      descHi:
+        "आवेदन प्रक्रिया पूरी करने वाले आवेदकों को संस्था की ओर से Donation Certificate दिया जाता है।",
+      tag: "APPLICATION & CERTIFICATION",
     },
     {
       num: "02",
-      title: "Important Guidelines",
-      desc: "Important application, membership and MOU-related guidelines.",
-      tag: "Guidelines & SOPs",
+      title: "Utilization of Donation Amount",
+      descEn:
+        "Donations support community welfare, medical camps, healthcare assistance and social service activities.",
+      descHi:
+        "सहयोग राशि का उपयोग जनकल्याण, चिकित्सा शिविरों, स्वास्थ्य सहायता एवं सामाजिक सेवा कार्यों में किया जाता है।",
+      tag: "COMMUNITY WELFARE",
     },
     {
       num: "03",
-      title: "Fee & Safety Advisory",
-      desc: "Official fee information and guidance for reporting unauthorized fee demands.",
-      tag: "Security & Anti-Fraud",
+      title: "Secure Fund Management & Public Welfare",
+      descEn:
+        "All contributions are securely managed and utilized to help people in need through healthcare assistance, medical support and community welfare activities.",
+      descHi:
+        "प्राप्त सहयोग राशि का सुरक्षित प्रबंधन कर जरूरतमंद लोगों की मदद, चिकित्सा सहायता एवं जनकल्याण से जुड़े कार्यों में उपयोग किया जाता है।",
+      tag: "FUND MANAGEMENT & SOCIAL WELFARE",
     },
   ];
 
@@ -5632,11 +5644,24 @@ function PublicNoticeSection() {
                       fontSize: 12.5,
                       lineHeight: 1.5,
                       color: "#475569",
-                      margin: 0,
+                      margin: "0 0 6px 0",
                       fontWeight: 500,
+                      fontFamily: "'Inter', system-ui, sans-serif",
                     }}
                   >
-                    {card.desc}
+                    {card.descEn}
+                  </p>
+                  <p
+                    style={{
+                      fontSize: 12.5,
+                      lineHeight: 1.55,
+                      color: "#334155",
+                      margin: 0,
+                      fontWeight: 500,
+                      fontFamily: "'Noto Sans Devanagari', 'Inter', system-ui, sans-serif",
+                    }}
+                  >
+                    {card.descHi}
                   </p>
                 </div>
               ))}
@@ -5812,7 +5837,7 @@ function PublicNoticeSection() {
                 textTransform: "uppercase",
               }}
             >
-              महत्वपूर्ण आधिकारिक सूचना / OFFICIAL FEE & REPORTING ADVISORY
+              हमारी संस्था की कार्यप्रणाली एवं सहयोग राशि का उपयोग / ORGANIZATIONAL CONTRIBUTION & UTILIZATION POLICY
             </span>
           </div>
 
@@ -5826,7 +5851,7 @@ function PublicNoticeSection() {
               fontFamily: "'Noto Sans Devanagari', 'Inter', system-ui, sans-serif",
             }}
           >
-            हमारी संस्था द्वारा सदस्यता शुल्क, जॉब आवेदन शुल्क एवं एमओयू व सहमति शुल्क के अलावा कोई अन्य अतिरिक्त शुल्क नहीं लिया जाता है (ये शुल्क सिर्फ ऑनलाइन हमारी वेबसाइट के माध्यम से लिए जाते हैं)। यदि इनके अलावा कोई आपसे अतिरिक्त शुल्क मांगता है, तो कृपया हमारे हेल्पलाइन नंबर या ईमेल पर शिकायत करें।
+            जन आरोग्य परियोजना के अंतर्गत प्राप्त सहयोग राशि का उपयोग सामाजिक कल्याण, स्वास्थ्य जागरूकता, चिकित्सा शिविरों तथा जरूरतमंद लोगों की सहायता से संबंधित गतिविधियों में किया जाता है। संस्था का उद्देश्य स्वास्थ्य सेवाओं की पहुंच बढ़ाना और समाज के हित में निरंतर सेवा कार्य करना है।
           </p>
 
           <p
@@ -5839,7 +5864,7 @@ function PublicNoticeSection() {
               fontFamily: "'Inter', system-ui, sans-serif",
             }}
           >
-            No extra fee is charged by our organization other than the membership fee, job application fee, and MOU & consent fee (these fees are collected exclusively online through our website). If anyone asks for any additional fees apart from these, please contact our helpline number or complain via email.
+            Contributions received under Jan Arogya Pariyojana are utilized to support community welfare, health awareness programmes, medical camps and assistance for people in need. Our objective is to improve access to healthcare services and continuously contribute towards the well-being of society.
           </p>
         </div>
       </div>
@@ -7076,6 +7101,7 @@ function HomePage({ onNavigate }) {
       >
         <div style={{ maxWidth: 1400, margin: "0 auto" }}>
           <CertSlider />
+          <CertificateFrameAnimation />
           {/* TEMP-DISABLED: enquiry, broucher, services buttons
           <div
             style={{
@@ -7302,7 +7328,7 @@ function HomePage({ onNavigate }) {
               width: "100%",
             }}
           >
-            {[myGovLogo, unicefLogo, nitiAayogLogo, msmeLogo].map((src, i) => (
+            {[unicefLogo, nitiAayogLogo, myGovLogo, msmeLogo].map((src, i) => (
               <img
                 key={i}
                 src={src}
@@ -8052,33 +8078,68 @@ export default function JSSAbhiyan() {
         }}
       >
         <div
-          className="tb-topbar-inner"
           style={{
-            background: GREEN,
-            borderRadius: "0 0 40px 40px",
-            width: "fit-content",
-            maxWidth: "calc(100% - 16px)",
-            margin: "0 auto",
-            padding: "10px 30px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: 12,
-            boxSizing: "border-box",
+            gap: 10,
+            maxWidth: "calc(100% - 16px)",
+            margin: "0 auto",
             pointerEvents: "auto",
           }}
         >
-          {/* Phone + Email */}
-          <div
-            className="tb-left"
+          {/* Left Circular Phone Button */}
+          <a
+            href={`tel:${landingConfig?.contactUs?.phones?.[0] || "+919801060798"}`}
+            title="Call Jan Arogya Pariyojana"
+            aria-label="Call Jan Arogya Pariyojana"
             style={{
+              width: 34,
+              height: 34,
+              borderRadius: "50%",
+              background: "#0f7622",
+              color: "#ffffff",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              boxShadow: "0 3px 10px rgba(0, 0, 0, 0.16)",
+              border: "1.5px solid rgba(255, 255, 255, 0.75)",
+              textDecoration: "none",
+              transition: "transform 0.2s ease, box-shadow 0.2s ease",
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2">
+              <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
+            </svg>
+          </a>
+
+          <div
+            className="tb-topbar-inner"
+            style={{
+              background: GREEN,
+              borderRadius: "0 0 40px 40px",
+              width: "fit-content",
+              maxWidth: "calc(100% - 92px)",
+              padding: "10px 26px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 24,
-              flexWrap: "wrap",
+              gap: 12,
+              boxSizing: "border-box",
             }}
           >
+            {/* Phone + Email */}
+            <div
+              className="tb-left"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "6px 18px",
+                flexWrap: "wrap",
+              }}
+            >
             <a
               href={`tel:${landingConfig?.contactUs?.phones?.[0] || "+919801060798"}`}
               className="tb-phone"
@@ -8137,6 +8198,34 @@ export default function JSSAbhiyan() {
               {landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}
             </a>
           </div>
+        </div>
+
+          {/* Right Circular Email Button */}
+          <a
+            href={`mailto:${landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}`}
+            title="Email Jan Arogya Pariyojana Support"
+            aria-label="Email Jan Arogya Pariyojana Support"
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: "50%",
+              background: "#0f7622",
+              color: "#ffffff",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              boxShadow: "0 3px 10px rgba(0, 0, 0, 0.16)",
+              border: "1.5px solid rgba(255, 255, 255, 0.75)",
+              textDecoration: "none",
+              transition: "transform 0.2s ease, box-shadow 0.2s ease",
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M2 7l10 7 10-7" />
+            </svg>
+          </a>
         </div>
       </div>
 
@@ -8634,56 +8723,13 @@ export default function JSSAbhiyan() {
         }}
       >
         {/* Desktop & Tablet Horizontal Menu (>= 768px) */}
-        <ul
-          className="nav-list"
-          style={{
-            margin: "0 auto",
-            maxWidth: 1400,
-            listStyle: "none",
-            boxSizing: "border-box",
-          }}
-        >
-          {navLinks.map((item, i) => {
-            const isActive = activePage === item.page || (item.page === "home" && (activePage === "home" || !activePage));
-            return (
-              <li key={i} className="nav-item">
-                <button
-                  onClick={() => navigate(item.page)}
-                  className={`nav-btn ${isActive ? "nav-btn-active" : ""}`}
-                  style={{
-                    display: "block",
-                    color: isActive ? "#ffffff" : "#111827",
-                    backgroundColor: isActive ? "#077000" : "transparent",
-                    fontWeight: 800,
-                    letterSpacing: "0.02em",
-                    textAlign: "center",
-                    border: "none",
-                    borderRadius: "8px",
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                    outline: "none",
-                    transition: "all 200ms ease",
-                    boxShadow: isActive ? "0 2px 4px rgba(0,0,0,0.15)" : "none",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.backgroundColor = "rgba(0, 0, 0, 0.09)";
-                      e.currentTarget.style.color = "#000000";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.backgroundColor = "transparent";
-                      e.currentTarget.style.color = "#111827";
-                    }
-                  }}
-                >
-                  {item.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <AnimatedNavBar
+          items={navLinks}
+          isItemActive={(item) =>
+            activePage === item.page || (item.page === "home" && (activePage === "home" || !activePage))
+          }
+          onSelect={(item) => navigate(item.page)}
+        />
 
         {/* Mobile Hamburger Top Strip (< 768px) */}
         <div

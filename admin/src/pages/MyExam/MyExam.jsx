@@ -21,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import { useNavigate } from "react-router-dom";
 import { createPaperAPI } from "../../utils/api";
 import jssa_logo_new from "../../assets/JSSAogo.png";
@@ -1038,29 +1039,7 @@ export default function MyExam() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="min-h-screen bg-gradient-to-br from-[#f0fce8] via-white to-[#e8f5d8] p-4 md:p-8">
-          <div className="max-w-6xl mx-auto space-y-6">
-            <div className="bg-white rounded-xl border border-[#c5edaa] shadow-sm p-5 md:p-6 animate-pulse">
-              <div className="h-8 bg-gray-200 rounded w-1/3 mb-2"></div>
-              <div className="h-4 bg-gray-100 rounded w-1/2"></div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="bg-white border border-[#c5edaa] rounded-xl p-5 shadow-sm animate-pulse">
-                  <div className="flex justify-between mb-4">
-                    <div className="h-6 bg-gray-200 rounded w-2/3"></div>
-                    <div className="h-6 bg-gray-100 rounded-full w-16"></div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="h-4 bg-gray-100 rounded w-full"></div>
-                    <div className="h-4 bg-gray-100 rounded w-5/6"></div>
-                  </div>
-                  <div className="h-10 bg-gray-200 rounded mt-4 w-1/2"></div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <GlobalLoader visible message="Loading exam..." />
       </DashboardLayout>
     );
   }

@@ -34,12 +34,12 @@ export default function ApplicantDashboardNotice({ style = {} }) {
           min-width: 0;
         }
         .jap-applicant-notice-icon {
-          width: 36px;
-          height: 36px;
+          width: 40px;
+          height: 40px;
           border-radius: 8px;
-          background: #DCFCE7;
-          border: 1px solid #BBF7D0;
-          color: #15803D;
+          background: #0B5E28;
+          border: 1px solid #0B5E28;
+          color: #FFFFFF;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -71,7 +71,7 @@ export default function ApplicantDashboardNotice({ style = {} }) {
           align-items: center;
           justify-content: center;
           gap: 6px;
-          background: #15803D;
+          background: #0B5E28;
           color: #FFFFFF;
           text-decoration: none;
           font-size: 13.5px;
@@ -83,7 +83,7 @@ export default function ApplicantDashboardNotice({ style = {} }) {
           transition: background 0.18s ease, transform 0.15s ease;
         }
         .jap-applicant-notice-btn:hover {
-          background: #166534;
+          background: #08491E;
         }
         .jap-applicant-notice-btn:active {
           transform: scale(0.98);

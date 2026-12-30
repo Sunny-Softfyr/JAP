@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -840,7 +841,7 @@ const MOUForm = () => {
 
   if (loading) return (
     <DashboardLayout>
-      <div className="p-8 flex justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div></div>
+      <GlobalLoader visible message="Loading..." />
     </DashboardLayout>
   );
 

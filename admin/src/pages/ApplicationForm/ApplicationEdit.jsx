@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -163,9 +164,7 @@ const ApplicationEdit = () => {
   if (loading) {
     return (
       <DashboardLayout activePath="/application-form">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-10 h-10 animate-spin text-[#3AB000]" />
-        </div>
+        <GlobalLoader visible message="Loading application..." />
       </DashboardLayout>
     );
   }

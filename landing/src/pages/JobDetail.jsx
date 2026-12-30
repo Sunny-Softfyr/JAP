@@ -9,6 +9,7 @@ import {
 } from "../utils/pendingApplicationStorage.js";
 import { useLandingConfig } from "../context/LandingConfigContext";
 import FloatingContactIcons from "../components/FloatingContactIcons";
+import AnimatedNavBar from "../components/AnimatedNavBar";
 import logo from "../assets/jan-arogya-full-logo.png";
 import logo1 from "../assets/jss.png";
 import swachhBharat from "../assets/Swachh.png";
@@ -796,90 +797,153 @@ function SharedLayout({ children, navigate }) {
         }}
       >
         <div
-          className="tb-topbar-inner"
           style={{
-            background: GREEN,
-            borderRadius: "0 0 40px 40px",
-            width: "fit-content",
-            maxWidth: "calc(100% - 16px)",
-            margin: "0 auto",
-            padding: "10px 30px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: 12,
-            boxSizing: "border-box",
+            gap: 10,
+            maxWidth: "calc(100% - 16px)",
+            margin: "0 auto",
             pointerEvents: "auto",
           }}
         >
-          <div
-            className="tb-left"
+          {/* Left Circular Phone Button */}
+          <a
+            href={`tel:${landingConfig?.contactUs?.phones?.[0] || "+919801060798"}`}
+            title="Call Jan Arogya Pariyojana"
+            aria-label="Call Jan Arogya Pariyojana"
             style={{
+              width: 34,
+              height: 34,
+              borderRadius: "50%",
+              background: "#0f7622",
+              color: "#ffffff",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              boxShadow: "0 3px 10px rgba(0, 0, 0, 0.16)",
+              border: "1.5px solid rgba(255, 255, 255, 0.75)",
+              textDecoration: "none",
+              transition: "transform 0.2s ease, box-shadow 0.2s ease",
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2">
+              <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
+            </svg>
+          </a>
+
+          <div
+            className="tb-topbar-inner"
+            style={{
+              background: GREEN,
+              borderRadius: "0 0 40px 40px",
+              width: "fit-content",
+              maxWidth: "calc(100% - 92px)",
+              padding: "10px 26px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 24,
-              flexWrap: "wrap",
+              gap: 12,
+              boxSizing: "border-box",
             }}
           >
-            <a
-              href={`tel:${landingConfig?.contactUs?.phones?.[0] || "+919801060798"}`}
-              className="tb-phone"
+            <div
+              className="tb-left"
               style={{
-                display: "inline-flex",
+                display: "flex",
                 alignItems: "center",
-                gap: 6,
-                color: "#000000",
-                fontSize: 13.5,
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                textDecoration: "none",
+                justifyContent: "center",
+                gap: "6px 18px",
+                flexWrap: "wrap",
               }}
-              title="Call Jan Arogya Pariyojana"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#000000"
-                strokeWidth="2.2"
-                style={{ flexShrink: 0 }}
+              <a
+                href={`tel:${landingConfig?.contactUs?.phones?.[0] || "+919801060798"}`}
+                className="tb-phone"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  color: "#000000",
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                  textDecoration: "none",
+                }}
+                title="Call Jan Arogya Pariyojana"
               >
-                <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
-              </svg>
-              {landingConfig?.contactUs?.phones?.[0] || "+91-9801060798"}
-            </a>
-            <a
-              href={`mailto:${landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}`}
-              className="tb-email"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                color: "#000000",
-                fontSize: 13.5,
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                textDecoration: "none",
-              }}
-              title="Email Jan Arogya Pariyojana Support"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#000000"
-                strokeWidth="2.2"
-                style={{ flexShrink: 0 }}
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#000000"
+                  strokeWidth="2.2"
+                  style={{ flexShrink: 0 }}
+                >
+                  <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
+                </svg>
+                {landingConfig?.contactUs?.phones?.[0] || "+91-9801060798"}
+              </a>
+              <a
+                href={`mailto:${landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}`}
+                className="tb-email"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  color: "#000000",
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                  textDecoration: "none",
+                }}
+                title="Email Jan Arogya Pariyojana Support"
               >
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="M2 7l10 7 10-7" />
-              </svg>
-              {landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}
-            </a>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#000000"
+                  strokeWidth="2.2"
+                  style={{ flexShrink: 0 }}
+                >
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="M2 7l10 7 10-7" />
+                </svg>
+                {landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}
+              </a>
+            </div>
           </div>
+
+          {/* Right Circular Email Button */}
+          <a
+            href={`mailto:${landingConfig?.contactUs?.emails?.[0] || "support@janarogyapariyojana.com"}`}
+            title="Email Jan Arogya Pariyojana Support"
+            aria-label="Email Jan Arogya Pariyojana Support"
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: "50%",
+              background: "#0f7622",
+              color: "#ffffff",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              boxShadow: "0 3px 10px rgba(0, 0, 0, 0.16)",
+              border: "1.5px solid rgba(255, 255, 255, 0.75)",
+              textDecoration: "none",
+              transition: "transform 0.2s ease, box-shadow 0.2s ease",
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M2 7l10 7 10-7" />
+            </svg>
+          </a>
         </div>
       </div>
 
@@ -1376,64 +1440,19 @@ function SharedLayout({ children, navigate }) {
           position: "relative",
         }}
       >
-        <ul
-          className="nav-list"
-          style={{
-            margin: "0 auto",
-            maxWidth: 1400,
-            listStyle: "none",
-            boxSizing: "border-box",
+        <AnimatedNavBar
+          items={navLinks}
+          isItemActive={(item) => item.page === "/jobs"}
+          onSelect={(item) => {
+            if (item.page === "/donation") {
+              const currentLang = searchParams.get("lang");
+              const lang = currentLang === "hi" || currentLang === "en" ? currentLang : "en";
+              navigate(`${item.page}?lang=${lang}`);
+            } else {
+              navigate(item.page);
+            }
           }}
-        >
-          {navLinks.map((item, i) => {
-            const isActive = item.page === "/jobs";
-            return (
-              <li key={i} className="nav-item">
-                <button
-                  onClick={() => {
-                    if (item.page === "/donation") {
-                      const currentLang = searchParams.get("lang");
-                      const lang = currentLang === "hi" || currentLang === "en" ? currentLang : "en";
-                      navigate(`${item.page}?lang=${lang}`);
-                    } else {
-                      navigate(item.page);
-                    }
-                  }}
-                  className={`nav-btn ${isActive ? "nav-btn-active" : ""}`}
-                  style={{
-                    display: "block",
-                    color: isActive ? "#ffffff" : "#111827",
-                    backgroundColor: isActive ? "#077000" : "transparent",
-                    fontWeight: 800,
-                    letterSpacing: "0.02em",
-                    textAlign: "center",
-                    border: "none",
-                    borderRadius: "8px",
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                    outline: "none",
-                    transition: "all 200ms ease",
-                    boxShadow: isActive ? "0 2px 4px rgba(0,0,0,0.15)" : "none",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.backgroundColor = "rgba(0, 0, 0, 0.09)";
-                      e.currentTarget.style.color = "#000000";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.backgroundColor = "transparent";
-                      e.currentTarget.style.color = "#111827";
-                    }
-                  }}
-                >
-                  {item.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        />
 
         {/* Mobile Hamburger Top Strip (< 768px) */}
         <div
@@ -4736,8 +4755,8 @@ export default function JobDetail() {
                   onClick={async () => {
                     if (job.advertisementFile && job.advertisementFile.trim()) {
                       const fileUrl = new URL(resolveFileUrl(job.advertisementFile));
-fileUrl.searchParams.set("download", "1");
-window.open(fileUrl.toString(), "_blank", "noopener,noreferrer");
+                      fileUrl.searchParams.set("download", "1");
+                      window.open(fileUrl.toString(), "_blank", "noopener,noreferrer");
                       return;
                     }
                     setDownloading("en");
@@ -4846,8 +4865,8 @@ window.open(fileUrl.toString(), "_blank", "noopener,noreferrer");
                   onClick={async () => {
                     if (job.advertisementFileHi && job.advertisementFileHi.trim()) {
                       const fileUrl = new URL(resolveFileUrl(job.advertisementFileHi));
-fileUrl.searchParams.set("download", "1");
-window.open(fileUrl.toString(), "_blank", "noopener,noreferrer");
+                      fileUrl.searchParams.set("download", "1");
+                      window.open(fileUrl.toString(), "_blank", "noopener,noreferrer");
                       return;
                     }
                     setDownloading("hi");

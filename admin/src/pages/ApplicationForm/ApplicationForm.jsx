@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import { Eye, ArrowLeft, Briefcase, Users, Loader2, Pencil } from "lucide-react";
-import logo from "../../assets/img0.png";
 import { useNavigate } from "react-router-dom";
 import { applicationsAPI, jobPostingsAPI } from "../../utils/api";
 import { useAuth } from "../../auth/AuthProvider";
@@ -254,23 +254,6 @@ const ApplicationForm = () => {
     </tbody>
   );
 
-  const FullPageLoader = () => (
-    <div className="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-4">
-      <div className="relative">
-        <div className="w-24 h-24 rounded-full border-4 border-[#3AB000]/20 border-t-[#3AB000] animate-spin"></div>
-        <img
-          src={logo}
-          alt="Logo"
-          className="absolute inset-0 w-16 h-16 m-auto object-contain animate-pulse"
-        />
-      </div>
-      <div className="flex items-center gap-2 text-[#3AB000] font-bold text-lg animate-bounce">
-        <Loader2 className="w-5 h-5 animate-spin" />
-        Loading Applications...
-      </div>
-    </div>
-  );
-
   // Handle job posting selection
   const handleJobPostingClick = (jobId) => {
     setSelectedJobPostingId(jobId);
@@ -487,7 +470,7 @@ const ApplicationForm = () => {
 
   return (
     <DashboardLayout>
-      {loading && <FullPageLoader />}
+      <GlobalLoader visible={loading} message="Loading applications..." />
       <div className="p-0 ml-0 md:ml-6 px-2 md:px-0">
         {/* ── Top Bar ── */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
+import GlobalLoader from "../../components/GlobalLoader";
 import { Eye, Edit, Trash2, Youtube, X, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import JobPostingForm from "../../components/JonPostings/Jobposting";
@@ -554,6 +555,7 @@ const JobPostingList = () => {
 
   return (
     <DashboardLayout activePath="/job-postings">
+      <GlobalLoader visible={loading} message="Loading job postings..." />
       <div className="p-0 ml-0 md:ml-6 px-2 md:px-0">
         {/* ── Top Bar ── */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">

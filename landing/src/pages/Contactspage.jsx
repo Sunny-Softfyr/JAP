@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useLandingConfig } from "../context/LandingConfigContext";
 import contactImg from "../assets/contact.png";
+import japServiceMask from "../assets/jap-service-mask.png";
+import japInjectionIcon from "../assets/jap-injection-icon.png";
 
 export default function ContactsPage() {
   const [form, setForm] = useState({
@@ -99,14 +101,6 @@ export default function ContactsPage() {
     ? landingConfig.branches
     : defaultBranches;
 
-  const emails = landingConfig?.contactUs?.emails && landingConfig.contactUs.emails.length > 0
-    ? landingConfig.contactUs.emails
-    : ["support@janarogyapariyojana.com"];
-
-  const phones = landingConfig?.contactUs?.phones && landingConfig.contactUs.phones.length > 0
-    ? landingConfig.contactUs.phones
-    : ["+91-9801060798"];
-
   return (
     <div className="contact-page-root">
       <style>{`
@@ -158,6 +152,61 @@ export default function ContactsPage() {
           line-height: 1.25;
         }
 
+        .touch-header {
+          text-align: center;
+          margin-bottom: 26px;
+        }
+
+        .touch-title-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 16px;
+          width: 100%;
+          max-width: 100%;
+          margin: 4px auto 0;
+        }
+
+        .touch-deco-circle {
+          width: 62px;
+          height: 62px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+          border: 1.5px solid #86efac;
+          box-shadow: 0 6px 16px rgba(22, 163, 74, 0.14);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 8px;
+          box-sizing: border-box;
+          flex-shrink: 0;
+          overflow: hidden;
+        }
+
+        .touch-deco-circle-injection {
+          padding: 2px;
+          background: #ffffff;
+        }
+
+        .touch-deco-injection {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transform: scale(1.12);
+          display: block;
+          user-select: none;
+          -webkit-user-drag: none;
+        }
+
+        .touch-deco-mask {
+          width: 100%;
+          height: auto;
+          object-fit: contain;
+          display: block;
+          user-select: none;
+          -webkit-user-drag: none;
+        }
+
         .touch-subtitle {
           font-size: 0.98rem;
           color: #475569;
@@ -167,21 +216,26 @@ export default function ContactsPage() {
 
         /* ── OFFICES GRID ── */
         .offices-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
           gap: 22px;
-          margin-bottom: 26px;
+          margin-bottom: 0;
         }
 
         .office-card {
-          background: #ffffff;
-          border-radius: 12px;
-          padding: 20px 22px;
-          border: 1px solid #e2ece2;
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+          width: 100%;
+          max-width: 460px;
+          flex: 1 1 320px;
+          background: linear-gradient(180deg, #ffffff 0%, #f6fbf7 100%);
+          border-radius: 14px;
+          padding: 20px 24px;
+          border: 1.5px solid #bbf7d0;
+          box-shadow: 0 8px 24px rgba(20, 83, 45, 0.07);
           display: flex;
           gap: 14px;
           align-items: flex-start;
+          box-sizing: border-box;
           transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
 
@@ -786,18 +840,30 @@ export default function ContactsPage() {
           .touch-container {
             padding: 30px 16px 20px;
           }
+          .touch-header {
+            margin-bottom: 20px;
+          }
+          .touch-title-row {
+            gap: 10px;
+          }
+          .touch-deco-circle {
+            width: 44px;
+            height: 44px;
+            padding: 5px;
+          }
+          .touch-deco-circle-injection {
+            padding: 1px;
+          }
           .touch-title {
-            font-size: 1.55rem;
+            font-size: 1.4rem;
           }
           .offices-grid {
-            grid-template-columns: 1fr;
             gap: 14px;
           }
-          .contact-strip {
-            flex-direction: column;
-            gap: 14px;
-            align-items: flex-start;
-            padding: 16px 20px;
+          .office-card {
+            max-width: 100%;
+            flex: 1 1 100%;
+            padding: 16px 18px;
           }
           .contact-main-wrapper {
             padding: 0 16px;
@@ -833,7 +899,37 @@ export default function ContactsPage() {
       <div className="touch-container">
         <div className="touch-header">
           <span className="touch-eyebrow">Get In Touch • <span style={{ letterSpacing: "normal" }}>संपर्क करें</span></span>
-          <h1 className="touch-title">Our Offices & Administrative Reach</h1>
+
+          <div className="touch-title-row">
+            <div className="touch-deco-circle touch-deco-circle-injection" aria-hidden="true">
+              <img
+                src={japInjectionIcon}
+                alt=""
+                width={300}
+                height={200}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="touch-deco-injection"
+              />
+            </div>
+
+            <h1 className="touch-title">Our Offices & Administrative Reach</h1>
+
+            <div className="touch-deco-circle" aria-hidden="true">
+              <img
+                src={japServiceMask}
+                alt=""
+                width={800}
+                height={400}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="touch-deco-mask"
+              />
+            </div>
+          </div>
+
           <p className="touch-subtitle">
             Reach out to our offices across India for assistance, program enquiries, or official communications.
           </p>
@@ -855,37 +951,6 @@ export default function ContactsPage() {
                   <div className="office-body">
                     <div className="office-name">{branch.name}</div>
                     <div className="office-address">{branch.address}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="contact-strip">
-              {emails.map((email, idx) => (
-                <div className="contact-strip-item" key={`email-${idx}`}>
-                  <div className="contact-strip-icon">
-                    <svg viewBox="0 0 24 24">
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <polyline points="2,4 12,13 22,4" />
-                    </svg>
-                  </div>
-                  <div>
-                    <span className="contact-strip-label">Official Support Email</span>
-                    <div className="contact-strip-text">{email}</div>
-                  </div>
-                </div>
-              ))}
-
-              {phones.map((phone, idx) => (
-                <div className="contact-strip-item" key={`phone-${idx}`}>
-                  <div className="contact-strip-icon">
-                    <svg viewBox="0 0 24 24">
-                      <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 6.18 2 2 0 012 4h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 11.91a16 16 0 006.18 6.18l1.27-.78a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <span className="contact-strip-label">Helpline Number</span>
-                    <div className="contact-strip-text">{phone}</div>
                   </div>
                 </div>
               ))}

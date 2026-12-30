@@ -37,64 +37,6 @@ function StaticAvatar({ size = 32 }) {
   );
 }
 
-/* ── Digital Clock ── */
-function DigitalClock() {
-  const [time, setTime] = useState(new Date());
-
-  useEffect(() => {
-    const t = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  const pad = (n) => String(n).padStart(2, "0");
-  const hours = pad(time.getHours());
-  const minutes = pad(time.getMinutes());
-  const seconds = pad(time.getSeconds());
-
-  const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-  const months = [
-    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
-  ];
-
-  const dayName = days[time.getDay()];
-  const monthStr = months[time.getMonth()];
-  const dateNum = pad(time.getDate());
-  const year = time.getFullYear();
-
-  return (
-    <div
-      className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full select-none bg-white/10 backdrop-blur-md border border-white/20 shadow-sm"
-    >
-      {/* Live indicator + Time */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#7CFFB0] shadow-[0_0_6px_#7CFFB0] animate-pulse shrink-0" />
-        <div className="flex items-baseline tabular-nums tracking-tight">
-          <span className="text-white font-semibold text-xs sm:text-sm leading-none">
-            {hours}:{minutes}
-          </span>
-          <span className="text-[#FDE68A] font-medium text-[10px] sm:text-xs leading-none ml-0.5">
-            :{seconds}
-          </span>
-        </div>
-      </div>
-
-      {/* Divider */}
-      <div className="w-px h-3.5 sm:h-4 bg-white/25" />
-
-      {/* Date */}
-      <div className="flex items-center gap-1.5 leading-none tabular-nums">
-        <span className="text-[#FDE68A] text-[10px] sm:text-[11px] font-bold tracking-wider">
-          {dayName}
-        </span>
-        <span className="hidden xs:inline sm:inline text-white/85 text-[10px] sm:text-[11px] font-medium tracking-wide">
-          {dateNum} {monthStr} <span className="hidden md:inline">{year}</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
 const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -345,13 +287,6 @@ const Header = ({ sidebarOpen = false, onSidebarToggle = () => {} }) => {
 
         {/* Right Section */}
         <div className="flex items-center gap-1 sm:gap-3">
-
-          {/* Clock */}
-          <div className="flex items-center">
-            <DigitalClock />
-          </div>
-
-          <div className="w-px h-6 mx-1 bg-white/30" />
 
           {/* User Profile Dropdown */}
           <div className="relative" ref={dropdownRef}>

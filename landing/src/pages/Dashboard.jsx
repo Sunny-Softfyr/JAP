@@ -83,7 +83,7 @@
 //   { label: "CONTACTS", page: "contacts" },
 // ];
 
-// /* ─── Animated Counter ─── */
+// /* ─── Animated Counter (unused after HeroMaskBanner replacement) ─── */
 // function CounterNumber({ target, duration = 2000 }) {
 //   const [count, setCount] = useState(0);
 //   const ref = useRef(null);
@@ -2716,11 +2716,14 @@
 // }
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { UsersRound, HandHeart, Stethoscope, Flower2, Award, BookOpen, Target } from "lucide-react";
+import { Award, BookOpen, Target } from "lucide-react";
 import FloatingContactIcons from "../components/FloatingContactIcons";
 import HomeMediaGalleryPreview from "../components/HomeMediaGalleryPreview";
 import HomeBlogsSection from "../components/HomeBlogsSection";
 import ApplicantDashboardNotice from "../components/ApplicantDashboardNotice";
+import HeroMaskBanner from "../components/HeroMaskBanner";
+import ServicesSection from "../components/ServicesSection";
+import japServiceMask from "../assets/jap-service-mask.png";
 import myGovLogo from "../assets/jss1.png";
 import unicefLogo from "../assets/jss2.png";
 import nitiAayogLogo from "../assets/jss3.jpeg";
@@ -2835,7 +2838,7 @@ const navLinks = [
   { label: "CONTACT US", page: "contacts" },
 ];
 
-/* ─── Animated Counter ─── */
+/* ─── Animated Counter (unused after HeroMaskBanner replacement) ─── */
 function CounterNumber({ target, duration = 2000 }) {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
@@ -5328,178 +5331,8 @@ function AboutAndServicesSection() {
           </div>
         </div>
 
-        {/* Section Heading: Our Key Services */}
-        <div style={{ marginBottom: 22 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              marginBottom: 4,
-            }}
-          >
-            <div
-              style={{
-                width: 4,
-                height: 20,
-                background: "#16803D",
-                borderRadius: 2,
-              }}
-            />
-            <h3
-              style={{
-                fontSize: 21,
-                fontWeight: 800,
-                color: "#14532D",
-                margin: 0,
-                letterSpacing: "0.01em",
-                fontFamily: isHi ? "'Noto Sans Devanagari', 'Inter', system-ui, sans-serif" : "'Inter', system-ui, sans-serif",
-              }}
-            >
-              {isHi ? "हमारी प्रमुख सेवाएँ" : "Our Key Services"}
-            </h3>
-          </div>
-          <p
-            style={{
-              fontSize: 13.5,
-              color: "#64748B",
-              margin: "3px 0 0 14px",
-              fontWeight: 500,
-            }}
-          >
-            {isHi
-              ? "स्वास्थ्य जागरूकता, जांच शिविर एवं जनकल्याणकारी मार्गदर्शन सेवाएँ"
-              : "Healthcare awareness, check-up camps, and public welfare guidance services"}
-          </p>
-        </div>
-
-        {/* Eight Service Cards Grid */}
-        <div
-          className="services-cards-grid"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 18,
-            marginBottom: 32,
-          }}
-        >
-          {aboutServicesData.map((s, idx) => {
-            const content = isHi ? s.hi : s.en;
-            return (
-              <div
-                key={idx}
-                className="service-card"
-                style={{
-                  background: "#ffffff",
-                  border: "1px solid rgba(20, 83, 45, 0.14)",
-                  borderTop: "3px solid #16803D",
-                  borderRadius: 10,
-                  padding: "18px 16px",
-                  boxShadow: "0 2px 6px rgba(0, 0, 0, 0.03)",
-                  display: "flex",
-                  flexDirection: "column",
-                  transition: "all 0.25s ease",
-                  boxSizing: "border-box",
-                }}
-              >
-                {/* Card Top: Number Badge + Icon */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    marginBottom: 12,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 800,
-                      color: "#14532D",
-                      background: "rgba(20, 83, 45, 0.08)",
-                      padding: "2px 8px",
-                      borderRadius: 4,
-                      letterSpacing: "0.04em",
-                    }}
-                  >
-                    {s.num}
-                  </span>
-                  <div
-                    className="service-icon-wrap"
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 8,
-                      background: "rgba(22, 128, 61, 0.08)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "#16803D",
-                      transition: "transform 0.2s ease, background 0.2s ease",
-                    }}
-                  >
-                    {s.icon}
-                  </div>
-                </div>
-
-                {/* Card Title */}
-                <h4
-                  style={{
-                    fontSize: 15,
-                    fontWeight: 800,
-                    color: "#0f172a",
-                    margin: "0 0 10px 0",
-                    lineHeight: 1.35,
-                    minHeight: 40,
-                    fontFamily: isHi ? "'Noto Sans Devanagari', 'Inter', system-ui, sans-serif" : "'Inter', system-ui, sans-serif",
-                  }}
-                >
-                  {content.title}
-                </h4>
-
-                {/* Bullets List */}
-                <ul
-                  style={{
-                    listStyle: "none",
-                    padding: 0,
-                    margin: 0,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 7,
-                    flex: 1,
-                  }}
-                >
-                  {content.bullets.map((b, bIdx) => (
-                    <li
-                      key={bIdx}
-                      style={{
-                        fontSize: 12.5,
-                        lineHeight: 1.5,
-                        color: "#334155",
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: 7,
-                        fontFamily: isHi ? "'Noto Sans Devanagari', 'Inter', system-ui, sans-serif" : "'Inter', system-ui, sans-serif",
-                      }}
-                    >
-                      <span
-                        style={{
-                          width: 5,
-                          height: 5,
-                          borderRadius: "50%",
-                          background: "#16803D",
-                          marginTop: 6,
-                          flexShrink: 0,
-                        }}
-                      />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
+        {/* Section Heading & Eight Service Cards Grid */}
+        <ServicesSection services={aboutServicesData} isHi={isHi} />
 
         {/* Commitment Panel (Panel D) */}
         <div
@@ -6143,57 +5976,28 @@ function HomePage({ onNavigate }) {
     return () => clearInterval(iv);
   }, []);
 
-  // --- Dynamic Stats Logic ---
-  const baseDate = new Date("2026-08-06T00:00:00Z");
-  const currentDate = new Date();
+  const introSectionRef = useRef(null);
+  const [introVisible, setIntroVisible] = useState(
+    () => typeof IntersectionObserver === "undefined"
+  );
 
-  // Calculate days and weeks passed (minimum 0 to prevent negative values)
-  const diffTime = Math.max(currentDate.getTime() - baseDate.getTime(), 0);
-  const daysPassed = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-  const weeksPassed = Math.floor(daysPassed / 7);
-
-  // Original base values
-  const baseJoined = 0;
-  const baseBenefits = 0;
-  const baseMedical = 0;
-  const baseYoga = 0;
-
-  // Calculate dynamic current values
-  const currentJoined = baseJoined + (daysPassed * 10);
-  const currentBenefits = baseBenefits + (daysPassed * 2);
-  const currentMedical = baseMedical + (weeksPassed * 2);
-  const currentYoga = baseYoga + (weeksPassed * 2);
-
-  const statsData = [
-    {
-      icon: <UsersRound size={26} color="#16a34a" strokeWidth={2} />,
-      mobileIcon: <UsersRound size={20} color="#16a34a" strokeWidth={2} />,
-      iconBg: "rgba(22, 163, 74, 0.1)",
-      num: currentJoined.toLocaleString("en-IN"),
-      label: "REGISTERED MEMBERS",
-    },
-    {
-      icon: <HandHeart size={26} color="#1565c0" strokeWidth={2} />,
-      mobileIcon: <HandHeart size={20} color="#1565c0" strokeWidth={2} />,
-      iconBg: "rgba(21, 101, 192, 0.1)",
-      num: currentBenefits.toLocaleString("en-IN"),
-      label: "BENEFICIARIES SERVED",
-    },
-    {
-      icon: <Stethoscope size={26} color="#dc2626" strokeWidth={2} />,
-      mobileIcon: <Stethoscope size={20} color="#dc2626" strokeWidth={2} />,
-      iconBg: "rgba(220, 38, 38, 0.1)",
-      num: currentMedical.toLocaleString("en-IN"),
-      label: "HEALTH CHECK-UP CAMPS",
-    },
-    {
-      icon: <Flower2 size={26} color="#f97316" strokeWidth={2} />,
-      mobileIcon: <Flower2 size={20} color="#f97316" strokeWidth={2} />,
-      iconBg: "rgba(249, 115, 22, 0.1)",
-      num: currentYoga.toLocaleString("en-IN"),
-      label: "YOGA & WELLNESS CAMPS",
-    },
-  ];
+  useEffect(() => {
+    const el = introSectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIntroVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <>
@@ -6230,29 +6034,8 @@ function HomePage({ onNavigate }) {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="slider-stats-wrap">
-        <div className="stats-area">
-          {statsData.map((s, i) => (
-            <div key={i} className="stat-cell">
-              <div className="stat-content-wrapper">
-                <div className="stat-icon-bg" style={{ background: s.iconBg }}>
-                  <span className="stat-icon-desktop">{s.icon}</span>
-                  <span className="stat-icon-mobile">{s.mobileIcon}</span>
-                </div>
-                <div className="stat-text-wrap">
-                  <span className="stat-num">
-                    <CounterNumber target={s.num} />
-                  </span>
-                  <span className="stat-label">
-                    {s.label}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Branded JAP Hero Mask Banner */}
+      <HeroMaskBanner />
 
       {/* Application Tutorial Link */}
       <ApplicationTutorialStrip />
@@ -6901,7 +6684,8 @@ function HomePage({ onNavigate }) {
 
       {/* Intro Section */}
       <div
-        className="intro-section"
+        ref={introSectionRef}
+        className={`intro-section${introVisible ? " is-visible" : ""}`}
         style={{
           padding: "40px 0",
           background: "#F4F9F5",
@@ -6921,72 +6705,114 @@ function HomePage({ onNavigate }) {
 
           <div className="intro-inner">
             {/* English Card */}
-            <div className="intro-card">
-              <div className="intro-block-head">
-                <div className="intro-icon-box" aria-hidden="true">
-                  <BookOpen size={18} strokeWidth={2} />
-                </div>
-                <h3 className="intro-card-title">Introduction</h3>
-              </div>
-              <p className="intro-body-text">
-                Jan Arogya Pariyojana is a public-interest-oriented health awareness and support initiative whose main objective is to assist common citizens in accessing health-related information, primary health awareness, and available health facilities.
-              </p>
+            <div className="intro-card intro-mask-card">
+              <svg className="intro-card-wave" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,45 C140,85 260,18 420,52 C510,70 560,40 600,26 L600,110 L0,110 Z" fill="#86efac" fillOpacity="0.45" />
+                <path d="M0,72 C170,96 310,45 480,74 C540,84 575,70 600,58 L600,110 L0,110 Z" fill="#4ade80" fillOpacity="0.48" />
+              </svg>
+              <div className="intro-mask-stage">
+                <img
+                  src={japServiceMask}
+                  alt=""
+                  aria-hidden="true"
+                  width={800}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="intro-mask-img"
+                />
+                <div className="intro-mask-content">
+                  <div className="intro-mask-text-flow">
+                    <div className="intro-block-head">
+                      <div className="intro-icon-box" aria-hidden="true">
+                        <BookOpen size={15} strokeWidth={2.2} />
+                      </div>
+                      <h3 className="intro-card-title">Introduction</h3>
+                    </div>
+                    <p className="intro-body-text">
+                      Jan Arogya Pariyojana is a public-interest-oriented health awareness and support initiative whose main objective is to assist common citizens in accessing health-related information, primary health awareness, and available health facilities.
+                    </p>
 
-              <hr className="intro-divider" />
+                    <hr className="intro-divider" />
 
-              <div className="intro-purpose-wrap">
-                <div className="intro-block-head">
-                  <div className="intro-icon-box" aria-hidden="true">
-                    <Target size={18} strokeWidth={2} />
+                    <div className="intro-purpose-wrap">
+                      <div className="intro-block-head">
+                        <div className="intro-icon-box" aria-hidden="true">
+                          <Target size={15} strokeWidth={2.2} />
+                        </div>
+                        <h3 className="intro-card-title">Our Purpose</h3>
+                      </div>
+                      <p className="intro-body-text">
+                        To increase health awareness among the general public, deliver health-related information in rural areas, and collaborate in organizing free and accessible health awareness camps.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate("about")}
+                        className="intro-read-btn"
+                      >
+                        <span>Read More</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
                   </div>
-                  <h3 className="intro-card-title">Our Purpose</h3>
                 </div>
-                <p className="intro-body-text">
-                  To increase health awareness among the general public, deliver health-related information in rural areas, and collaborate in organizing free and accessible health awareness camps.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate("about")}
-                  className="intro-read-btn"
-                >
-                  <span>Read More</span>
-                  <span aria-hidden="true">→</span>
-                </button>
               </div>
             </div>
 
             {/* Hindi Card */}
-            <div className="intro-card">
-              <div className="intro-block-head">
-                <div className="intro-icon-box" aria-hidden="true">
-                  <BookOpen size={18} strokeWidth={2} />
-                </div>
-                <h3 className="intro-card-title">परिचय</h3>
-              </div>
-              <p className="intro-body-text">
-                जन आरोग्य परियोजना एक जनहित आधारित स्वास्थ्य जागरूकता एवं सहायता पहल है, जिसका मुख्य उद्देश्य आम नागरिकों को स्वास्थ्य संबंधी जानकारी, प्राथमिक स्वास्थ्य जागरूकता तथा उपलब्ध स्वास्थ्य सुविधाओं तक पहुँचने में सहयोग प्रदान करना है।
-              </p>
+            <div className="intro-card intro-mask-card">
+              <svg className="intro-card-wave" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,45 C140,85 260,18 420,52 C510,70 560,40 600,26 L600,110 L0,110 Z" fill="#86efac" fillOpacity="0.45" />
+                <path d="M0,72 C170,96 310,45 480,74 C540,84 575,70 600,58 L600,110 L0,110 Z" fill="#4ade80" fillOpacity="0.48" />
+              </svg>
+              <div className="intro-mask-stage">
+                <img
+                  src={japServiceMask}
+                  alt=""
+                  aria-hidden="true"
+                  width={800}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="intro-mask-img"
+                />
+                <div className="intro-mask-content">
+                  <div className="intro-mask-text-flow intro-mask-text-flow-delay">
+                    <div className="intro-block-head">
+                      <div className="intro-icon-box" aria-hidden="true">
+                        <BookOpen size={15} strokeWidth={2.2} />
+                      </div>
+                      <h3 className="intro-card-title">परिचय</h3>
+                    </div>
+                    <p className="intro-body-text">
+                      जन आरोग्य परियोजना एक जनहित आधारित स्वास्थ्य जागरूकता एवं सहायता पहल है, जिसका मुख्य उद्देश्य आम नागरिकों को स्वास्थ्य संबंधी जानकारी, प्राथमिक स्वास्थ्य जागरूकता तथा उपलब्ध स्वास्थ्य सुविधाओं तक पहुँचने में सहयोग प्रदान करना है।
+                    </p>
 
-              <hr className="intro-divider" />
+                    <hr className="intro-divider" />
 
-              <div className="intro-purpose-wrap">
-                <div className="intro-block-head">
-                  <div className="intro-icon-box" aria-hidden="true">
-                    <Target size={18} strokeWidth={2} />
+                    <div className="intro-purpose-wrap">
+                      <div className="intro-block-head">
+                        <div className="intro-icon-box" aria-hidden="true">
+                          <Target size={15} strokeWidth={2.2} />
+                        </div>
+                        <h3 className="intro-card-title">हमारा उद्देश्य</h3>
+                      </div>
+                      <p className="intro-body-text">
+                        आम नागरिकों में स्वास्थ्य जागरूकता बढ़ाना। ग्रामीण क्षेत्रों में स्वास्थ्य संबंधी जानकारी पहुँचाना। निःशुल्क एवं सुलभ स्वास्थ्य जागरूकता शिविर आयोजित करने में सहयोग।
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate("about")}
+                        className="intro-read-btn"
+                      >
+                        <span>अधिक पढ़ें</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
                   </div>
-                  <h3 className="intro-card-title">हमारा उद्देश्य</h3>
                 </div>
-                <p className="intro-body-text">
-                  आम नागरिकों में स्वास्थ्य जागरूकता बढ़ाना। ग्रामीण क्षेत्रों में स्वास्थ्य संबंधी जानकारी पहुँचाना। निःशुल्क एवं सुलभ स्वास्थ्य जागरूकता शिविर आयोजित करने में सहयोग।
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate("about")}
-                  className="intro-read-btn"
-                >
-                  <span>अधिक पढ़ें</span>
-                  <span aria-hidden="true">→</span>
-                </button>
               </div>
             </div>
           </div>
@@ -7042,77 +6868,159 @@ function HomePage({ onNavigate }) {
       gap: 20px;
       align-items: stretch;
     }
-    .intro-card {
-      background: #FFFFFF;
-      border: 1px solid #D1E7D5;
-      border-radius: 12px;
-      padding: 24px 26px;
-      box-shadow: 0 1px 3px rgba(20, 83, 45, 0.04);
+    .intro-card.intro-mask-card {
+      position: relative;
+      background: linear-gradient(180deg, #fcfdfb 0%, #eff9f0 100%);
+      border: 1px solid #C6E6CC;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 16px rgba(20, 83, 45, 0.07);
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       box-sizing: border-box;
       min-width: 0;
+      overflow: hidden;
+    }
+    .intro-card-wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 76px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .intro-mask-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .intro-mask-img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter:
+        drop-shadow(0 12px 20px rgba(6, 78, 29, 0.24))
+        drop-shadow(0 3px 8px rgba(0, 0, 0, 0.12));
+    }
+    .intro-mask-content {
+      position: absolute;
+      inset: 16.5% 21% 12.5% 21%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 4px 10px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      box-sizing: border-box;
+      overflow: visible;
+    }
+    .intro-mask-text-flow {
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translate3d(52px, 0, 0);
+      will-change: opacity, transform;
+    }
+    .intro-section.is-visible .intro-mask-text-flow {
+      animation: introTextEnterRtl 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .intro-section.is-visible .intro-mask-text-flow-delay {
+      animation-delay: 0.14s;
+    }
+    @keyframes introTextEnterRtl {
+      0% {
+        opacity: 0;
+        transform: translate3d(52px, 0, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
     }
     .intro-block-head {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 2px;
     }
     .intro-icon-box {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      background: #EBF5ED;
-      color: #14532D;
+      width: auto;
+      height: auto;
+      background: transparent;
+      border: none;
+      color: rgba(255, 224, 51, 0.96);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      filter: drop-shadow(0 1px 1px rgba(2, 34, 10, 0.65));
     }
     .intro-card-title {
       margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      color: #14532D;
-      line-height: 1.3;
+      font-size: clamp(13px, 1.05vw, 15px);
+      font-weight: 800;
+      color: rgba(255, 224, 51, 0.96);
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 1px rgba(2, 34, 10, 0.65);
     }
     .intro-body-text {
       margin: 0;
-      font-size: 15px;
-      line-height: 1.75;
-      color: #374151;
+      font-size: clamp(10.2px, 0.82vw, 11.4px);
+      font-weight: 500;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.94);
       word-break: normal;
       overflow-wrap: break-word;
+      text-shadow: 0 1px 1px rgba(2, 34, 10, 0.65);
     }
     .intro-divider {
       border: none;
-      border-top: 1px solid #E2EFE5;
-      margin: 18px 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 224, 51, 0.62) 0%, rgba(255, 224, 51, 0.22) 78%, transparent 100%);
+      margin: 5px 0;
       width: 100%;
     }
     .intro-purpose-wrap {
       display: flex;
       flex-direction: column;
-      flex: 1;
     }
     .intro-read-btn {
-      margin-top: auto;
-      padding: 14px 0 0;
+      margin-top: 4px;
+      padding: 0;
       align-self: flex-start;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: none;
       border: none;
-      color: #15803D;
-      font-size: 14.5px;
-      font-weight: 700;
+      color: rgba(255, 224, 51, 0.96);
+      font-size: clamp(10.5px, 0.84vw, 11.8px);
+      font-weight: 800;
       cursor: pointer;
+      text-shadow: 0 1px 1px rgba(2, 34, 10, 0.65);
     }
     .intro-read-btn:hover {
-      color: #14532D;
+      color: #fef08a;
       text-decoration: underline;
+    }
+    @media (max-width: 1220px) {
+      .intro-inner { grid-template-columns: 1fr; gap: 18px; }
+      .intro-card.intro-mask-card { max-width: 680px; width: 100%; margin: 0 auto; }
+      .intro-card-title { font-size: 15.5px; }
+      .intro-body-text { font-size: 12.5px; line-height: 1.42; }
+      .intro-read-btn { font-size: 12.5px; }
     }
     @media (max-width: 767px) {
       .intro-section { padding: 28px 0 !important; }
@@ -7120,12 +7028,38 @@ function HomePage({ onNavigate }) {
       .intro-header { margin-bottom: 18px; }
       .intro-main-title { font-size: 22px; }
       .intro-hindi-title { font-size: 18px; }
-      .intro-inner { grid-template-columns: 1fr; gap: 16px; }
-      .intro-card { padding: 18px 16px; }
-      .intro-card-title { font-size: 16px; }
-      .intro-body-text { font-size: 14px; line-height: 1.65; }
-      .intro-divider { margin: 14px 0; }
-      .intro-read-btn { font-size: 14px; padding-top: 12px; }
+      .intro-card.intro-mask-card {
+        padding: 12px;
+        flex-direction: column;
+      }
+      .intro-mask-stage {
+        flex-direction: column;
+      }
+      .intro-mask-img {
+        max-width: 340px;
+        margin: 0 auto 10px;
+      }
+      .intro-mask-content {
+        position: static;
+        inset: auto;
+        width: 100%;
+        background: linear-gradient(180deg, #064e1d 0%, #095d24 100%);
+        border: 1.5px solid rgba(74, 222, 128, 0.45);
+        border-radius: 14px;
+        padding: 14px 14px;
+        box-sizing: border-box;
+      }
+      .intro-card-title { font-size: 15.5px; }
+      .intro-body-text { font-size: 13px; line-height: 1.55; }
+      .intro-divider { margin: 10px 0; }
+      .intro-read-btn { font-size: 13px; margin-top: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro-mask-text-flow {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
     }
     `}
         </style>
@@ -9066,31 +9000,6 @@ export default function JSSAbhiyan() {
                   </button>
                 </li>
               ))}
-              <li>
-                <a
-                  href={`${(
-                    import.meta.env.VITE_ACCOUNT_URL ||
-                    (import.meta.env.DEV
-                      ? "http://localhost:5174"
-                      : "https://profile.janarogyapariyojana.com")
-                  ).replace(/\/(login|internal-login)?\/?$/, "")}/internal-login`}
-                  className="ft-link"
-                  style={{
-                    color: "#475569",
-                    textDecoration: "none",
-                    padding: "3px 0",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                    transition: "all 0.2s ease",
-                  }}
-                >
-                  <span style={{ color: "#15803D", fontSize: 13, fontWeight: 800 }}>›</span>
-                  <span>Staff / Admin Login</span>
-                </a>
-              </li>
             </ul>
           </div>
 

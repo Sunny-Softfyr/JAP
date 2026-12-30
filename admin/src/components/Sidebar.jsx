@@ -126,6 +126,60 @@ function SidebarLogo() {
   );
 }
 
+const SidebarDigitalClock = () => {
+  const [time, setTime] = useState(() => new Date());
+
+  useEffect(() => {
+    const t = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const hours = pad(time.getHours());
+  const minutes = pad(time.getMinutes());
+  const seconds = pad(time.getSeconds());
+
+  const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  const months = [
+    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+  ];
+
+  const dayName = days[time.getDay()];
+  const monthStr = months[time.getMonth()];
+  const dateNum = pad(time.getDate());
+  const year = time.getFullYear();
+
+  return (
+    <div className="shrink-0 px-3 py-2.5 border-t border-[#c5d3e5] bg-white/60 backdrop-blur-xs">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl select-none bg-gradient-to-r from-[#0e7a39] to-[#159447] border border-emerald-400/30 shadow-xs">
+        <div className="flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#7CFFB0] shadow-[0_0_6px_#7CFFB0] animate-pulse shrink-0" />
+          <div className="flex items-baseline tabular-nums tracking-tight">
+            <span className="text-white font-semibold text-xs leading-none">
+              {hours}:{minutes}
+            </span>
+            <span className="text-[#FDE68A] font-medium text-[10px] leading-none ml-0.5">
+              :{seconds}
+            </span>
+          </div>
+        </div>
+
+        <div className="w-px h-3.5 bg-white/25 shrink-0" />
+
+        <div className="flex items-center gap-1 leading-none tabular-nums">
+          <span className="text-[#FDE68A] text-[10px] font-bold tracking-wider">
+            {dayName}
+          </span>
+          <span className="text-white/90 text-[10px] font-medium tracking-wide">
+            {dateNum} {monthStr} {year}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = {}) => {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = typeof controlledIsOpen === "boolean" ? controlledIsOpen : internalIsOpen;
@@ -688,6 +742,9 @@ const Sidebar = ({ isOpen: controlledIsOpen, setIsOpen: controlledSetIsOpen } = 
             })}
           </ul>
         </div>
+
+        {/* Bottom Live Time & Date */}
+        <SidebarDigitalClock />
       </aside>
 
       {/* Mobile Overlay */}

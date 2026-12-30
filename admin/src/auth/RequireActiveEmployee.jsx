@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
+import GlobalLoader from "../components/GlobalLoader";
 
 const ALLOWED_WHEN_RESIGNED = ["/employee/profile"];
 
@@ -14,11 +15,7 @@ export function RequireActiveEmployee() {
   if (role !== "employee") return <Outlet />;
 
   if (profileLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#3AB000]"></div>
-      </div>
-    );
+    return <GlobalLoader visible message="Loading profile" />;
   }
 
   const status = employeeProfile?.status;
